@@ -5,12 +5,8 @@ import {
   ArrowUpRight,
   CalendarDays,
   ChevronRight,
-  CircleDollarSign,
-  MousePointerClick,
   Radio,
   RefreshCw,
-  ShoppingBag,
-  Users,
 } from "lucide-react";
 import {
   metricNames,
@@ -21,12 +17,6 @@ import {
 import { range } from "@/lib/commerce";
 import { priorities } from "@/lib/suggestions";
 
-const icons = {
-  clicks: MousePointerClick,
-  sessions: Users,
-  rate: ShoppingBag,
-  revenue: CircleDollarSign,
-};
 const metrics = Object.keys(metricNames) as Metric[];
 const fmt = (n: number) =>
   n.toLocaleString("zh-CN", { maximumFractionDigits: 2 });
@@ -89,38 +79,67 @@ function Trend({ data: d, metric: m }: { data: Report; metric: Metric }) {
               </span>
             )}
           </div>
-          <div
-            className="ov-chart"
-            aria-hidden="true"
-            onMouseLeave={() => inspect(null)}
-          >
+          <div className="trend-plot" onMouseLeave={() => inspect(null)}>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1000 160"
+              preserveAspectRatio="none"
+            >
+              {(["previous", "current"] as const).map((series) => {
+                if (series === "previous" && !compare) return null;
+                const points = rows.map((row, i) => {
+                  const v = row[series][m];
+                  if (v === null) return null;
+                  return {
+                    x: ((i + 0.5) * 1000) / rows.length,
+                    y: 154 - (148 * (v - low)) / span,
+                  };
+                });
+                // Begin a new segment after missing days. Keep isolated samples visible.
+                return (
+                  <g key={series} className={series}>
+                    <path
+                      d={points
+                        .map((p, i) =>
+                          p
+                            ? (points[i - 1] ? "L" : "M") + p.x + " " + p.y
+                            : "",
+                        )
+                        .join(" ")}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                    {points.map(
+                      (p, i) =>
+                        p &&
+                        (index === i || (!points[i - 1] && !points[i + 1])) && (
+                          <circle key={i} cx={p.x} cy={p.y} r="3" />
+                        ),
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
             {rows.map((point, i) => (
-              <div
+              <button
                 key={point.day}
-                className={index === i ? "ov-active" : ""}
-                onMouseEnter={() => inspect(i)}
+                type="button"
+                aria-label={point.day + " " + value(m, point.current[m], d)}
+                tabIndex={i === (index ?? rows.length - 1) ? 0 : -1}
+                onKeyDown={(e) => {
+                  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                  e.preventDefault();
+                  const target =
+                    e.key === "ArrowLeft"
+                      ? e.currentTarget.previousElementSibling
+                      : e.currentTarget.nextElementSibling;
+                  if (target instanceof HTMLButtonElement) target.focus();
+                }}
                 onClick={() => inspect(i)}
-              >
-                {(["current", "previous"] as const).map((k) => {
-                  if (k === "previous" && !compare) return null;
-                  const n = point[k][m];
-                  return n === null ? (
-                    <i
-                      key={k}
-                      className="ov-gap"
-                      style={{ bottom: (-low / span) * 100 + "%" }}
-                    />
-                  ) : (
-                    <i
-                      key={k}
-                      style={{
-                        height: (Math.abs(n) / span) * 100 + "%",
-                        bottom: ((Math.min(0, n) - low) / span) * 100 + "%",
-                      }}
-                    />
-                  );
-                })}
-              </div>
+                onMouseEnter={() => inspect(i)}
+                onFocus={() => inspect(i)}
+                onBlur={() => inspect(null)}
+                className={index === i ? "ov-active" : undefined}
+              />
             ))}
           </div>
           <div className="ov-axis">
@@ -296,7 +315,6 @@ export default function Overview({ id }: { id?: string }) {
           )}
           <div className="ov-cards" role="group" aria-label="选择趋势指标">
             {metrics.map((k) => {
-              const Icon = icons[k];
               const partial = k === "clicks" ? d.partialSearch : d.partialGA;
               return (
                 <button
@@ -305,10 +323,7 @@ export default function Overview({ id }: { id?: string }) {
                   onClick={() => choose(k)}
                   className="ov-kpi"
                 >
-                  <span>
-                    <Icon size={17} />
-                    {metricNames[k]}
-                  </span>
+                  <span>{metricNames[k]}</span>
                   <strong>{value(k, d.current[k], d)}</strong>
                   <Change metric={k} data={d} />
                   <small className={partial ? "ov-partial" : undefined}>

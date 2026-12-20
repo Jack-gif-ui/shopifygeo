@@ -7,25 +7,15 @@ import {
   ArrowRight,
   ChevronsUpDown,
   ChevronRight,
-  ArrowLeft,
-  Settings2,
-  ListChecks,
-  Bell,
-  SlidersHorizontal,
-  FileSearch,
   ExternalLink,
   Globe,
-  LogOut,
   Menu,
   PanelsTopLeft,
-  Pencil,
   Plus,
   ShieldCheck,
   Store,
   Trash2,
   X,
-  Cable,
-  FolderOpen,
   ScanSearch,
   Radio,
   BookOpenText,
@@ -51,7 +41,6 @@ import type { SearchRow } from "@/lib/csv";
 import type { shopList } from "@/lib/server/directory";
 import {
   ConnectionBadges,
-  ShopifyConnection,
   ServiceSettings,
   shopStatus as status,
 } from "./Connections";
@@ -100,11 +89,11 @@ const titles = {
   setup: "Shopify 授权设置",
 };
 const settingsPages = [
-  ["sources", "数据连接", Cable],
-  ["data-check", "数据核对", ListChecks],
-  ["alerts", "预警通知", Bell],
-  ["services", "服务配置", SlidersHorizontal],
-  ["preview", "数据预览", FileSearch],
+  ["sources", "数据连接"],
+  ["data-check", "数据核对"],
+  ["alerts", "预警通知"],
+  ["services", "服务配置"],
+  ["preview", "数据预览"],
 ] as const;
 const sections = [
   {
@@ -112,12 +101,6 @@ const sections = [
     label: "经营总览",
     icon: LayoutDashboard,
     pages: ["overview"],
-  },
-  {
-    key: "stores",
-    label: "店铺管理",
-    icon: Store,
-    pages: ["stores", ...settingsPages.map(([key]) => key)],
   },
   {
     key: "catalog",
@@ -148,6 +131,12 @@ const sections = [
     label: "内容中心",
     icon: BookOpenText,
     pages: ["plan", "suggestions", "studio", "impact", "value", "reviews"],
+  },
+  {
+    key: "stores",
+    label: "店铺管理",
+    icon: Store,
+    pages: ["stores", ...settingsPages.map(([key]) => key)],
   },
 ] as const;
 type Tab = (typeof sections)[number]["pages"][number];
@@ -190,6 +179,26 @@ export default function Workspace({
     [busy, wait] = useState(false),
     [error, fail] = useState(""),
     [mobile, drawer] = useState(false);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  const drawerShop = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!mobile) return;
+    drawerShop.current?.focus();
+    const desktop = window.matchMedia("(min-width: 901px)");
+    const close = () => drawer(false);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        close();
+        requestAnimationFrame(() => menuToggle.current?.focus());
+      }
+    };
+    document.addEventListener("keydown", escape);
+    desktop.addEventListener("change", close);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      desktop.removeEventListener("change", close);
+    };
+  }, [mobile]);
   const [watchTarget, targetPage] = useState("");
   const [draft, edit] = useState<Task | null>(null),
     [catalog, store] = useState<Catalog | null>(null),
@@ -363,28 +372,21 @@ export default function Workspace({
         />
       )}
       <aside className="rail">
-        <div className="brand">
-          <img src="/icon.svg" width="32" height="32" alt="" />
-          <span>
-            Shopify<span>GEO</span>
-          </span>
+        <div className="console-mark" aria-hidden="true">
+          <svg width="34" height="32" viewBox="0 0 34 32" fill="currentColor">
+            <path d="M1 27 14 5h7L8 27zm11 0 12-20 3.5 6L19 27zm11 0 6.5-11L33 22l-3 5z" />
+          </svg>
         </div>
-        <button
-          className="shop"
-          aria-label="切换店铺"
-          onClick={() => show(active ? "switch" : "add")}
-        >
-          <span className="bag">
-            <Store size={17} />
-          </span>
-          <span className="shopname">
-            {active?.name ?? "添加第一家店铺"}
-            <small>{active?.domain ?? "连接 Shopify"}</small>
-          </span>
-          <ChevronsUpDown size={15} />
-        </button>
+        {mobile && (
+          <button
+            className="drawer-shop"
+            ref={drawerShop}
+            onClick={() => show(active ? "switch" : "add")}
+          >
+            切换店铺
+          </button>
+        )}
         <nav aria-label="工作区">
-          <div className="nav-label">我的工作区</div>
           {sections.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
@@ -392,50 +394,57 @@ export default function Workspace({
               aria-current={key === section.key ? "page" : undefined}
               onClick={() => navigate(key)}
             >
-              <Icon size={18} />
+              <Icon size={19} aria-hidden="true" />
               {label}
             </button>
           ))}
-          <div className="nav-label">体验</div>
-          <a href="/demo">
-            <PanelsTopLeft size={18} />
+          <a href="/demo" className="demo-entry">
+            <PanelsTopLeft size={19} aria-hidden="true" />
             演示工作台
-            <ExternalLink size={14} />
           </a>
         </nav>
-        <div className="profile">
-          <div>{name.slice(0, 1).toUpperCase()}</div>
-          <span>
-            {name}
-            <small title={email}>{email}</small>
-          </span>
-          <button
-            disabled={busy}
-            className="icon"
-            aria-label="退出登录"
-            title="退出登录"
-            onClick={logout}
-          >
-            <LogOut size={17} />
-          </button>
-        </div>
       </aside>
-      <div className="workspace">
+      <div className="workspace" inert={mobile}>
         <header className="top">
           <button
+            aria-expanded={mobile}
+            ref={menuToggle}
             className="mobile icon"
             aria-label="打开菜单"
             onClick={() => drawer(true)}
           >
             <Menu size={19} />
           </button>
-          <span className="crumb">
-            个人工作区
-            <ChevronRight size={14} />
+          <span className="console-name" translate="no">
+            ShopifyGEO
           </span>
-          <b>{settings ? "店铺设置" : heading}</b>
+          <button
+            className="switch-shop"
+            aria-label="切换店铺"
+            title={active?.domain}
+            onClick={() => show(active ? "switch" : "add")}
+          >
+            <span className="shopname">{active?.name ?? "添加第一家店铺"}</span>
+            <ChevronsUpDown aria-hidden="true" size={14} />
+          </button>
+          {settings ? (
+            <a
+              className="return-stores"
+              href="#stores"
+              aria-label="返回店铺列表"
+            >
+              返回店铺列表
+            </a>
+          ) : (
+            <span className="console-current">{heading}</span>
+          )}
           <div className="spacer" />
-          <span className="user-label">{email}</span>
+          <span className="user-label" title={email}>
+            {email}
+          </span>
+          <span aria-hidden="true" className="account-initial">
+            {name.slice(0, 1).toUpperCase()}
+          </span>
           <button className="link" disabled={busy} onClick={logout}>
             退出
           </button>
@@ -448,31 +457,22 @@ export default function Workspace({
         >
           {settings ? (
             <div className="settings-head">
-              <a className="settings-back" href="#stores">
-                <ArrowLeft aria-hidden="true" size={15} />
-                返回店铺列表
-              </a>
               <div className="heading">
-                <div className="store-line">
-                  <img src="/storefront.svg" width="56" height="56" alt="" />
-                  <div className="store-title">
-                    <h1 id="settings-heading">{settings.name}</h1>
-                    <small translate="no">{settings.domain}</small>
-                  </div>
+                <div className="console-title">
+                  <h1 id="settings-heading">{settings.name}</h1>
+                  <small translate="no">{settings.domain}</small>
                 </div>
                 <button className="control" onClick={() => show("setup")}>
-                  <Settings2 aria-hidden="true" size={15} />
                   应用设置
                 </button>
               </div>
               <nav className="settings-nav" aria-label="店铺设置">
-                {settingsPages.map(([key, label, Icon]) => (
+                {settingsPages.map(([key, label]) => (
                   <a
                     key={key}
                     href={"#" + key}
                     aria-current={tab === key ? "page" : undefined}
                   >
-                    <Icon aria-hidden="true" size={16} />
                     {label}
                   </a>
                 ))}
@@ -599,16 +599,9 @@ export default function Workspace({
                     </button>
                   </div>
                 ) : (
-                  visibleShops.map((s, index) => (
+                  visibleShops.map((s) => (
                     <div key={s.id} className="store-entry">
                       <div className="store-line">
-                        <img
-                          src="/storefront.svg"
-                          width="44"
-                          loading={index > 6 ? "lazy" : "eager"}
-                          height="44"
-                          alt=""
-                        />
                         <div className="store-title">
                           <b>{s.name}</b>
                           {active.id === s.id && (
@@ -637,7 +630,6 @@ export default function Workspace({
                               : link(s.id) + "#sources"
                           }
                         >
-                          <Cable aria-hidden="true" size={15} />
                           管理连接
                         </a>
                         {s.id !== active.id ? (
@@ -647,7 +639,6 @@ export default function Workspace({
                         ) : (
                           s.connectedAt && (
                             <a className="control" href="#catalog">
-                              <FolderOpen size={15} aria-hidden="true" />
                               查看页面诊断
                             </a>
                           )
@@ -656,7 +647,6 @@ export default function Workspace({
                           className="rename-store"
                           onClick={() => show("rename", s)}
                         >
-                          <Pencil aria-hidden="true" size={14} />
                           改名
                         </button>
                         {!s.connectedAt && (
@@ -688,18 +678,16 @@ export default function Workspace({
               key={settings.id}
               aria-label="数据源设置"
             >
-              {tab === "sources" && (
-                <ShopifyConnection
-                  shop={settings}
-                  busy={busy}
-                  connect={() => run("connect", {}, settings)}
-                  disconnect={() => show("disconnect", settings)}
-                />
-              )}
               <div hidden={tab !== "sources" && tab !== "data-check"}>
                 <Traffic
                   id={settings.id}
                   onConnection={setGoogle}
+                  shopify={{
+                    shop: settings,
+                    busy,
+                    connect: () => run("connect", {}, settings),
+                    disconnect: () => show("disconnect", settings),
+                  }}
                   checkData={tab === "data-check"}
                 />
               </div>

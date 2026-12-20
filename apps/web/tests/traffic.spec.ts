@@ -291,6 +291,15 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
       /已连接|待配置/,
       /已连接|待配置/,
     ]);
+    const inspector = page.getByRole("region", { name: "数据源详情" });
+    const gaSource = page.locator(".source-select").last();
+    await gaSource.press("Enter");
+    await expect(gaSource).toHaveAttribute("aria-pressed", "true");
+    await expect(inspector).toContainText("Google Analytics 4");
+    await expect(inspector).toContainText("qa@example.test");
+    await page.locator(".source-select").first().click();
+    await expect(inspector).toContainText(domain);
+    await expect(inspector).not.toContainText("qa@example.test");
     const choose = page.getByRole("button", { name: "选择数据资源" });
     if (await choose.isEnabled()) {
       await page.route(

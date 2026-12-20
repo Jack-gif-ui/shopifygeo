@@ -3,16 +3,16 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowDownToLine,
   CalendarDays,
-  ChartColumnIncreasing,
-  Search as SearchIcon,
-  Globe2,
   RefreshCw,
   Settings2,
   SquarePen,
-  Link2,
 } from "lucide-react";
 import { Reconciliation } from "./Reconciliation";
-import { Status, googleStatus, type GoogleStatus } from "./Connections";
+import {
+  ConnectionConsole,
+  type ShopifyControls,
+  type GoogleStatus,
+} from "./Connections";
 import { createDraft, type Task } from "./Plan";
 import { download } from "@/lib/csv";
 import {
@@ -55,10 +55,20 @@ async function post(
   return data;
 }
 type Props = { id: string; checkData?: boolean } & (
-  | { onTask: (t: Task) => void; onConnection?: never }
-  | { onTask?: never; onConnection: (status: GoogleStatus) => void }
+  | { onTask: (t: Task) => void; onConnection?: never; shopify?: never }
+  | {
+      onTask?: never;
+      shopify: ShopifyControls;
+      onConnection: (status: GoogleStatus) => void;
+    }
 );
-export function Traffic({ id, onTask, onConnection, checkData }: Props) {
+export function Traffic({
+  id,
+  onTask,
+  onConnection,
+  checkData,
+  shopify,
+}: Props) {
   const [report, set] = useState<TrafficReport>(),
     [dates, change] = useState<Range>(() => recent()),
     [busy, wait] = useState(true),
@@ -150,8 +160,8 @@ export function Traffic({ id, onTask, onConnection, checkData }: Props) {
     }
   }
   const r = report;
-  if (!r)
-    return (
+  if (!r) {
+    const message = (
       <div className="card inner" role="status">
         {busy ? "正在读取本店报表…" : note}
         {!busy && (
@@ -161,6 +171,14 @@ export function Traffic({ id, onTask, onConnection, checkData }: Props) {
         )}
       </div>
     );
+    return shopify && !checkData ? (
+      <ConnectionConsole busy={busy} shopify={shopify}>
+        {message}
+      </ConnectionConsole>
+    ) : (
+      message
+    );
+  }
   const ready = !!(
     r.configured &&
     r.shopify &&
@@ -187,247 +205,194 @@ export function Traffic({ id, onTask, onConnection, checkData }: Props) {
           </div>
         )}
         <div hidden={checkData}>
-          <section className="card provider-card google-provider">
-            <div className="provider-row">
-              <span className="provider-logo">
-                <img src="/google-color.svg" width="25" height="25" alt="" />
-              </span>
-              <div className="provider-title">
-                <h2>Google 数据源</h2>
-                <p>
-                  {!r.shopify
-                    ? "请先授权 Shopify，再连接 Google。"
-                    : r.authorized
-                      ? r.next
-                        ? "每日同步已开启"
-                        : "手动同步"
-                      : r.configured
-                        ? "可分别授权搜索和流量数据。"
-                        : "等待配置 Google OAuth"}
-                </p>
+          <ConnectionConsole
+            report={r}
+            busy={busy}
+            shopify={shopify}
+            authorize={(source) => {
+              const name = source === "ga" ? "GA" : "GSC";
+              if (
+                (google[source] || r.next) &&
+                !confirm(
+                  "授权后将暂停每日同步，请核对 " +
+                    name +
+                    " 的资源。另一项绑定会保留。继续吗？",
+                )
+              )
+                return;
+              void run("connect", { source });
+            }}
+          >
+            <section className="google-provider">
+              <div className="provider-row">
+                <div>
+                  <h2>Google 数据源</h2>
+                  <p>
+                    {!r.shopify
+                      ? "请先授权 Shopify，再连接 Google。"
+                      : r.authorized
+                        ? r.next
+                          ? "每日同步已开启"
+                          : "手动同步"
+                        : r.configured
+                          ? "GSC 和 GA 可分别授权，均只申请只读权限。"
+                          : "等待配置 Google OAuth"}
+                  </p>
+                </div>
+                {canChoose && !choices && (
+                  <button
+                    ref={chooseButton}
+                    className={
+                      r.configured &&
+                      ((google.ga && !r.property) || (google.gsc && !r.site))
+                        ? "primary"
+                        : "control"
+                    }
+                    disabled={busy || !r.configured}
+                    onClick={() => run("options")}
+                  >
+                    选择数据资源
+                  </button>
+                )}
               </div>
-              {canChoose && !choices && (
-                <button
-                  ref={chooseButton}
-                  className={
-                    r.configured &&
-                    ((google.ga && !r.property) || (google.gsc && !r.site))
-                      ? "primary"
-                      : "control"
-                  }
-                  disabled={busy || !r.configured}
-                  onClick={() => run("options")}
-                >
-                  选择数据资源
-                </button>
-              )}
-            </div>
-            <div className="resource-list" hidden={!!choices}>
-              {(
-                [
-                  [
-                    SearchIcon,
-                    "Search Console",
-                    "gsc",
-                    r.site,
-                    "查看搜索曝光、点击与关键词排名",
-                  ],
-                  [
-                    ChartColumnIncreasing,
-                    "Google Analytics",
-                    "ga",
-                    r.label || r.property,
-                    "查看访问来源、购买转化与收入",
-                  ],
-                ] as const
-              ).map(([Icon, title, source, resource, description]) => {
-                const name = source === "ga" ? "GA" : "GSC";
-                return (
-                  <div className="resource" key={source}>
-                    <span className="resource-icon">
-                      <Icon size={19} aria-hidden="true" />
-                    </span>
-                    <div>
-                      <h3 translate="no">
-                        {title}
-                        {source === "ga" && " 4"}
-                        <Status value={googleStatus(google, source)} />
-                      </h3>
-                      <p>
-                        {resource ||
-                          (google[source]
-                            ? source === "ga"
-                              ? "请选择 GA4 媒体资源"
-                              : "请选择 GSC 站点"
-                            : description)}
-                      </p>
-                      {source === "ga" && r.account && (
-                        <p translate="no">{r.account}</p>
-                      )}
-                    </div>
+              <div id="tr-settings">
+                {!r.configured && (
+                  <p className="setup-help">
+                    服务端尚未配置 Google OAuth。回调地址为{" "}
+                    <code>{r.callback}</code>
+                    。也可从
+                    <a href="#catalog" className="link">
+                      页面诊断
+                    </a>
+                    导入 GSC 网页 CSV，选择相同日期查看。
+                  </p>
+                )}
+                {!choices && r.authorized && (
+                  <div className="tr-flex">
                     <button
-                      className={google[source] ? "control" : "primary"}
-                      disabled={busy || !r.configured || !r.shopify}
+                      className="control"
+                      disabled={busy || (!ready && !r.next) || r.running}
+                      onClick={() => run("schedule", { enabled: !r.next })}
+                    >
+                      {r.next ? "停止每日同步" : "开启每日同步"}
+                    </button>
+                    <button
+                      className="disconnect"
+                      disabled={busy}
                       onClick={() => {
                         if (
-                          (google[source] || r.next) &&
-                          !confirm(
-                            "授权后将暂停每日同步，请核对 " +
-                              name +
-                              " 的资源。另一项绑定会保留。继续吗？",
+                          confirm(
+                            "断开本店全部 Google 连接（GSC 和 GA4）并停止同步？日报将保留，重新关联相同资源后可见。",
                           )
                         )
-                          return;
-                        void run("connect", { source });
+                          run("disconnect");
                       }}
                     >
-                      <Link2 size={15} aria-hidden="true" />
-                      {(google[source] ? "重新授权 " : "连接 ") + name}
+                      断开 Google
                     </button>
                   </div>
-                );
-              })}
-            </div>
-            <div id="tr-settings">
-              {!r.configured && (
-                <p className="setup-help">
-                  服务端尚未配置 Google OAuth。回调地址为{" "}
-                  <code>{r.callback}</code>
-                  。也可从
-                  <a href="#catalog" className="link">
-                    页面诊断
-                  </a>
-                  导入 GSC 网页 CSV，选择相同日期查看。
-                </p>
-              )}
-              {!choices && r.authorized && (
-                <div className="tr-flex">
-                  <button
-                    className="control"
-                    disabled={busy || (!ready && !r.next) || r.running}
-                    onClick={() => run("schedule", { enabled: !r.next })}
-                  >
-                    {r.next ? "停止每日同步" : "开启每日同步"}
-                  </button>
-                  <button
-                    className="disconnect"
-                    disabled={busy}
-                    onClick={() => {
+                )}
+                {choices && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const data = new FormData(e.currentTarget);
+                      const site = String(data.get("site") ?? "");
+                      const property = String(data.get("property") ?? "");
+                      if (!site && !property) {
+                        tell("请至少选择一个站点或媒体资源。");
+                        resourceSelect.current?.focus();
+                        return;
+                      }
                       if (
-                        confirm(
-                          "断开本店全部 Google 连接（GSC 和 GA4）并停止同步？日报将保留，重新关联相同资源后可见。",
-                        )
-                      )
-                        run("disconnect");
+                        (site &&
+                          !choices.search?.some((o) => o.value === site)) ||
+                        (property &&
+                          !choices.ga?.some((o) => o.value === property))
+                      ) {
+                        tell("原资源不可用，请重新选择或明确选择暂不接入。");
+                        return;
+                      }
+                      run("select", { site, property });
                     }}
                   >
-                    断开 Google
-                  </button>
-                </div>
-              )}
-              {choices && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const data = new FormData(e.currentTarget);
-                    const site = String(data.get("site") ?? "");
-                    const property = String(data.get("property") ?? "");
-                    if (!site && !property) {
-                      tell("请至少选择一个站点或媒体资源。");
-                      resourceSelect.current?.focus();
-                      return;
-                    }
-                    if (
-                      (site &&
-                        !choices.search?.some((o) => o.value === site)) ||
-                      (property &&
-                        !choices.ga?.some((o) => o.value === property))
-                    ) {
-                      tell("原资源不可用，请重新选择或明确选择暂不接入。");
-                      return;
-                    }
-                    run("select", { site, property });
-                  }}
-                >
-                  <fieldset disabled={busy} className="tr-flex">
-                    <legend>选择本店资源，保存后会暂停每日同步</legend>
-                    {resourceBlocked && (
-                      <p role="alert">
-                        部分已绑定资源读取失败。请取消并重试，原绑定已保留。
-                      </p>
-                    )}
-                    {(["search", "ga"] as const).map(
-                      (key, i) =>
-                        (i ? google.ga : google.gsc) && (
-                          <label key={key}>
-                            {i ? "GA4 媒体资源" : "Search Console 站点"}
-                            <select
-                              ref={i && google.gsc ? undefined : resourceSelect}
-                              name={i ? "property" : "site"}
-                              defaultValue={(i ? r.property : r.site) ?? ""}
-                            >
-                              {(i ? r.property : r.site) &&
-                                !choices[key]?.some(
-                                  (o) => o.value === (i ? r.property : r.site),
-                                ) && (
-                                  <option
-                                    value={(i ? r.property : r.site) ?? ""}
-                                  >
-                                    原资源不可用，请重新选择
-                                  </option>
-                                )}
-                              <option value="">
-                                {choices[key] === null
-                                  ? "读取失败，请检查 API 和权限"
-                                  : choices[key]?.length
-                                    ? "暂不接入"
-                                    : "无可用资源"}
-                              </option>
-                              {choices[key]?.map((o) => (
-                                <option key={o.value} value={o.value}>
-                                  {o.label}
+                    <fieldset disabled={busy} className="tr-flex">
+                      <legend>选择本店资源，保存后会暂停每日同步</legend>
+                      {resourceBlocked && (
+                        <p role="alert">
+                          部分已绑定资源读取失败。请取消并重试，原绑定已保留。
+                        </p>
+                      )}
+                      {(["search", "ga"] as const).map(
+                        (key, i) =>
+                          (i ? google.ga : google.gsc) && (
+                            <label key={key}>
+                              {i ? "GA4 媒体资源" : "Search Console 站点"}
+                              <select
+                                ref={
+                                  i && google.gsc ? undefined : resourceSelect
+                                }
+                                name={i ? "property" : "site"}
+                                defaultValue={(i ? r.property : r.site) ?? ""}
+                              >
+                                {(i ? r.property : r.site) &&
+                                  !choices[key]?.some(
+                                    (o) =>
+                                      o.value === (i ? r.property : r.site),
+                                  ) && (
+                                    <option
+                                      value={(i ? r.property : r.site) ?? ""}
+                                    >
+                                      原资源不可用，请重新选择
+                                    </option>
+                                  )}
+                                <option value="">
+                                  {choices[key] === null
+                                    ? "读取失败，请检查 API 和权限"
+                                    : choices[key]?.length
+                                      ? "暂不接入"
+                                      : "无可用资源"}
                                 </option>
-                              ))}
-                            </select>
-                          </label>
-                        ),
-                    )}
-                    <button
-                      className="primary"
-                      disabled={
-                        resourceBlocked ||
-                        (!choices.ga?.length && !choices.search?.length)
-                      }
-                    >
-                      {busy ? "正在保存…" : "保存资源"}
-                    </button>
-                    <button
-                      type="button"
-                      className="control"
-                      onClick={() => {
-                        list(undefined);
-                        tell("");
-                      }}
-                    >
-                      取消
-                    </button>
-                  </fieldset>
-                </form>
-              )}
-              {r.origin && (
-                <p className="sync-origin">
-                  <Globe2 size={15} aria-hidden="true" /> 同步范围{" "}
-                  <bdi translate="no">{r.origin}</bdi>
-                </p>
-              )}
-              {r.authorized && (
-                <p>
-                  每日同步需要工作台服务运行，自动更新截至 3 天前的 7 天。
-                  {r.next && "下次运行预计在 " + when(r.next)}
-                </p>
-              )}
-            </div>
-          </section>
+                                {choices[key]?.map((o) => (
+                                  <option key={o.value} value={o.value}>
+                                    {o.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          ),
+                      )}
+                      <button
+                        className="primary"
+                        disabled={
+                          resourceBlocked ||
+                          (!choices.ga?.length && !choices.search?.length)
+                        }
+                      >
+                        {busy ? "正在保存…" : "保存资源"}
+                      </button>
+                      <button
+                        type="button"
+                        className="control"
+                        onClick={() => {
+                          list(undefined);
+                          tell("");
+                        }}
+                      >
+                        取消
+                      </button>
+                    </fieldset>
+                  </form>
+                )}
+                {r.authorized && (
+                  <p>
+                    每日同步需要工作台服务运行，自动更新截至 3 天前的 7 天。
+                    {r.next && "下次运行预计在 " + when(r.next)}
+                  </p>
+                )}
+              </div>
+            </section>
+          </ConnectionConsole>
         </div>
         <div hidden={!checkData}>
           <Reconciliation

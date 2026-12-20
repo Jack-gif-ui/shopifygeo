@@ -1,0 +1,510 @@
+/* Signed-in workspace. Keep the sample dashboards independent. */
+.real {
+  --rail: 88px;
+  --ink: #17243b;
+  --muted: #596b83;
+  --stroke: #dce4ef;
+  --blue: #125bd4;
+  --blue-hover: #0849b5;
+  --bg: #f4f7fb;
+  --selected: #edf5ff;
+  --nav: #102f62;
+  --nav-hover: #1b437e;
+  background: white;
+  min-height: 100dvh;
+  font-size: 13px;
+  font-family:
+    "Helvetica Neue", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.real .rail {
+  padding: 0;
+  background: var(--nav);
+  color: white;
+  border: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #7893c1 transparent;
+}
+.console-mark {
+  height: 78px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.real .rail nav {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 12px;
+}
+.real .rail nav :is(button, a) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  height: 66px;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  color: #d8e6ff;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 450;
+}
+.real .rail nav svg {
+  color: inherit;
+  stroke-width: 1.7;
+}
+.real .rail nav :is(button, a):hover:not(:disabled),
+.drawer-shop:hover {
+  background: var(--nav-hover);
+  color: white;
+}
+.real .rail nav button[aria-current],
+.real .rail nav button[aria-current]:hover:not(:disabled) {
+  background: #165ed8;
+  color: white;
+  box-shadow: inset 3px 0 #9ccaff;
+  font-weight: 600;
+}
+.real .rail nav .demo-entry {
+  margin-top: auto;
+}
+.real .rail :focus-visible {
+  outline: 2px solid white;
+  outline-offset: -4px;
+}
+.real .top {
+  height: 54px;
+  padding: 0 30px;
+  gap: 14px;
+}
+.console-name {
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  font-size: 17px;
+}
+.switch-shop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 32%;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 4px;
+  color: #334760;
+}
+.switch-shop:hover {
+  background: var(--selected);
+  color: var(--blue);
+}
+.switch-shop .shopname {
+  font-weight: 500;
+}
+.return-stores,
+.console-current {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.return-stores::before,
+.console-current::before {
+  content: "/";
+  color: #9aabc1;
+  margin-right: 18px;
+}
+.return-stores:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.account-initial {
+  background: #e5efff;
+  color: #1853bc;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  width: 28px;
+  height: 28px;
+  font-weight: 600;
+}
+.real main {
+  padding: 24px 32px 48px;
+  gap: 18px;
+  max-width: 1600px;
+}
+.real h1 {
+  font-size: 21px;
+  letter-spacing: -0.35px;
+  font-weight: 620;
+}
+.real h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.real .heading p {
+  margin-top: 2px;
+}
+.real .settings-head {
+  gap: 10px;
+}
+.console-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  min-width: 0;
+}
+.console-title h1 {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.console-title small {
+  font-size: 13px;
+}
+.real .settings-nav a,
+.real .section-pages button {
+  height: 41px;
+  min-height: 40px;
+  font-weight: 500;
+}
+.real .section-pages {
+  margin: -8px 0 0;
+}
+.real .section-pages button[aria-current],
+.real .settings-nav a[aria-current] {
+  font-weight: 600;
+}
+.real
+  :is(
+    .card,
+    .ov-panel,
+    .ov-kpi,
+    .ov-setup,
+    .policy,
+    .notice,
+    .service-info,
+    .recon-cards button,
+    .service-list button,
+    .rule-settings fieldset,
+    .tr-kpis > div
+  ) {
+  border-radius: 4px;
+  box-shadow: none;
+  border-color: var(--stroke);
+}
+.real
+  :is(
+    .primary,
+    .control,
+    .field,
+    .ov-toolbar button,
+    .ov-toolbar [role="group"],
+    .traffic select,
+    .traffic input,
+    .searchbox,
+    .group-btn,
+    .rule-settings input[type="number"]
+  ) {
+  border-radius: 4px;
+  box-shadow: none;
+}
+.real :is(.primary, .control) {
+  height: 33px;
+  font-weight: 500;
+  padding-inline: 12px;
+  gap: 6px;
+}
+.real .primary:not(.danger) {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.real .primary:not(.danger):hover:not(:disabled) {
+  background: var(--blue-hover);
+}
+.real .control:hover:not(:disabled) {
+  border-color: #87ace5;
+  background: #f4f8ff;
+  color: var(--blue);
+}
+.real .store-entry .manage-store {
+  color: var(--blue);
+  border-color: #a8c3ee;
+  background: #f4f8ff;
+}
+.real .store-entry .manage-store:hover {
+  background: #e3efff;
+}
+.real .badge {
+  border-radius: 3px;
+}
+.real .card th {
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: 500;
+}
+.real :is(.service-list button, .recon-cards button)[aria-pressed="true"] {
+  background: var(--selected);
+  border-color: #87b5fc;
+  color: var(--blue);
+}
+.real .ov {
+  --accent: var(--blue);
+  --sub: var(--muted);
+  gap: 14px;
+}
+.real .ov-cards {
+  gap: 1px;
+  background: var(--stroke);
+  border: 1px solid var(--stroke);
+  border-radius: 3px;
+}
+.real .ov-kpi {
+  padding: 12px 16px;
+  gap: 4px;
+  border: 0;
+  border-radius: 0;
+}
+.real .ov-kpi:hover {
+  background: var(--bg);
+}
+.real .ov-kpi[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--blue);
+  background: var(--selected);
+}
+.real .ov-kpi strong {
+  font-size: 24px;
+  letter-spacing: -0.4px;
+  font-weight: 560;
+}
+.real .ov-kpi span:first-child {
+  font-size: 13px;
+  font-weight: 500;
+}
+.real .ov-kpi small {
+  top: 13px;
+}
+.real .ov-panel {
+  padding: 16px 18px;
+}
+.real .ov-toolbar [aria-pressed="true"] {
+  background: var(--blue);
+}
+.real .ov-columns {
+  gap: 14px;
+}
+.real .ov-toolbar button {
+  font-weight: 500;
+}
+.real .ov-toolbar .ov-refresh {
+  height: 36px;
+}
+.real .ov-toolbar [role="group"] {
+  padding: 1px;
+}
+.real .ov-trend,
+.real .ov-ai {
+  align-self: stretch;
+}
+@container (max-width:580px) {
+  .real .ov-kpi {
+    padding: 12px;
+  }
+  .real .ov-kpi strong {
+    font-size: 19px;
+  }
+  .real .ov-kpi small {
+    position: static;
+  }
+  .real .ov-panel {
+    padding: 12px;
+  }
+}
+@media (max-width: 900px) {
+  .real .rail {
+    padding: 0 10px;
+  }
+  .real .console-mark {
+    height: 60px;
+  }
+  .drawer-shop {
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    border-block: 1px solid #ffffff29;
+    text-align: left;
+  }
+  .real .rail nav :is(button, a) {
+    height: 46px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  .real.mobile-open .switch-shop {
+    visibility: hidden;
+  }
+  .real .top {
+    padding-inline: 15px;
+    gap: 9px;
+  }
+  .real main {
+    padding: 18px;
+    gap: 15px;
+  }
+  .real .top .user-label {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .real main {
+    padding: 16px 12px 38px;
+    gap: 14px;
+  }
+  .real .top {
+    height: 50px;
+    gap: 4px;
+    padding: 0 12px 0 6px;
+  }
+  .console-name,
+  .account-initial,
+  .console-current {
+    display: none;
+  }
+  .switch-shop {
+    max-width: 45%;
+  }
+  .return-stores::before {
+    margin-right: 8px;
+  }
+  .real .heading h1 {
+    font-size: 19px;
+  }
+  .real .settings-head .heading .control {
+    flex: none;
+  }
+  .console-title small {
+    font-size: 11px;
+  }
+  .real :is(.primary, .control) {
+    min-height: 36px;
+    height: auto;
+    padding: 6px 10px;
+  }
+}
+.real .directory header {
+  padding: 9px 16px;
+  background: var(--bg);
+}
+.real .store-entry {
+  padding: 14px 16px;
+}
+.real .shop-filters button,
+.real .rename-store {
+  border-radius: 3px;
+  min-height: 32px;
+}
+.real .shop-filters button[aria-pressed="true"] {
+  background: white;
+  color: var(--blue);
+  box-shadow: inset 0 -2px var(--blue);
+}
+.real .connection-badges {
+  gap: 14px;
+}
+.real .connection-badges .badge {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 12px;
+}
+.real .connection-badges .badge i {
+  border-radius: 1px;
+}
+.real .ops-box {
+  padding: 12px 16px;
+  gap: 8px;
+  border-radius: 4px;
+}
+.real .ops-list details {
+  background: var(--bg);
+  border: 0;
+  border-radius: 2px;
+  padding: 3px 10px;
+}
+.real .ops-list summary {
+  font-size: 13px;
+  font-weight: 500;
+}
+.real .ops-list summary strong {
+  border-radius: 2px;
+}
+.real .ops-list details[open] {
+  padding: 6px 12px 14px;
+}
+.real .libcounts .card[aria-pressed="true"] {
+  background: var(--selected);
+  box-shadow: inset 0 -2px var(--blue);
+}
+.real .rs-hero {
+  background: var(--bg);
+  padding: 14px 18px;
+  border-radius: 3px;
+  color: var(--ink);
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.real .rs-hero > div > span {
+  display: none;
+}
+.real .rs-hero h1 {
+  font-size: 16px;
+  margin: 0 0 4px;
+}
+.real .rs-hero p {
+  color: var(--muted);
+}
+.real .rs-hero a {
+  color: var(--blue);
+  background: none;
+  font-weight: 500;
+  font-size: 13px;
+  padding: 0;
+}
+.real .rs-hero a:hover {
+  text-decoration: underline;
+}
+.real
+  :is(
+    .ops-evidence,
+    .ops-metrics div,
+    .au-stats > div,
+    .au-facts,
+    .ov .ov-split a,
+    .im-metrics > div,
+    .rs-stats > div,
+    .rs section,
+    .rs-msg,
+    .rs-mine,
+    .rs-empty,
+    .rs-insight,
+    .ice-strip,
+    .ice-info,
+    .ice-proposal,
+    .sg-levels button,
+    .suggestions article,
+    .sg-empty,
+    .gsc-signals button,
+    .rs-grid,
+    .gsc-empty,
+    .commerce .co-events,
+    .ins-cards > *,
+    .watch-modes,
+    .watch-record,
+    .watch-history,
+    .libcomparison,
+    .preview-results .empty
+  ) {
+  border-radius: 4px;
+  box-shadow: none;
+}
