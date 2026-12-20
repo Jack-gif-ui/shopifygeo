@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ChevronDown, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import { download } from "@/lib/csv";
 import { kinds, recent, type Kind } from "@/lib/traffic";
 import { coverage, ranges, reconcile, sources } from "@/lib/reconciliation";
@@ -27,11 +27,8 @@ export function Reconciliation({ report: r, busy, ready, run }: Props) {
   const gaps = ranges(c.missing.filter((d) => d <= end));
   const cards = kinds.map((k) => coverage(r, k));
   return (
-    <details className="card service-settings recon">
-      <summary>
-        Google 数据核对
-        <ChevronDown size={16} />
-      </summary>
+    <section className="card service-settings recon">
+      <h2>Google 数据核对</h2>
       <p>
         日报截至 3 天前。选择数据源可检查本店缺失日期或核对 Google 后台数字。
       </p>
@@ -82,7 +79,13 @@ export function Reconciliation({ report: r, busy, ready, run }: Props) {
       </div>
       {c.csv && <p>已找到整期 CSV。它不计入逐日覆盖或本次差异核对。</p>}
       {!c.property ? (
-        <p>请在上方 Google 授权中心选择对应资源。</p>
+        <p>
+          请到{" "}
+          <a className="link" href="#sources">
+            数据连接
+          </a>{" "}
+          选择对应的 Google 资源。
+        </p>
       ) : (
         <>
           <p>
@@ -152,7 +155,7 @@ export function Reconciliation({ report: r, busy, ready, run }: Props) {
           />
         </>
       )}
-    </details>
+    </section>
   );
 }
 

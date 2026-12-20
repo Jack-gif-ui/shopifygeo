@@ -6,7 +6,6 @@
   overflow-wrap: anywhere;
 }
 .tr-flex,
-.tr-toggle,
 .tr-flex label {
   display: flex;
   align-items: center;
@@ -43,34 +42,6 @@
 .tr-flex .link {
   min-height: 32px;
 }
-.tr-connect .tr-toggle {
-  padding: 15px 20px;
-  width: 100%;
-  text-align: left;
-}
-.tr-toggle b {
-  font-size: 14px;
-}
-.tr-toggle span {
-  color: #53647e;
-}
-.tr-toggle span + span {
-  margin-left: auto;
-}
-.tr-toggle[aria-expanded="true"] svg:last-child {
-  transform: rotate(90deg);
-}
-#tr-settings {
-  border-top: 1px solid var(--stroke);
-  padding: 16px 20px;
-  line-height: 1.8;
-}
-#tr-settings .tr-flex {
-  margin: 12px 0;
-}
-#tr-settings legend {
-  margin-bottom: 8px;
-}
 .tr-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -100,7 +71,6 @@
 .tr-kpis small,
 .tr-muted,
 .tr-hint,
-.tr-connect p,
 .tr-detail small {
   color: #586982;
   font-size: 12px;
@@ -202,9 +172,6 @@
   .traffic input[type="date"] {
     width: 100%;
     padding: 6px;
-  }
-  .tr-toggle span + span {
-    margin: 0;
   }
   .tr-toolbar button[aria-pressed] {
     font-size: 13px;

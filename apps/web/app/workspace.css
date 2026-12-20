@@ -276,9 +276,6 @@
   .directory .store-line {
     min-width: 0;
   }
-  .directory .store-connections {
-    grid-column: 1/-1;
-  }
   .directory .store-actions {
     justify-content: flex-end;
   }
@@ -323,12 +320,12 @@
   align-items: center;
   gap: 6px;
 }
-.connection-badges .offline {
+.real .badge.offline {
   color: #56657a;
   background: #f4f6fa;
   border-color: #e1e6ef;
 }
-.connection-badges .offline i {
+.real .badge.offline i {
   background: #8995a8;
 }
 .connection-badges .badge {
@@ -355,50 +352,10 @@
 .section-pages button:hover {
   color: var(--blue);
 }
-.store-connections {
-  flex: 1 0 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  border-top: 1px solid var(--stroke);
-  padding-top: 18px;
-  scroll-margin-top: 90px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.store-connections:focus {
-  outline: none;
-}
-.settings-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.settings-title .link {
-  flex: none;
-}
-.store-connections .actions {
-  flex-wrap: wrap;
-}
 .service-settings {
   padding: 16px 20px;
   font-size: 13px;
   line-height: 1.7;
-}
-.service-settings summary {
-  cursor: pointer;
-  display: flex;
-  font-size: 14px;
-  font-weight: 600;
-  justify-content: space-between;
-  align-items: center;
-}
-.service-settings summary::-webkit-details-marker {
-  display: none;
-}
-.service-settings[open] summary svg {
-  transform: rotate(180deg);
 }
 .service-settings p,
 .service-settings dt,
@@ -425,33 +382,6 @@
     font-size: 11px;
     padding: 3px 6px;
     gap: 4px;
-  }
-  .store-connections .service-settings,
-  .store-connections #tr-settings,
-  .store-connections .tr-toggle {
-    padding: 12px;
-  }
-  .store-connections .tr-flex label,
-  .store-connections .tr-flex fieldset {
-    max-width: 100%;
-  }
-  .store-connections .tr-flex select {
-    width: 100%;
-  }
-  .store-connections .tr-toggle {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 4px 8px;
-  }
-  .store-connections .tr-toggle span {
-    grid-column: 2;
-    margin: 0;
-    min-width: 0;
-    max-width: 100%;
-  }
-  .store-connections .tr-toggle svg:last-child {
-    grid-row: 1;
-    grid-column: 3;
   }
 }
 .store-entry .store-actions {

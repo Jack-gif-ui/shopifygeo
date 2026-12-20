@@ -606,7 +606,7 @@ export function MonitorCenter({
               定时任务需服务运行。Gemini
               使用默认地区，其他平台使用英语和所选市场。
             </p>
-            <a href="#sources" className="link">
+            <a href="#services" className="link">
               采样设置
             </a>
           </div>

@@ -10,7 +10,7 @@
 
 在经营总览展开「经营提醒」，从异常证据创建优化任务。完成带有本店网址的任务后，在[效果复查](https://localhost:3458/#reviews)查看第 7、14、28 天的观察结果。预警规则和站内提醒偏好可按店铺设置。详见[经营预警、周报与效果复查](docs/OPERATIONS.md)。
 
-[店铺管理与数据源设置](https://localhost:3458/#sources)集中管理 Shopify、Search Console、GA4 和同步。在「管理连接」中打开[Google 数据核对](docs/RECONCILIATION.md)，可按来源补齐缺失日报，并核对全店或单页的后台数字。站点诊断包含页面诊断、技术审计。内容中心包含内容计划、优化建议、内容创作、文章复盘、商业价值和效果复查。
+[店铺管理与数据源设置](https://localhost:3458/#sources)集中管理 Shopify、Search Console、GA4 和同步。点击「管理连接」进入当前店铺的独立设置页，选择数据连接、[数据核对](docs/RECONCILIATION.md)、预警通知、服务配置或数据预览。通过数据核对，可按来源补齐缺失日报，并核对全店或单页的后台数字。站点诊断包含页面诊断、技术审计。内容中心包含内容计划、优化建议、内容创作、文章复盘、商业价值和效果复查。
 
 [HeyIce 优化建议案例](https://localhost:3458/heyice/suggestions) · [店铺优化建议](https://localhost:3458/#suggestions) · [建议规则与任务说明](docs/SUGGESTIONS.md)。合并 GSC、GA4、AI 引用和技术审计结果，按优先级查看证据并加入内容计划。
 

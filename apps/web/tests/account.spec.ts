@@ -116,8 +116,17 @@ test("registration, store isolation, session and draft lifecycle", async ({
     await page.getByRole("button", { name: "店铺管理" }).click();
     await page.locator(".store-entry").first().getByText("管理连接").click();
     await expect(
-      page.getByRole("region", { name: "数据源设置" }),
-    ).toContainText("Australia · 数据源设置");
+      page.getByRole("heading", { name: "Australia" }),
+    ).toBeVisible();
+    await expect(page.locator(".directory")).toHaveCount(0);
+    const settings = page.getByRole("navigation", { name: "店铺设置" });
+    await expect(
+      settings.getByRole("link", { name: "数据连接" }),
+    ).toHaveAttribute("aria-current", "page");
+    await settings.getByRole("link", { name: "数据预览" }).click();
+    await expect(page.getByText("Shopify · 只读预览")).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/#sources$/);
     await expect(
       page.getByRole("button", { name: "授权 Shopify", exact: true }).first(),
     ).toBeVisible();
@@ -125,7 +134,11 @@ test("registration, store isolation, session and draft lifecycle", async ({
       "aria-current",
       "page",
     );
-    await page.getByRole("button", { name: "收起", exact: true }).click();
+    await page.getByRole("link", { name: "返回店铺列表" }).click();
+    await expect(page.locator("#manage-current-store")).toBeFocused();
+    await expect(
+      page.getByRole("navigation", { name: "店铺设置" }),
+    ).toHaveCount(0);
     await expect(page.locator(".shopname")).toContainText("Australia");
     await page.locator(".store-entry").first().getByText("改名").click();
     await page

@@ -7,7 +7,12 @@ import {
   ArrowRight,
   ChevronsUpDown,
   ChevronRight,
-  ChevronDown,
+  ArrowLeft,
+  Settings2,
+  ListChecks,
+  Bell,
+  SlidersHorizontal,
+  FileSearch,
   ExternalLink,
   Globe,
   LogOut,
@@ -48,6 +53,7 @@ import type { SearchRow } from "@/lib/csv";
 import type { shopList } from "@/lib/server/directory";
 import {
   ConnectionBadges,
+  ShopifyConnection,
   ServiceSettings,
   shopStatus as status,
 } from "./Connections";
@@ -95,6 +101,13 @@ const titles = {
   task: "内容任务",
   setup: "Shopify 授权设置",
 };
+const settingsPages = [
+  ["sources", "数据连接", Cable],
+  ["data-check", "数据核对", ListChecks],
+  ["alerts", "预警通知", Bell],
+  ["services", "服务配置", SlidersHorizontal],
+  ["preview", "数据预览", FileSearch],
+] as const;
 const sections = [
   {
     key: "overview",
@@ -106,7 +119,7 @@ const sections = [
     key: "stores",
     label: "店铺管理",
     icon: Store,
-    pages: ["stores", "sources"],
+    pages: ["stores", ...settingsPages.map(([key]) => key)],
   },
   {
     key: "catalog",
@@ -191,7 +204,7 @@ export default function Workspace({
         view(matched ?? (result ? "stores" : "overview"));
         drawer(false);
         if (matched !== "monitor") targetPage("");
-        if (matched !== "sources") window.scrollTo(0, 0);
+        window.scrollTo(0, 0);
       }
     };
     applyHash();
@@ -285,13 +298,20 @@ export default function Workspace({
   const section = sections.find((s) => s.pages.some((p) => p === tab))!;
   const heading = section.label;
   const managing = section.key === "stores";
+  const settings = managing && tab !== "stores" && active;
+  const main = useRef<HTMLElement>(null);
+  const previousTab = useRef(tab);
   useEffect(() => {
-    if (tab === "sources") {
-      const el = document.getElementById("store-connections");
-      el?.focus({ preventScroll: true });
-      el?.scrollIntoView({ block: "start" });
+    const wasSettings = settingsPages.some(
+      ([key]) => key === previousTab.current,
+    );
+    previousTab.current = tab;
+    if (settings && !wasSettings) {
+      main.current?.focus({ preventScroll: true });
+    } else if (wasSettings && tab === "stores") {
+      document.getElementById("manage-current-store")?.focus();
     }
-  }, [tab]);
+  }, [tab, settings]);
   function navigate(key: Tab) {
     targetPage("");
     view(key);
@@ -300,7 +320,7 @@ export default function Workspace({
     const dest = active ? link(active.id) + "#" + key : "/";
     if (location.pathname + location.search + location.hash !== dest)
       history.pushState(null, "", dest);
-    if (key !== "sources") window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }
   return (
     <div className={"shell real" + (mobile ? " mobile-open" : "")}>
@@ -382,30 +402,70 @@ export default function Workspace({
             个人工作区
             <ChevronRight size={14} />
           </span>
-          <b>{heading}</b>
+          <b>{settings ? "店铺设置" : heading}</b>
           <div className="spacer" />
           <span className="user-label">{email}</span>
           <button className="link" disabled={busy} onClick={logout}>
             退出
           </button>
         </header>
-        <main>
-          <div className="heading">
-            <div>
-              <h1>{heading}</h1>
-              <p>
-                {managing
-                  ? "查看各店铺的连接状态，管理授权与同步。"
-                  : active?.name + " · " + active?.domain}
-              </p>
+        <main
+          ref={main}
+          tabIndex={-1}
+          aria-labelledby={settings ? "settings-heading" : undefined}
+        >
+          {settings ? (
+            <div className="settings-head">
+              <a className="settings-back" href="#stores">
+                <ArrowLeft size={15} />
+                返回店铺列表
+              </a>
+              <div className="heading">
+                <div className="store-line">
+                  <span className="bag">
+                    <Store size={21} />
+                  </span>
+                  <div className="store-title">
+                    <h1 id="settings-heading">{settings.name}</h1>
+                    <small>{settings.domain}</small>
+                  </div>
+                </div>
+                <button className="control" onClick={() => show("setup")}>
+                  <Settings2 size={15} />
+                  应用设置
+                </button>
+              </div>
+              <nav className="settings-nav" aria-label="店铺设置">
+                {settingsPages.map(([key, label, Icon]) => (
+                  <a
+                    key={key}
+                    href={"#" + key}
+                    aria-current={tab === key ? "page" : undefined}
+                  >
+                    <Icon size={16} />
+                    {label}
+                  </a>
+                ))}
+              </nav>
             </div>
-            {managing && (
-              <button className="primary" onClick={() => show("add")}>
-                <Plus size={16} />
-                添加店铺
-              </button>
-            )}
-          </div>
+          ) : (
+            <div className="heading">
+              <div>
+                <h1>{heading}</h1>
+                <p>
+                  {managing
+                    ? "查看各店铺的连接状态，管理授权与同步。"
+                    : active?.name + " · " + active?.domain}
+                </p>
+              </div>
+              {managing && (
+                <button className="primary" onClick={() => show("add")}>
+                  <Plus size={16} />
+                  添加店铺
+                </button>
+              )}
+            </div>
+          )}
           {!managing && section.pages.length > 1 && (
             <div
               className="section-pages"
@@ -436,7 +496,7 @@ export default function Workspace({
               {error}
             </p>
           )}
-          {managing && (
+          {tab === "stores" && (
             <>
               <div className="shopcounts">
                 {[
@@ -506,23 +566,22 @@ export default function Workspace({
                         }
                       />
                       <div className="actions store-actions">
-                        {s.id === active.id ? (
-                          <button
-                            className="control"
-                            aria-expanded={tab === "sources"}
-                            onClick={() =>
-                              navigate(tab === "sources" ? "stores" : "sources")
-                            }
-                          >
-                            <Cable size={15} />
-                            {tab === "sources" ? "收起设置" : "管理连接"}
-                          </button>
-                        ) : (
-                          <a className="control" href={link(s.id) + "#sources"}>
-                            <Cable size={15} />
-                            管理连接
-                          </a>
-                        )}
+                        <a
+                          className="control manage-store"
+                          id={
+                            s.id === active.id
+                              ? "manage-current-store"
+                              : undefined
+                          }
+                          href={
+                            s.id === active.id
+                              ? "#sources"
+                              : link(s.id) + "#sources"
+                          }
+                        >
+                          <Cable size={15} />
+                          管理连接
+                        </a>
                         {s.id !== active.id ? (
                           <a className="control" href={link(s.id)}>
                             切换到此店
@@ -555,80 +614,6 @@ export default function Workspace({
                           </button>
                         )}
                       </div>
-                      {tab === "sources" && active.id === s.id && (
-                        <section
-                          className="store-connections"
-                          id="store-connections"
-                          tabIndex={-1}
-                          aria-label="数据源设置"
-                        >
-                          <div className="settings-title">
-                            <h2>{s.name} · 数据源设置</h2>
-                            <button
-                              className="link"
-                              onClick={() => navigate("stores")}
-                            >
-                              收起
-                            </button>
-                          </div>
-                          <p>
-                            Shopify · {s.storefront || s.domain} ·{" "}
-                            {s.scope || (s.connectedAt ? "已授权" : "未授权")}
-                            {s.syncedAt
-                              ? " · 最近读取 " +
-                                s.syncedAt.toISOString().slice(0, 10)
-                              : ""}
-                          </p>
-                          <div className="actions">
-                            {" "}
-                            <button
-                              className={s.connectedAt ? "control" : "primary"}
-                              disabled={busy}
-                              onClick={() => run("connect", {}, s)}
-                            >
-                              {s.connectedAt ? "重新授权" : "授权 Shopify"}
-                              <ExternalLink size={14} />
-                            </button>
-                            {s.connectedAt && (
-                              <button
-                                className="link error"
-                                onClick={() => show("disconnect", s)}
-                              >
-                                断开 Shopify
-                              </button>
-                            )}
-                          </div>
-                          <Traffic
-                            key={s.id}
-                            id={s.id}
-                            onConnection={setGoogle}
-                          />
-                          <AlertSettings key={"rules" + s.id} id={s.id} />
-                          <ServiceSettings shop={s} />
-                          <details className="card service-settings">
-                            <summary>
-                              临时预览 Shopify 与 GSC 文件{" "}
-                              <ChevronDown size={16} />
-                            </summary>
-                            <p>
-                              预览仅保存在当前页面。需要保存目录和网页报表时，请前往{" "}
-                              <a className="link" href="#catalog">
-                                页面诊断
-                              </a>
-                              。
-                            </p>
-                            <Sources
-                              shopId={active.id}
-                              connected={Boolean(active.connectedAt)}
-                              onConnect={() => run("connect", {}, active)}
-                              rows={rows}
-                              setRows={setRows}
-                              store={store}
-                              catalog={catalog}
-                            />
-                          </details>
-                        </section>
-                      )}
                     </div>
                   ))
                 )}
@@ -645,6 +630,51 @@ export default function Workspace({
                 </div>
               </section>
             </>
+          )}
+          {settings && (
+            <section
+              className="store-connections"
+              key={settings.id}
+              aria-label="数据源设置"
+            >
+              {tab === "sources" && (
+                <ShopifyConnection
+                  shop={settings}
+                  busy={busy}
+                  connect={() => run("connect", {}, settings)}
+                  disconnect={() => show("disconnect", settings)}
+                />
+              )}
+              <div hidden={tab !== "sources" && tab !== "data-check"}>
+                <Traffic
+                  id={settings.id}
+                  onConnection={setGoogle}
+                  checkData={tab === "data-check"}
+                />
+              </div>
+              <div hidden={tab !== "alerts"}>
+                <AlertSettings id={settings.id} />
+              </div>
+              {tab === "services" && <ServiceSettings shop={settings} />}
+              <div hidden={tab !== "preview"}>
+                <p className="preview-note">
+                  预览只在当前页面保留。需要保存目录和搜索报表时，请前往{" "}
+                  <a className="link" href="#catalog">
+                    页面诊断
+                  </a>
+                  。
+                </p>
+                <Sources
+                  shopId={settings.id}
+                  connected={Boolean(settings.connectedAt)}
+                  onConnect={() => run("connect", {}, settings)}
+                  rows={rows}
+                  setRows={setRows}
+                  store={store}
+                  catalog={catalog}
+                />
+              </div>
+            </section>
           )}
           {tab === "reviews" && active && (
             <Reviews id={active.id} key={active.id} />

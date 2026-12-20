@@ -1,5 +1,5 @@
 import type { shopList } from "@/lib/server/directory";
-import { ChevronDown } from "lucide-react";
+import { ExternalLink, ShoppingBag } from "lucide-react";
 
 type Shop = Awaited<ReturnType<typeof shopList>>[number];
 export type GoogleStatus = Shop["google"];
@@ -12,6 +12,81 @@ export function shopStatus(shop: Shop) {
       : "已连接";
 }
 
+export function googleStatus(google: GoogleStatus, selected: boolean) {
+  if (!google.authorized) return "未连接";
+  if (!google.configured) return "待配置";
+  return selected ? "已连接" : "待选择";
+}
+
+export function Status({ label, value }: { label?: string; value: string }) {
+  return (
+    <span
+      className={
+        "badge " +
+        (value === "已连接" ? "connected" : value === "未连接" ? "offline" : "")
+      }
+    >
+      <i />
+      {label && label + " "}
+      {value}
+    </span>
+  );
+}
+
+export function ShopifyConnection({
+  shop,
+  busy,
+  connect,
+  disconnect,
+}: {
+  shop: Shop;
+  busy: boolean;
+  connect: () => void;
+  disconnect: () => void;
+}) {
+  const writable = shop.scope
+    ?.split(",")
+    .some((scope) => scope.trim() === "write_content");
+  return (
+    <section className="card provider-card" aria-label="Shopify 连接">
+      <div className="provider-row">
+        <span className="provider-logo shopify-logo">
+          <ShoppingBag size={22} />
+        </span>
+        <div className="provider-title">
+          <h2>
+            Shopify <Status value={shopStatus(shop)} />
+          </h2>
+          <p>
+            {shop.connectedAt
+              ? writable
+                ? "读取商品和博客，可写入文章草稿"
+                : "只读访问商品和博客"
+              : "授权后可同步商品和博客内容"}
+            {shop.syncedAt &&
+              " · 最近读取 " + shop.syncedAt.toISOString().slice(0, 10)}
+          </p>
+        </div>
+        <div className="actions">
+          <button
+            className={shop.connectedAt ? "control" : "primary"}
+            disabled={busy}
+            onClick={connect}
+          >
+            {shop.connectedAt ? "重新授权" : "授权 Shopify"}{" "}
+            <ExternalLink size={14} />
+          </button>
+          {shop.connectedAt && (
+            <button className="disconnect" disabled={busy} onClick={disconnect}>
+              断开 Shopify
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function ConnectionBadges({
   shop,
   google,
@@ -19,11 +94,6 @@ export function ConnectionBadges({
   shop: Shop;
   google: GoogleStatus;
 }) {
-  function status(selected: boolean) {
-    if (!google.authorized) return "未连接";
-    if (!google.configured) return "待配置";
-    return selected ? "已连接" : "待选择";
-  }
   return (
     <div
       className="connection-badges"
@@ -32,23 +102,10 @@ export function ConnectionBadges({
     >
       {[
         ["Shopify", shopStatus(shop)],
-        ["GSC", status(google.site)],
-        ["GA4", status(google.property)],
+        ["GSC", googleStatus(google, google.site)],
+        ["GA4", googleStatus(google, google.property)],
       ].map(([name, value]) => (
-        <span
-          key={name}
-          className={
-            "badge " +
-            (value === "已连接"
-              ? "connected"
-              : value === "未连接"
-                ? "offline"
-                : "")
-          }
-        >
-          <i />
-          {name} {value}
-        </span>
+        <Status key={name} label={name} value={value} />
       ))}
     </div>
   );
@@ -57,10 +114,8 @@ export function ConnectionBadges({
 export function ServiceSettings({ shop }: { shop: Shop }) {
   const s = shop.services;
   return (
-    <details className="card service-settings">
-      <summary>
-        自动采样、搜索与写作设置 <ChevronDown size={16} />
-      </summary>
+    <section className="card service-settings">
+      <h2>自动采样、搜索与写作设置</h2>
       <p>
         以下服务在服务器的 <code>.env.local</code> 配置并重启生效。店铺名单使用
         myshopify.com 永久域名，多个域名用逗号分隔。密钥只保存在服务器。
@@ -98,6 +153,6 @@ export function ServiceSettings({ shop }: { shop: Shop }) {
       <p>
         自动采样会发送问题，搜索和生成也可能产生费用。这里只显示配置状态，不会测试外部接口或启动任务。
       </p>
-    </details>
+    </section>
   );
 }

@@ -849,7 +849,7 @@ export default function Studio({ id }: { id?: string }) {
                   </button>
                 ) : !d.write ? (
                   <p>
-                    草稿写入未开启，请在<a href="#sources">店铺管理</a>
+                    草稿写入未开启，请在<a href="#services">服务配置</a>
                     核对写入权限。
                   </p>
                 ) : !blogs ? (

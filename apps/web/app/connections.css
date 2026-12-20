@@ -1,0 +1,274 @@
+.store-entry .manage-store {
+  color: #254dcc;
+  border-color: #cfdcff;
+  background: #f5f8ff;
+}
+.settings-head,
+.store-connections {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.settings-head .store-title h1 {
+  display: block;
+  font-size: 23px;
+}
+.settings-head .store-line {
+  min-width: 0;
+}
+.settings-head .bag {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+}
+.settings-head .store-title small {
+  font-size: 13px;
+}
+.settings-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  font-size: 13px;
+  font-weight: 550;
+  color: #4c617e;
+}
+.settings-back:hover {
+  color: var(--blue);
+}
+.settings-nav {
+  display: flex;
+  gap: clamp(10px, 2.1vw, 32px);
+  border-bottom: 1px solid var(--stroke);
+  padding-top: 3px;
+}
+.settings-nav a {
+  gap: 7px;
+  margin: 0 0 -1px;
+  height: 44px;
+  border-radius: 0;
+  padding: 0 3px;
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+}
+.settings-nav a:is([aria-current], :hover) {
+  color: var(--blue);
+  background: transparent;
+}
+.settings-nav a[aria-current] {
+  border-color: currentColor;
+}
+.settings-head :is(a, button):focus-visible,
+.store-connections :is(a, button):focus-visible,
+.manage-store:focus-visible {
+  outline: 3px solid #3156df;
+  outline-offset: 3px;
+}
+.provider-card,
+.store-connections .service-settings {
+  padding: 22px 24px;
+}
+.provider-row,
+.resource {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.provider-row {
+  flex-wrap: wrap;
+}
+.provider-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #355de3;
+  background: #edf2ff;
+  flex: none;
+}
+.shopify-logo {
+  background: #e6f8ef;
+  color: #108460;
+}
+.provider-title {
+  flex: 1 1 245px;
+  min-width: 0;
+}
+.provider-card .badge {
+  white-space: nowrap;
+  flex: none;
+}
+.provider-card h2 {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.provider-card p,
+.preview-note {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #5c6d88;
+}
+.provider-card p {
+  margin-top: 4px;
+}
+.provider-card .actions {
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.disconnect {
+  color: #a63844;
+  font-weight: 520;
+  font-size: 13px;
+  min-height: 36px;
+  padding: 0 4px;
+}
+.disconnect:hover {
+  text-decoration: underline;
+}
+.resource-list {
+  margin-top: 18px;
+  border-block: 1px solid var(--stroke);
+}
+.resource {
+  padding: 15px 4px;
+}
+.resource + .resource {
+  border-top: 1px solid #edf0f6;
+}
+.resource svg {
+  color: #3567cd;
+  flex: none;
+  margin-inline: 7px;
+}
+.resource + .resource svg {
+  color: #b36b12;
+}
+.resource div {
+  flex: 1;
+  min-width: 0;
+}
+.resource h3 {
+  font-size: 14px;
+}
+.resource small {
+  font-weight: 500;
+  margin-left: 4px;
+}
+.resource p {
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+#tr-settings {
+  padding-top: 16px;
+}
+#tr-settings .tr-flex {
+  margin-bottom: 12px;
+}
+#tr-settings fieldset {
+  padding: 16px;
+  background: #f6f8fc;
+  border-radius: 10px;
+}
+#tr-settings legend {
+  font-weight: 600;
+}
+#tr-settings label {
+  max-width: 100%;
+}
+#tr-settings .disconnect {
+  margin-left: auto;
+}
+.preview-note {
+  margin-bottom: 16px;
+}
+.store-connections > div:last-child > .two {
+  margin-bottom: 16px;
+}
+@media (max-width: 720px) {
+  .settings-head {
+    gap: 12px;
+  }
+  .settings-head .heading {
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+  .settings-head .store-title h1 {
+    font-size: 19px;
+  }
+  .settings-head .store-line {
+    gap: 10px;
+  }
+  .settings-head .store-title small {
+    font-size: 11px;
+  }
+  .settings-head .heading .control {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .settings-head .bag {
+    width: 34px;
+    height: 34px;
+  }
+  .settings-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+  }
+  .settings-nav a {
+    padding: 0;
+    font-size: clamp(11px, 3.3vw, 13px);
+    justify-content: center;
+  }
+  .settings-nav svg {
+    display: none;
+  }
+  .provider-card,
+  .store-connections .service-settings {
+    padding: 16px;
+  }
+  .provider-row {
+    gap: 12px;
+  }
+  .provider-title {
+    flex-basis: calc(100% - 54px);
+  }
+  .provider-row h2 {
+    font-size: 15px;
+  }
+  .resource {
+    gap: 8px;
+    padding-inline: 0;
+  }
+  .resource svg {
+    margin: 0 3px;
+  }
+  .provider-card .badge {
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+  .provider-card .actions {
+    gap: 12px;
+  }
+  #tr-settings .disconnect {
+    margin-left: 0;
+  }
+  #tr-settings :is(.control, .primary) {
+    white-space: normal;
+    min-height: 37px;
+    height: auto;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  #tr-settings select {
+    width: 100%;
+  }
+}
+@media (max-width: 375px) {
+  .settings-head .bag,
+  .resource svg {
+    display: none;
+  }
+}

@@ -59,6 +59,10 @@ export default function Login({ expired }: { expired: boolean }) {
             "#monitor",
             "#catalog",
             "#sources",
+            "#data-check",
+            "#alerts",
+            "#services",
+            "#preview",
             "#suggestions",
             "#plan",
           ].includes(location.hash)

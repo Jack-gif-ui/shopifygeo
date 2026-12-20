@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Bell, ChevronDown, CalendarRange, ArrowRight } from "lucide-react";
+import { Bell, CalendarRange, ArrowRight } from "lucide-react";
 import {
   defaults,
   limits,
@@ -51,10 +51,8 @@ export function AlertSettings({ id }: { id: string }) {
     };
   }, [id]);
   return (
-    <details className="card service-settings ops">
-      <summary>
-        经营预警与通知偏好 <ChevronDown size={16} />
-      </summary>
+    <section className="card service-settings ops">
+      <h2>经营预警与通知偏好</h2>
       <p>
         仅在本站提醒。系统每天及 Google
         同步后检查已保存的记录。停用一条规则会在下次检查时清除该类预警。
@@ -128,7 +126,7 @@ export function AlertSettings({ id }: { id: string }) {
         </form>
       )}
       <p role="status">{notice}</p>
-    </details>
+    </section>
   );
 }
 type Entry = { title: string; url: string; proof: string; action: string };
@@ -306,7 +304,7 @@ export function Operations({ id, create }: { id?: string; create?: Create }) {
         </h2>
         {d && <small>检查于 {d.at.slice(0, 16).replace("T", " ")} UTC</small>}
         {id && (
-          <a className="link" href="#sources">
+          <a className="link" href="#alerts">
             预警设置
           </a>
         )}

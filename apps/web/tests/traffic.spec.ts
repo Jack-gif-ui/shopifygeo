@@ -133,7 +133,9 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
     await expect
       .poll(() => table.evaluate((e) => e.scrollLeft))
       .toBeGreaterThan(0);
-    await expect(tr.getByText("Google 授权中心")).toHaveCount(0);
+    await expect(
+      tr.getByRole("heading", { name: "Google 数据源" }),
+    ).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(390);
@@ -278,15 +280,51 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
     ]);
     await tr.getByRole("link", { name: "管理数据源" }).click();
     await expect(page).toHaveURL(/#sources$/);
-    await expect(page.getByText("Google 授权中心")).toBeVisible();
-    await expect(page.locator(".connection-badges")).toContainText(
-      "Shopify 已连接",
+    await expect(
+      page.getByRole("heading", { name: "Google 数据源" }),
+    ).toBeVisible();
+    await expect(page.locator(".provider-card .badge")).toHaveCount(3);
+    await expect(page.locator(".provider-card .badge").first()).toHaveText(
+      "已连接",
     );
-    await expect(page.locator(".connection-badges")).not.toContainText(
-      "未连接",
-    );
+    await expect(page.locator(".resource .badge")).toHaveText([
+      /已连接|待配置/,
+      /已连接|待配置/,
+    ]);
+    const choose = page.getByRole("button", { name: "选择数据资源" });
+    if (await choose.isEnabled()) {
+      await page.route(
+        "**/api/traffic",
+        async (route) => {
+          if (route.request().postDataJSON().action !== "options")
+            return route.continue();
+          await route.fulfill({
+            json: {
+              search: [{ label: site, value: site }],
+              ga: [{ label: "测试 GA4", value: property }],
+            },
+          });
+        },
+        { times: 1 },
+      );
+      await choose.click();
+      const siteField = page.getByRole("combobox", {
+        name: "Search Console 站点",
+      });
+      await expect(siteField).toBeFocused();
+      await siteField.selectOption("");
+      await page.getByRole("button", { name: "取消", exact: true }).click();
+      await expect(choose).toBeFocused();
+      await expect(page.locator(".resource").first()).toContainText(site);
+    }
+    await expect(page.locator(".store-connections summary")).toHaveCount(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(390);
     await page.reload();
-    await expect(page.getByText("Google 授权中心")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Google 数据源" }),
+    ).toBeVisible();
     expect(await page.content()).not.toContain("mock-google-box-private");
     await db.query(
       'INSERT INTO "GscSlice" ("shopId",property,day,kind,limited,payload,"updatedAt") VALUES ($1,$2,$3,$4,false,$5,NOW())',
@@ -438,14 +476,18 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
     await page.goto("/?store=" + id + "#suggestions");
     await expect(sg.getByRole("button", { name: /查看任务/ })).toBeVisible();
     await page.goto("/?store=" + id + "#sources");
-    const options = page.getByText("经营预警与通知偏好");
-    await options.click();
+    const settings = page.getByRole("navigation", { name: "店铺设置" });
+    await settings.getByRole("link", { name: "预警通知" }).click();
     await page.getByLabel("上期最低点击").fill("45");
     await page.getByLabel("关键词跌出前十").uncheck();
+    await settings.getByRole("link", { name: "数据核对" }).click();
+    await expect(page.locator(".recon")).toBeVisible();
+    await page.goBack();
+    await expect(page.getByLabel("上期最低点击")).toHaveValue("45");
     await page.getByRole("button", { name: "保存预警设置" }).click();
     await expect(page.getByText(/规则已保存/)).toBeVisible();
     await page.reload();
-    await options.click();
+    await expect(page).toHaveURL(/#alerts$/);
     await expect(page.getByLabel("上期最低点击")).toHaveValue("45");
     await expect(page.getByLabel("关键词跌出前十")).not.toBeChecked();
     expect(
@@ -472,7 +514,8 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(390);
     await page.goto("/?store=" + id + "#sources");
-    await page.getByText("自动采样、搜索与写作设置").click();
+    await settings.getByRole("link", { name: "服务配置" }).click();
+    await expect(page.getByText("自动采样、搜索与写作设置")).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(390);
@@ -482,7 +525,26 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
         fullPage: true,
       });
     page.once("dialog", (dialog) => dialog.accept());
+    await settings.getByRole("link", { name: "数据连接" }).click();
     await page.getByRole("button", { name: "断开 Google" }).click();
+    await expect(page.locator(".resource .badge")).toHaveText([
+      "未连接",
+      "未连接",
+    ]);
+    if (process.env.SG_TMP) {
+      await page.reload();
+      await expect(page.locator(".resource .badge")).toHaveText([
+        "未连接",
+        "未连接",
+      ]);
+      await page.screenshot({
+        path: process.env.SG_TMP + "/connections-mobile.png",
+        fullPage: true,
+      });
+      await page.setViewportSize({ width: 1440, height: 940 });
+      await page.screenshot({ path: process.env.SG_TMP + "/connections.png" });
+    }
+    await page.getByRole("link", { name: "返回店铺列表" }).click();
     await expect(page.locator(".connection-badges")).toContainText(
       "GSC 未连接",
     );

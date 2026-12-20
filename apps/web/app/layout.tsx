@@ -15,6 +15,7 @@ import "./suggestions.css";
 import "./overview.css";
 import "./operations.css";
 import "./insights.css";
+import "./connections.css";
 export const metadata: Metadata = {
   title: "ShopifyGEO · 增长工作台",
   description: "Shopify 店铺的搜索表现、AI 引用和内容规划",
