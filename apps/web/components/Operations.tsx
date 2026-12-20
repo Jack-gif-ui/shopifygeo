@@ -33,7 +33,19 @@ const message = (e: unknown) =>
   e instanceof Error && !(e instanceof TypeError || e instanceof SyntaxError)
     ? e.message
     : "请检查连接后重试。";
+const checks = [
+  ["search", ["clickDrop", "minClicks"]],
+  ["sales", ["revenueDrop", "minRevenue"]],
+  ["conversion", ["sessions"]],
+  ["ai", ["misses"]],
+  ["sync", ["gap"]],
+  ["rank", []],
+  ["audit", []],
+] as const;
+const remindersOnHome = ["recovery", "weekly", "review"] as const;
+
 export function AlertSettings({ id }: { id: string }) {
+  const [dirty, mark] = useState(false);
   const [rules, set] = useState<Rules>(),
     [busy, wait] = useState(false),
     [notice, tell] = useState("");
@@ -50,15 +62,37 @@ export function AlertSettings({ id }: { id: string }) {
       alive = false;
     };
   }, [id]);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = true;
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  const toggle = (key: keyof typeof toggles) => (
+    <label className="rule-toggle" key={key}>
+      <input
+        type="checkbox"
+        name={key}
+        id={"alert-" + key}
+        defaultChecked={rules?.[key]}
+      />
+      {toggles[key]}
+    </label>
+  );
   return (
-    <section className="card service-settings ops">
+    <section className="card service-settings ops rule-settings">
       <h2>经营预警与通知偏好</h2>
-      <p>
-        仅在本站提醒。系统每天及 Google
-        同步后检查已保存的记录。停用一条规则会在下次检查时清除该类预警。
-      </p>
+      <p>每天及 Google 同步后检查一次。关闭规则后，下次检查时清除对应预警。</p>
       {rules && (
         <form
+          autoComplete="off"
+          onChange={() => {
+            mark(true);
+            tell("");
+          }}
           onSubmit={async (e) => {
             e.preventDefault();
             if (busy) return;
@@ -72,6 +106,7 @@ export function AlertSettings({ id }: { id: string }) {
             tell("");
             try {
               set(await send<Rules>(id, "configure", { rules: next }));
+              mark(false);
               tell("规则已保存，下次检查时生效。");
             } catch (e) {
               tell(message(e));
@@ -81,51 +116,53 @@ export function AlertSettings({ id }: { id: string }) {
           }}
         >
           <fieldset disabled={busy}>
-            <legend>检查规则与站内提醒</legend>
-            <div className="ops-inputs">
-              {(Object.keys(toggles) as (keyof typeof toggles)[]).map((k) => (
-                <div key={k}>
-                  <input
-                    id={"alert-" + k}
-                    type="checkbox"
-                    name={k}
-                    defaultChecked={rules[k]}
-                  />
-                  <label htmlFor={"alert-" + k}>{toggles[k]}</label>
-                </div>
-              ))}
-            </div>
+            <legend>预警规则</legend>
+            <p>点击和收入按连续两个 7 天周期对比。关闭的规则会保留阈值。</p>
+            {checks.map(([key, fields]) => (
+              <div className="rule-line" key={key}>
+                {toggle(key)}
+                {fields.map((k) => {
+                  const [title, min, max] = limits[k];
+                  return (
+                    <label
+                      className="rule-limit"
+                      key={k}
+                      htmlFor={"alert-" + k}
+                    >
+                      {title}
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        className="field"
+                        name={k}
+                        id={"alert-" + k}
+                        min={min}
+                        max={max}
+                        step={1}
+                        required
+                        defaultValue={rules[k]}
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+            ))}
           </fieldset>
           <fieldset disabled={busy}>
-            <legend>七天对比阈值与最低样本量</legend>
-            <div className="ops-inputs">
-              {(Object.keys(limits) as (keyof typeof limits)[]).map((k) => {
-                const [title, min, max] = limits[k];
-                return (
-                  <div key={k}>
-                    <label htmlFor={"alert-" + k}>{title}</label>
-                    <input
-                      type="number"
-                      className="field"
-                      id={"alert-" + k}
-                      name={k}
-                      min={min}
-                      max={max}
-                      step={1}
-                      required
-                      defaultValue={rules[k]}
-                    />
-                  </div>
-                );
-              })}
-            </div>
+            <legend>首页提醒</legend>
+            <div className="rule-home">{remindersOnHome.map(toggle)}</div>
           </fieldset>
-          <button className="primary" disabled={busy}>
-            保存预警设置
-          </button>
+          <div className="save-rules">
+            <button className="primary" disabled={busy}>
+              {busy ? "正在保存…" : "保存预警设置"}
+            </button>
+            <span role="status" aria-live="polite">
+              {notice || (dirty ? "有未保存的修改" : "仅在工作台内提醒")}
+            </span>
+          </div>
         </form>
       )}
-      <p role="status">{notice}</p>
+      {!rules && <p role="status">{notice || "正在读取预警规则…"}</p>}
     </section>
   );
 }

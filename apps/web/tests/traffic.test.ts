@@ -54,9 +54,8 @@ test("Google authorization, scoped daily refresh, partial failure, CSV fallback 
   const { db } = await import("../lib/server/db");
   const { startGoogle, finishGoogle } = await import("../lib/server/google");
   const { disconnectGoogle } = await import("../lib/server/shops");
-  const { resources, syncTraffic, readTraffic } = await import(
-    "../lib/server/traffic"
-  );
+  const { resources, syncTraffic, readTraffic } =
+    await import("../lib/server/traffic");
   const userId = randomUUID(),
     sid = randomUUID(),
     storefront = "https://shop.example",
@@ -81,7 +80,7 @@ test("Google authorization, scoped daily refresh, partial failure, CSV fallback 
     const where = { id, userId };
     let fail = false,
       called = 0;
-    const consent = new URL(await startGoogle(id, userId, sid, true));
+    const consent = new URL(await startGoogle(id, userId, sid, "both"));
     const scope = consent.searchParams.get("scope")!;
     assert.ok(
       scope.includes("analytics.readonly") &&

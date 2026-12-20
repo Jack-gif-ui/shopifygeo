@@ -274,10 +274,10 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
     );
     expect(callback.status()).toBe(303);
     expect(new URL(callback.headers().location).hash).toBe("#sources");
-    await db.query('UPDATE "Shop" SET "googleBox"=$2 WHERE id=$1', [
-      id,
-      "mock-google-box-private",
-    ]);
+    await db.query(
+      'UPDATE "Shop" SET "googleBox"=$2,"googleAccount"=$3 WHERE id=$1',
+      [id, "mock-google-box-private", "qa@example.test"],
+    );
     await tr.getByRole("link", { name: "管理数据源" }).click();
     await expect(page).toHaveURL(/#sources$/);
     await expect(
@@ -516,6 +516,17 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
     await page.goto("/?store=" + id + "#sources");
     await settings.getByRole("link", { name: "服务配置" }).click();
     await expect(page.getByText("自动采样、搜索与写作设置")).toBeVisible();
+    const serviceList = page.getByRole("group", { name: "选择服务" });
+    await serviceList.getByRole("button", { name: /搜索研究/ }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".service-info")).toContainText(
+      "SERP_DAILY_LIMIT",
+    );
+    await settings.getByRole("link", { name: "数据预览" }).click();
+    await expect(
+      page.locator(".data-preview").getByText("导入网页报表"),
+    ).toBeVisible();
+    await settings.getByRole("link", { name: "服务配置" }).click();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(390);
@@ -531,6 +542,29 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
       "未连接",
       "未连接",
     ]);
+    for (const source of ["gsc", "ga"]) {
+      const connect = page.getByRole("button", {
+        name: "连接 " + source.toUpperCase(),
+        exact: true,
+      });
+      await expect(connect).toBeVisible();
+      if (await connect.isEnabled()) {
+        const request = page.waitForRequest(
+          (req) =>
+            req.url().endsWith("/api/traffic") &&
+            req.postDataJSON()?.action === "connect",
+        );
+        await page.route(
+          "**/api/traffic",
+          (route) =>
+            route.fulfill({ status: 400, json: { error: "测试授权请求" } }),
+          { times: 1 },
+        );
+        await connect.click();
+        expect((await request).postDataJSON().source).toBe(source);
+        await expect(connect).toBeEnabled();
+      }
+    }
     if (process.env.SG_TMP) {
       await page.reload();
       await expect(page.locator(".resource .badge")).toHaveText([

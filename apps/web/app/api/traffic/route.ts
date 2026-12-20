@@ -38,10 +38,18 @@ export async function POST(req: Request) {
         return fail("请检查周期与截止日。");
       return ok({ data: await readCommerce(where, { days, end }) });
     }
-    if (action === "connect")
+    if (action === "connect") {
+      if (body.source !== "ga" && body.source !== "gsc")
+        return fail("请选择 GSC 或 GA。");
       return ok({
-        url: await startGoogle(where.id, where.userId, auth.session.id, true),
+        url: await startGoogle(
+          where.id,
+          where.userId,
+          auth.session.id,
+          body.source,
+        ),
       });
+    }
     if (action === "disconnect")
       await db.shop.update({ where, data: disconnectGoogle });
     else if (action === "schedule" && body.enabled === false)

@@ -1,5 +1,13 @@
 import type { shopList } from "@/lib/server/directory";
-import { ExternalLink, ShoppingBag } from "lucide-react";
+import { useState } from "react";
+import {
+  ExternalLink,
+  ShoppingBag,
+  Radio,
+  Telescope,
+  FilePenLine,
+  ChevronRight,
+} from "lucide-react";
 
 type Shop = Awaited<ReturnType<typeof shopList>>[number];
 export type GoogleStatus = Shop["google"];
@@ -12,10 +20,12 @@ export function shopStatus(shop: Shop) {
       : "已连接";
 }
 
-export function googleStatus(google: GoogleStatus, selected: boolean) {
-  if (!google.authorized) return "未连接";
+export function googleStatus(google: GoogleStatus, source: "gsc" | "ga") {
+  if (!google[source]) return "未连接";
   if (!google.configured) return "待配置";
-  return selected ? "已连接" : "待选择";
+  return (source === "gsc" ? google.site : google.property)
+    ? "已连接"
+    : "待选择";
 }
 
 export function Status({ label, value }: { label?: string; value: string }) {
@@ -111,8 +121,8 @@ export function ConnectionBadges({
     >
       {[
         ["Shopify", shopStatus(shop)],
-        ["GSC", googleStatus(google, google.site)],
-        ["GA4", googleStatus(google, google.property)],
+        ["GSC", googleStatus(google, "gsc")],
+        ["GA4", googleStatus(google, "ga")],
       ].map(([name, value]) => (
         <Status key={name} label={name} value={value} />
       ))}
@@ -122,45 +132,123 @@ export function ConnectionBadges({
 
 export function ServiceSettings({ shop }: { shop: Shop }) {
   const s = shop.services;
+  const services = [
+    {
+      name: "AI 引用监测",
+      icon: Radio,
+      enabled: s.sampling && (s.chat || s.gemini),
+      note: "自动采样",
+      description:
+        "选择允许自动采样的店铺，并设置每店 24 小时上限（1–100）。失败也计入额度，AI 概览可能额外请求一次。",
+      fields: [
+        ["店铺与额度", "AI_MONITOR_SHOPS", "AI_DAILY_LIMIT"],
+        [
+          "ChatGPT 搜索 · DataForSEO" + (s.chat ? " 已配置" : " 未配置"),
+          "DATAFORSEO_LOGIN",
+          "DATAFORSEO_PASSWORD",
+        ],
+        [
+          "Gemini、AI Overviews、AI Mode · SerpApi" +
+            (s.gemini ? " 已配置" : " 未配置"),
+          "SERPAPI_KEY",
+        ],
+      ],
+    },
+    {
+      name: "搜索研究",
+      icon: Telescope,
+      enabled: !!s.research,
+      note: s.research ? "每日上限 " + s.research + " 次" : "支持手动录入",
+      description:
+        "通过 SerpApi 查询搜索结果。按店铺设置每日查询上限，未启用时仍可手动录入。",
+      fields: [
+        ["搜索服务", "SERPAPI_KEY"],
+        ["店铺与额度", "SERP_RESEARCH_SHOPS", "SERP_DAILY_LIMIT"],
+      ],
+    },
+    {
+      name: "内容创作",
+      icon: FilePenLine,
+      enabled: !!s.models.length,
+      note: s.models.join("、") || "手动写作",
+      description: "为本店启用 AI 写作，至少配置一个服务商的密钥和模型名称。",
+      fields: [
+        ["适用店铺", "STUDIO_AI_SHOPS"],
+        ["OpenAI", "OPENAI_API_KEY", "OPENAI_MODEL"],
+        ["Gemini", "GEMINI_API_KEY", "GEMINI_MODEL"],
+      ],
+    },
+    {
+      name: "Shopify 草稿写入",
+      icon: ShoppingBag,
+      enabled: s.drafts,
+      note: "仅限已审核文章",
+      description:
+        "将本店加入允许写入的名单，再重新授权 Shopify。审核后的文章可保存为草稿，不会自动发布。",
+      fields: [
+        ["适用店铺", "SHOPIFY_DRAFT_SHOPS"],
+        ["Shopify 权限", "write_content"],
+      ],
+    },
+  ];
+  const [index, select] = useState(0);
+  const service = services[index];
   return (
-    <section className="card service-settings">
+    <section className="card service-settings service-guide">
       <h2>自动采样、搜索与写作设置</h2>
       <p>
-        以下服务在服务器的 <code>.env.local</code> 配置并重启生效。店铺名单使用
-        myshopify.com 永久域名，多个域名用逗号分隔。密钥只保存在服务器。
+        选择一项服务查看配置要求。此页只显示状态，不会调用外部接口或启动任务。
       </p>
-      <dl>
-        <dt>
-          AI 引用监测 ·{" "}
-          {s.sampling && (s.chat || s.gemini) ? "已启用" : "未启用"}
-        </dt>
-        <dd>
-          ChatGPT 搜索使用 DataForSEO（{s.chat ? "已配置" : "未配置"}），需要
-          DATAFORSEO_LOGIN 和 DATAFORSEO_PASSWORD。Gemini、AI Overviews、AI Mode
-          使用 SerpApi（{s.gemini ? "已配置" : "未配置"}），需要 SERPAPI_KEY。用
-          AI_MONITOR_SHOPS 选择店铺，AI_DAILY_LIMIT 设置每店 24
-          小时采样上限（1–100）。失败也占额度，AI 概览可能额外请求一次。
-        </dd>
-        <dt>
-          搜索研究 · {s.research ? "每日上限 " + s.research + " 次" : "未启用"}
-        </dt>
-        <dd>
-          使用 SERPAPI_KEY、SERP_RESEARCH_SHOPS 和
-          SERP_DAILY_LIMIT。关闭时仍可手动录入。
-        </dd>
-        <dt>内容创作 · {s.models.join("、") || "手动写作"}</dt>
-        <dd>
-          用 STUDIO_AI_SHOPS 选择店铺，配置 OPENAI_API_KEY 和 OPENAI_MODEL，或
-          GEMINI_API_KEY 和 GEMINI_MODEL。
-        </dd>
-        <dt>Shopify 草稿写入 · {s.drafts ? "已启用" : "未启用"}</dt>
-        <dd>
-          在 SHOPIFY_DRAFT_SHOPS 加入本店并重新授权
-          write_content，才能将已审核文章写入草稿。
-        </dd>
-      </dl>
-      <p>
-        自动采样会发送问题，搜索和生成也可能产生费用。这里只显示配置状态，不会测试外部接口或启动任务。
+      <div className="service-layout">
+        <div role="group" aria-label="选择服务" className="service-list">
+          {services.map(({ name, icon: Icon, note, enabled }, i) => (
+            <button
+              type="button"
+              key={name}
+              aria-pressed={index === i}
+              onClick={() => select(i)}
+            >
+              <Icon size={19} aria-hidden="true" />
+              <span>
+                <strong>{name}</strong>
+                <small>{note}</small>
+              </span>
+              <span className={"badge " + (enabled ? "connected" : "offline")}>
+                <i />
+                {enabled ? "已启用" : "未启用"}
+              </span>
+              <ChevronRight size={15} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+        <section aria-live="polite" className="service-info">
+          <h3>{service.name}</h3>
+          <p>{service.description}</p>
+          <dl>
+            {service.fields.map(([label, ...fields]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>
+                  {fields.map((field) => (
+                    <code key={field} translate="no">
+                      {field}
+                    </code>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {index === 3 && (
+            <a className="link" href="#sources">
+              前往 Shopify 授权
+            </a>
+          )}
+        </section>
+      </div>
+      <p className="service-foot">
+        在服务端编辑 <code>.env.local</code> 后重启生效。店铺名单填写{" "}
+        <bdi>{shop.domain}</bdi>
+        ，多店用逗号分隔。密钥仅保存在服务端。采样会发送问题，搜索和生成也可能产生费用。
       </p>
     </section>
   );

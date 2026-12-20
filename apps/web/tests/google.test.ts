@@ -122,3 +122,127 @@ test("Search Console read-only OAuth, state isolation, property selection and se
     await db.$disconnect();
   }
 });
+
+test("GA and GSC consent work independently and preserve the other resource during refresh and reauthorization", async (t) => {
+  process.env.SHOPIFY_TOKEN_KEY = randomBytes(32).toString("hex");
+  process.env.GOOGLE_CLIENT_ID = "temporary-test";
+  process.env.GOOGLE_CLIENT_SECRET = randomUUID();
+  const { db } = await import("../lib/server/db");
+  const { startGoogle, finishGoogle, grantStatus } =
+    await import("../lib/server/google");
+  const { resources } = await import("../lib/server/traffic");
+  const { shopList } = await import("../lib/server/directory");
+  const userId = randomUUID(),
+    session = randomUUID(),
+    origin = "https://example.test",
+    site = origin + "/",
+    property = "properties/123";
+  const scopes = {
+    ga: "https://www.googleapis.com/auth/analytics.readonly",
+    gsc: "https://www.googleapis.com/auth/webmasters.readonly",
+  };
+  const calls: string[] = [];
+  let noSite = false;
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    if (url.endsWith("/token")) {
+      const params = init.body as URLSearchParams;
+      const source = (params.get("code") ||
+        params.get("refresh_token")?.split("-")[0]) as keyof typeof scopes;
+      return Response.json({
+        access_token: source,
+        scope: scopes[source],
+        refresh_token: source + "-" + randomUUID(),
+      });
+    }
+    const auth = new Headers(init.headers).get("authorization");
+    if (url.endsWith("/sites")) {
+      assert.equal(auth, "Bearer gsc");
+      calls.push("sites");
+      return Response.json({
+        siteEntry: noSite
+          ? []
+          : [{ siteUrl: site, permissionLevel: "siteOwner" }],
+      });
+    }
+    assert.equal(auth, "Bearer ga");
+    if (url.endsWith("/userinfo"))
+      return Response.json({
+        email: "test@example.test",
+        email_verified: true,
+      });
+    assert.ok(url.includes("accountSummaries"));
+    return Response.json({
+      accountSummaries: [
+        {
+          displayName: "Test",
+          propertySummaries: [{ displayName: "GA", property }],
+        },
+      ],
+    });
+  });
+  await db.user.create({
+    data: { id: userId, email: userId + "@example.test", name: "Testing" },
+  });
+  try {
+    const { id } = await db.shop.create({
+      data: {
+        userId,
+        name: "Shop",
+        domain: userId + ".myshopify.com",
+        storefront: origin,
+        connectedAt: new Date(),
+      },
+    });
+    const where = { id, userId };
+    async function consent(source: keyof typeof scopes) {
+      const url = new URL(await startGoogle(id, userId, session, source));
+      assert.equal(
+        url.searchParams.get("scope"),
+        source === "ga" ? scopes.ga + " openid email" : scopes.gsc,
+      );
+      return (
+        await finishGoogle(
+          new URLSearchParams({
+            state: url.searchParams.get("state")!,
+            code: source,
+          }),
+          userId,
+          session,
+        )
+      ).status;
+    }
+    assert.equal(await consent("ga"), "ok");
+    assert.deepEqual(grantStatus(await db.shop.findUniqueOrThrow({ where })), {
+      gsc: false,
+      ga: true,
+    });
+    await resources(where, { property, site: "" });
+    assert.deepEqual(calls, []);
+    noSite = true;
+    assert.equal(await consent("gsc"), "property");
+    assert.equal(
+      (await db.shop.findUniqueOrThrow({ where })).analyticsProperty,
+      property,
+    );
+    noSite = false;
+    assert.equal(await consent("gsc"), "ok");
+    assert.equal(
+      (await db.shop.findUniqueOrThrow({ where })).analyticsProperty,
+      property,
+    );
+    for (let n = 0; n < 2; n++) {
+      const choices = await resources(where);
+      assert.equal(choices.search?.[0]?.value, site);
+      assert.equal(choices.ga?.[0]?.value, property);
+    }
+    assert.equal(await consent("ga"), "ok");
+    const [shop] = await shopList(userId);
+    assert.equal(shop.google.site, true);
+    assert.equal(shop.google.property, false);
+    assert.equal(shop.google.ga, true);
+    assert.equal(JSON.stringify(shop).includes("googleBox"), false);
+  } finally {
+    await db.user.delete({ where: { id: userId } });
+    await db.$disconnect();
+  }
+});

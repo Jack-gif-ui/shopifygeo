@@ -7,13 +7,15 @@ const headers = (access: string) => ({
   "Content-Type": "application/json",
 });
 export async function options(
-  access: string,
+  search: string | null | undefined,
   origin: string,
-  analytics: boolean,
+  analytics: string | null | undefined,
 ) {
-  const init = { headers: headers(access) };
   async function sites(): Promise<Choice[]> {
-    const { siteEntry = [] } = await googleJson(sitesUrl, init);
+    if (!search) return [];
+    const { siteEntry = [] } = await googleJson(sitesUrl, {
+      headers: headers(search),
+    });
     return siteEntry
       .filter((e: { siteUrl: string; permissionLevel: string }) =>
         selectSite(origin, [e]),
@@ -31,7 +33,7 @@ export async function options(
       const r = await googleJson(
         "https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200" +
           (next ? "&pageToken=" + encodeURIComponent(next) : ""),
-        init,
+        { headers: headers(analytics) },
       );
       for (const account of r.accountSummaries ?? [])
         for (const p of account.propertySummaries ?? []) {
@@ -48,11 +50,11 @@ export async function options(
     }
     throw Error("limit");
   }
-  const [search, ga] = await Promise.all([
-    sites().catch(() => null),
-    properties().catch(() => null),
+  const [sitesList, ga] = await Promise.all([
+    search === null ? null : sites().catch(() => null),
+    analytics === null ? null : properties().catch(() => null),
   ]);
-  return { search, ga };
+  return { search: sitesList, ga };
 }
 const count = (v: unknown) => {
   if (typeof v !== "number" || !Number.isSafeInteger(v) || v < 0)

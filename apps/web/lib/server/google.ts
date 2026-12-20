@@ -22,7 +22,7 @@ export async function startGoogle(
   shopId: string,
   userId: string,
   sessionId: string,
-  traffic = false,
+  source: "gsc" | "ga" | "both" = "gsc",
 ) {
   if (!googleReady()) throw Error("config");
   await db.shop.findFirstOrThrow({
@@ -34,7 +34,9 @@ export async function startGoogle(
     },
     select: { id: true },
   });
-  const state = (traffic ? "t_" : "") + randomBytes(32).toString("hex");
+  const state =
+    (source === "ga" ? "a_" : source === "both" ? "t_" : "") +
+    randomBytes(32).toString("hex");
   await db.$transaction([
     db.oAuthState.deleteMany({
       where: {
@@ -55,9 +57,12 @@ export async function startGoogle(
     client_id: process.env.GOOGLE_CLIENT_ID!,
     redirect_uri: googleCallback,
     response_type: "code",
-    scope: traffic
-      ? [scope, analyticsScope, "openid", "email"].join(" ")
-      : scope,
+    scope:
+      source === "ga"
+        ? [analyticsScope, "openid", "email"].join(" ")
+        : source === "both"
+          ? [scope, analyticsScope, "openid", "email"].join(" ")
+          : scope,
     state,
     access_type: "offline",
     prompt: "consent",
@@ -94,6 +99,27 @@ async function token(payload: Record<string, string>, required = [scope]) {
   )
     throw Error("permission");
   return result;
+}
+// Older installations stored one sealed GSC or joint grant. Separate
+// authorizations retain independent sealed refresh tokens in the same column.
+type GoogleShop = { googleBox: string | null; googleAccount: string | null };
+export function grants(shop: GoogleShop) {
+  const box = shop.googleBox ?? "";
+  if (!box.startsWith("v2:"))
+    return { gsc: box, ga: shop.googleAccount ? box : "" };
+  const [, gsc, ga] = box.split(":");
+  return { gsc, ga };
+}
+export function grantStatus(shop: GoogleShop) {
+  const { gsc, ga } = grants(shop);
+  return { gsc: !!gsc, ga: !!ga };
+}
+function pack(gsc: string, ga: string) {
+  return "v2:" + gsc + ":" + ga;
+}
+export function rotateGrant(shop: GoogleShop, previous: string, next: string) {
+  const { gsc, ga } = grants(shop);
+  return pack(gsc === previous ? next : gsc, ga === previous ? next : ga);
 }
 export async function refreshGoogle(id: string, box: string) {
   return token(
@@ -140,7 +166,15 @@ export async function finishGoogle(
     select: {
       shopId: true,
       shop: {
-        select: { connectedAt: true, storefront: true, googleBox: true },
+        select: {
+          connectedAt: true,
+          storefront: true,
+          googleBox: true,
+          googleAccount: true,
+          googleSite: true,
+          analyticsProperty: true,
+          analyticsLabel: true,
+        },
       },
     },
   });
@@ -154,20 +188,21 @@ export async function finishGoogle(
   )
     return { id, status: "cancelled" };
   try {
-    const traffic = q.get("state")!.startsWith("t_");
+    const joint = q.get("state")!.startsWith("t_");
+    const analytics = q.get("state")!.startsWith("a_");
     const result = await token(
       {
         grant_type: "authorization_code",
         code: q.get("code")!,
         redirect_uri: googleCallback,
       },
-      traffic ? [scope, analyticsScope] : [scope],
+      joint ? [scope, analyticsScope] : analytics ? [analyticsScope] : [scope],
     );
     if (!result.refresh_token || typeof result.refresh_token !== "string")
       return { id, status: "refresh" };
     const headers = { Authorization: "Bearer " + result.access_token };
     let googleAccount: string | null = null;
-    if (traffic) {
+    if (joint || analytics) {
       const profile = await googleJson(
         "https://openidconnect.googleapis.com/v1/userinfo",
         { headers },
@@ -176,22 +211,37 @@ export async function finishGoogle(
         throw Error("email");
       googleAccount = profile.email;
     }
-    const list = await googleJson(sitesUrl, { headers }).catch((e) => {
-      if (!traffic) throw e;
-      return {};
+    let site: string | undefined;
+    if (!analytics) {
+      const list = await googleJson(sitesUrl, { headers }).catch((e) => {
+        if (!joint) throw e;
+        return {};
+      });
+      site = selectSite(shop.storefront, list.siteEntry ?? []);
+      if (!site && !joint) return { id, status: "property" };
+    }
+    const previous = grants(shop);
+    const fresh = seal(prefix + id, {
+      access: "",
+      refresh: result.refresh_token,
     });
-    const site = selectSite(shop.storefront, list.siteEntry ?? []);
-    if (!site && !traffic) return { id, status: "property" };
     const saved = await db.shop.updateMany({
       where: { id, userId, ...shop },
       data: {
         ...resetTraffic,
-        googleAccount,
-        googleSite: site ?? null,
-        googleBox: seal(prefix + id, {
-          access: "",
-          refresh: result.refresh_token,
-        }),
+        ...(!analytics && !joint
+          ? {
+              googleAccount: shop.googleAccount,
+              analyticsProperty: shop.analyticsProperty,
+              analyticsLabel: shop.analyticsLabel,
+            }
+          : { googleAccount }),
+        googleSite: analytics ? shop.googleSite : (site ?? null),
+        googleBox: joint
+          ? fresh
+          : analytics
+            ? pack(previous.gsc, fresh)
+            : pack(fresh, previous.ga),
       },
     });
     return { id, status: saved.count ? "ok" : "failed" };
@@ -212,13 +262,15 @@ export async function syncGoogle(
     select: {
       googleSite: true,
       googleBox: true,
+      googleAccount: true,
       storefront: true,
       connectedAt: true,
     },
   });
   const { googleSite, googleBox, storefront } = shop;
+  const { gsc } = grants(shop);
   if (
-    !googleBox ||
+    !gsc ||
     !googleSite ||
     !storefront ||
     !selectSite(storefront, [
@@ -228,7 +280,7 @@ export async function syncGoogle(
     throw Error("property");
   const result = await token({
     grant_type: "refresh_token",
-    refresh_token: unseal(prefix + id, googleBox).refresh,
+    refresh_token: unseal(prefix + id, gsc).refresh,
   });
   const rows: SearchRow[] = [],
     seen = new Set<string>(),
@@ -296,7 +348,11 @@ export async function syncGoogle(
       where: { id, userId, ...shop },
       data: {
         googleBox: result.refresh_token
-          ? seal(prefix + id, { access: "", refresh: result.refresh_token })
+          ? rotateGrant(
+              shop,
+              gsc,
+              seal(prefix + id, { access: "", refresh: result.refresh_token }),
+            )
           : googleBox,
       },
     });

@@ -147,29 +147,6 @@
   color: #284dc0;
   border-color: #365deb;
 }
-.ops .ops-inputs {
-  display: grid;
-  gap: 10px 16px;
-  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-  align-items: end;
-}
-.ops .ops-inputs div:has(input[type="checkbox"]) {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ops input[type="checkbox"] {
-  inline-size: 17px;
-  block-size: 17px;
-  accent-color: var(--blue);
-}
-.ops .ops-inputs label {
-  display: block;
-  margin: 0;
-  min-height: 25px;
-  font-size: 13px;
-  font-weight: 500;
-}
 .ops fieldset {
   margin: 16px 0;
   min-width: 0;

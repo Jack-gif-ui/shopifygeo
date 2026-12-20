@@ -24,7 +24,6 @@ export async function POST(req: Request) {
       connectedAt: true,
       storefront: true,
       domain: true,
-      googleAccount: true,
     },
   });
   if (!shop) return missing();
@@ -40,12 +39,7 @@ export async function POST(req: Request) {
       try {
         return Response.json(
           {
-            url: await startGoogle(
-              id,
-              userId,
-              auth.session.id,
-              !!shop.googleAccount,
-            ),
+            url: await startGoogle(id, userId, auth.session.id),
           },
           { headers: { "Cache-Control": "no-store" } },
         );

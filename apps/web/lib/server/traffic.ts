@@ -1,5 +1,12 @@
 import { db } from "./db";
-import { googleCallback, googleReady, refreshGoogle } from "./google";
+import {
+  googleCallback,
+  googleReady,
+  refreshGoogle,
+  grants,
+  grantStatus,
+  rotateGrant,
+} from "./google";
 import { gaDays, options, searchDays } from "./traffic-google";
 import {
   aggregate,
@@ -24,33 +31,63 @@ export const trafficFields = {
   googleBox: true,
   googleAccount: true,
 } as const;
-export async function connection(where: Owner) {
+async function openConnection(where: Owner) {
   const s = await db.shop.findFirstOrThrow({ where, select: trafficFields });
   if (!s.googleBox || !s.storefront || !s.connectedAt)
     throw Error("connection");
-  const token = await refreshGoogle(where.id, s.googleBox);
-  const box = token.refresh_token
-    ? seal("gsc:" + where.id, { access: "", refresh: token.refresh_token })
-    : s.googleBox;
-  if (box !== s.googleBox) {
-    await db.shop.update({
-      where: { ...where, ...s },
-      data: { googleBox: box },
-    });
-    s.googleBox = box;
+  // Refresh each distinct grant once per operation. Updates guard against
+  // authorizations or resource changes made while requests are in flight.
+  const cache = new Map<string, string>();
+  async function access(source: "gsc" | "ga") {
+    const previous = grants(s)[source];
+    if (!previous) throw Error("connection");
+    const cached = cache.get(previous);
+    if (cached) return cached;
+    const token = await refreshGoogle(where.id, previous);
+    if (token.refresh_token) {
+      const fresh = seal("gsc:" + where.id, {
+        access: "",
+        refresh: token.refresh_token,
+      });
+      const box = rotateGrant(s, previous, fresh);
+      await db.shop.update({
+        where: { ...where, ...s },
+        data: { googleBox: box },
+      });
+      s.googleBox = box;
+    }
+    cache.set(grants(s)[source], token.access_token);
+    return token.access_token as string;
   }
-  return { s, access: token.access_token as string, origin: s.storefront };
+  return { s, access, origin: s.storefront };
+}
+export async function connection(where: Owner) {
+  const { s, access, origin } = await openConnection(where);
+  return { s, origin, access: await access("gsc") };
 }
 export async function resources(
   where: Owner,
   pick?: { site: string; property: string },
 ) {
-  const { s, access, origin } = await connection(where);
-  const list = await options(access, origin, !!s.googleAccount);
+  const { s, access, origin } = await openConnection(where);
+  const granted = grantStatus(s);
+  const search = granted.gsc
+    ? await access("gsc").catch(() => null)
+    : undefined;
+  const analytics = granted.ga
+    ? await access("ga").catch(() => null)
+    : undefined;
+  const list = await options(search, origin, analytics);
   if (pick) {
     const site = list.search?.find((o) => o.value === pick.site),
       ga = list.ga?.find((o) => o.value === pick.property);
-    if ((pick.site && !site) || (pick.property && !ga) || (!site && !ga))
+    if (
+      (list.search === null && s.googleSite) ||
+      (list.ga === null && s.analyticsProperty) ||
+      (pick.site && !site) ||
+      (pick.property && !ga) ||
+      (!site && !ga)
+    )
       throw Error("selection");
     await db.shop.update({
       where: { ...where, ...s },
@@ -124,7 +161,7 @@ export async function syncTraffic(
       });
       if (present) throw Error("changed");
     }
-    const { s, access, origin } = await connection(where);
+    const { s, access, origin } = await openConnection(where);
     if (target && (origin !== target.origin || s[field] !== target.property))
       throw Error("changed");
     for (const kind of kinds) {
@@ -138,8 +175,14 @@ export async function syncTraffic(
       try {
         const reports =
           kind === "ga4"
-            ? await gaDays(access, resource, origin, dates)
-            : await searchDays(access, resource, origin, kind, dates);
+            ? await gaDays(await access("ga"), resource, origin, dates)
+            : await searchDays(
+                await access("gsc"),
+                resource,
+                origin,
+                kind,
+                dates,
+              );
         const property = key(origin, resource),
           shopId = where.id;
         await db.$transaction(async (tx) => {
@@ -312,6 +355,7 @@ export async function readTraffic(where: Owner, start: string, end: string) {
     callback: googleCallback,
     shopify: !!s.connectedAt,
     authorized: !!s.googleBox,
+    grants: grantStatus(s),
     account: s.googleAccount,
     site: s.googleSite,
     property: s.analyticsProperty,

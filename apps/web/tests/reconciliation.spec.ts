@@ -90,6 +90,12 @@ test("Google daily coverage, scoped URL comparison, keyboard, CSV and mobile", a
     await page.getByRole("link", { name: "数据核对", exact: true }).focus();
     await page.keyboard.press("Enter");
     await expect(panel).toContainText("缺少 21 天日报");
+    await expect(
+      panel
+        .locator(".coverage-strip")
+        .first()
+        .locator('[data-state="missing"]'),
+    ).toHaveCount(21);
     await panel.getByRole("button", { name: "近 7 天" }).click();
     await expect(panel).toContainText("日报齐全");
     const check = panel.getByRole("button", { name: "核对差异" });

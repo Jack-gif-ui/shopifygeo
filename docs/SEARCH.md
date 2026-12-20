@@ -12,7 +12,7 @@
 
 1. 在 [Google Cloud](https://console.cloud.google.com/) 为当前项目启用 Search Console API。配置 OAuth 同意屏幕，测试阶段将有站点权限的账号添加为测试用户。按[网页应用 OAuth 指南](https://developers.google.com/identity/protocols/oauth2/web-server)创建 Web 应用凭证。
 2. 注册本机回调 `https://localhost:3458/api/google/callback`，在 apps/web/.env.local 填写 GOOGLE_CLIENT_ID 和 GOOGLE_CLIENT_SECRET，保留现有加密密钥。凭证仅放在本机。重启工作台。
-3. 在[店铺管理](https://localhost:3458/#sources)进入已授权店铺的「管理连接 → 数据连接」，点击「仅连接 Search Console」。在 Google 页面确认。应用仅请求 webmasters.readonly，从[可读站点](https://developers.google.com/webmaster-tools/v1/sites/list)中优先匹配店铺 HTTPS 根网址，其次选择同名域资源。www 前缀还可匹配去掉 www 后的域资源。开发店没有对应资源时，用 CSV 测试。
+3. 在[店铺管理](https://localhost:3458/#sources)进入已授权店铺的「管理连接 → 数据连接」，点击「连接 GSC」。在 Google 页面确认。应用仅请求 webmasters.readonly，从[可读站点](https://developers.google.com/webmaster-tools/v1/sites/list)中优先匹配店铺 HTTPS 根网址，其次选择同名域资源。www 前缀还可匹配去掉 www 后的域资源。开发店没有对应资源时，用 CSV 测试。
 4. 回到「站点诊断 → 页面诊断」，展开 Google Search Console。选择 Google API、日期和范围，点击「同步 Google 报表」。按店铺主域名限制网页，使用最终数据。Google 可能只返回主要网址。断开连接会清除本机保存的刷新令牌，已导入的报表仍保留。如需撤回 Google 侧授权，可在 Google 账号中管理第三方应用权限。
 
 ## 评估优化前后的表现

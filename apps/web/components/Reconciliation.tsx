@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Download } from "lucide-react";
+import { Download, CalendarDays, RefreshCw } from "lucide-react";
 import { download } from "@/lib/csv";
 import { kinds, recent, type Kind } from "@/lib/traffic";
 import { coverage, ranges, reconcile, sources } from "@/lib/reconciliation";
@@ -29,32 +29,33 @@ export function Reconciliation({ report: r, busy, ready, run }: Props) {
   return (
     <section className="card service-settings recon">
       <h2>Google 数据核对</h2>
-      <p>
-        日报截至 3 天前。选择数据源可检查本店缺失日期或核对 Google 后台数字。
-      </p>
+      <p>日报截至 3 天前。选择数据源，查看缺失日期或对比 Google 后台数字。</p>
       <div className="tr-flex recon-period">
         <strong>
+          <CalendarDays size={16} aria-hidden="true" />
           {r.start} 至 {r.end}
         </strong>
-        {[7, 14, 28].map((n) => (
-          <button
-            key={n}
-            type="button"
-            className="link"
-            disabled={busy}
-            aria-pressed={r.dates.length === n && r.end === end}
-            onClick={() => run("read", recent(new Date(), n))}
-          >
-            近 {n} 天
-          </button>
-        ))}
+        <div className="period-options" role="group" aria-label="核对周期">
+          {[7, 14, 28].map((n) => (
+            <button
+              key={n}
+              type="button"
+              className="link"
+              disabled={busy}
+              aria-pressed={r.dates.length === n && r.end === end}
+              onClick={() => run("read", recent(new Date(), n))}
+            >
+              近 {n} 天
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           className="control"
           disabled={busy}
           onClick={() => run("read")}
         >
-          重读本地数据
+          <RefreshCw size={14} aria-hidden="true" /> 重读本地数据
         </button>
       </div>
       <div className="recon-cards" role="group" aria-label="选择核对数据源">
@@ -70,22 +71,52 @@ export function Reconciliation({ report: r, busy, ready, run }: Props) {
             <span>
               {s.property ? s.count + " / " + s.days.length + " 天" : "未绑定"}
             </span>
+            {s.property && (
+              <span className="coverage-strip" aria-hidden="true">
+                {s.days.map(({ day, row, limited, empty }) => (
+                  <i
+                    key={day}
+                    data-state={
+                      !row ? "missing" : limited || empty ? "check" : "ok"
+                    }
+                  />
+                ))}
+              </span>
+            )}
             <small>
-              {s.reason ||
-                (s.kind === "ga4" && !s.currency ? "请核对币种" : "日报齐全")}
+              {!s.property
+                ? {
+                    overall: "网页搜索点击与曝光",
+                    generativeAi: "AI 搜索点击与曝光",
+                    ga4: "访问会话与购买收入",
+                  }[s.kind]
+                : s.reason ||
+                  (s.kind === "ga4" && !s.currency ? "请核对币种" : "日报齐全")}
             </small>
           </button>
         ))}
       </div>
+      {cards.some((s) => s.property) && (
+        <div className="coverage-key">
+          <span>每格代表一天</span>
+          <span>已同步</span>
+          <span>待核实</span>
+          <span>缺失</span>
+        </div>
+      )}
       {c.csv && <p>已找到整期 CSV。它不计入逐日覆盖或本次差异核对。</p>}
       {!c.property ? (
-        <p>
-          请到{" "}
-          <a className="link" href="#sources">
-            数据连接
-          </a>{" "}
-          选择对应的 Google 资源。
-        </p>
+        <div className="check-empty">
+          <div>
+            <strong>
+              {kind === "ga4" ? "尚未绑定 GA4 媒体资源" : "尚未绑定 GSC 站点"}
+            </strong>
+            <p>连接后可检查日报是否齐全，并核对全店或单个页面的数据。</p>
+          </div>
+          <a className="control" href="#sources">
+            前往数据连接
+          </a>
+        </div>
       ) : (
         <>
           <p>
@@ -270,6 +301,7 @@ function CrossCheck({
         <label htmlFor="recon-url">页面网址（留空核对全店）</label>
         <input
           id="recon-url"
+          spellCheck={false}
           type="url"
           name="url"
           maxLength={4096}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Upload, RefreshCw, Store, Download } from "lucide-react";
+import { Upload, RefreshCw, Store, Download, Files } from "lucide-react";
 import { download, parseGsc, type SearchRow } from "@/lib/csv";
 import { type Catalog } from "@/lib/shopify";
 import { fmt, ratio } from "@/lib/metrics";
@@ -78,7 +78,7 @@ export function Sources({
       <div className="two">
         <section className="card inner">
           <h2>
-            <Store size={20} />
+            <Store size={20} aria-hidden="true" />
             Shopify · 只读预览
           </h2>
           <p>
@@ -87,7 +87,7 @@ export function Sources({
               : !shopId
                 ? "登录并选择已授权的店铺，可预览 Shopify 商品和博客。"
                 : connected
-                  ? "当前店铺已连接。点击读取最新商品和博客列表。"
+                  ? "读取最新商品与博客文章，查看标题和页面网址。"
                   : "当前店铺尚未授权，请先授权 Shopify。"}
           </p>
           {catalog && (
@@ -97,8 +97,12 @@ export function Sources({
             </p>
           )}
           <div className="actions">
-            <button className="control" disabled={loading} onClick={connect}>
-              <RefreshCw size={15} />
+            <button
+              className={shopId ? "primary" : "control"}
+              disabled={loading}
+              onClick={connect}
+            >
+              <RefreshCw size={15} aria-hidden="true" />
               {loading
                 ? "读取中…"
                 : catalog
@@ -123,17 +127,17 @@ export function Sources({
         </section>
         <section className="card inner">
           <h2>
-            <img src="/google-color.svg" alt="" width="18" />
+            <img src="/google-color.svg" alt="" width="18" height="18" />
             Search Console · CSV
           </h2>
           <p>
-            选择 GSC 网页维度的
-            Pages.csv。文件只在浏览器内解析，刷新即清空。有店铺数据时按完整 URL
-            精确匹配。
+            {rows.length
+              ? "已导入 " + fmt(rows.length) + " 条网页记录，仅在浏览器内解析。"
+              : "导入 GSC 网页报表 Pages.csv（最多 5 MB），查看点击与曝光。"}
           </p>
           <div className="actions">
             <label className="control upload">
-              <Upload size={16} />
+              <Upload size={16} aria-hidden="true" />
               导入网页报表
               <input
                 type="file"
@@ -177,7 +181,7 @@ export function Sources({
           ))}
         </div>
       )}
-      <section className="card inner">
+      <section className="card inner preview-results">
         <header>
           <h2>
             {rows.length ? "GSC 原始报表" : "店铺目录"}
@@ -198,7 +202,7 @@ export function Sources({
                 ])
               }
             >
-              <Download size={16} />
+              <Download size={16} aria-hidden="true" />
               导出匹配结果
             </button>
           )}
@@ -213,9 +217,15 @@ export function Sources({
               type="search"
               aria-label="筛选预览"
               value={term}
-              placeholder="按 URL 或标题筛选"
+              name="preview-search"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="按网址或标题筛选，例如 /products/…"
               onChange={(e) => setTerm(e.target.value)}
             />
+            {!filtered.length && (
+              <p role="status">没有匹配的页面，请更换关键词或清空筛选。</p>
+            )}
             <div className="scroll">
               <table className="import-table">
                 <caption className="sr-only">店铺与报表匹配结果</caption>
@@ -253,7 +263,10 @@ export function Sources({
           </>
         ) : (
           <p className="empty">
-            读取 Shopify 店铺或导入一份 GSC 网页报表后，数据会显示在这里。
+            {shopId && <Files size={30} aria-hidden="true" />}
+            {catalog
+              ? "当前店铺暂无可预览的商品或文章。"
+              : "读取 Shopify 店铺或导入一份 GSC 网页报表后，数据会显示在这里。"}
           </p>
         )}
       </section>

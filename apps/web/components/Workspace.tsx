@@ -707,14 +707,19 @@ export default function Workspace({
                 <AlertSettings id={settings.id} />
               </div>
               {tab === "services" && <ServiceSettings shop={settings} />}
-              <div hidden={tab !== "preview"}>
-                <p className="preview-note">
-                  预览只在当前页面保留。需要保存目录和搜索报表时，请前往{" "}
+              <div hidden={tab !== "preview"} className="data-preview">
+                <div className="preview-note">
+                  <div>
+                    <h2>店铺与搜索报表预览</h2>
+                    <p>
+                      可单独读取任一来源，或按完整网址匹配两份数据。刷新后清空预览。
+                    </p>
+                  </div>
                   <a className="link" href="#catalog">
-                    页面诊断
+                    前往页面诊断保存数据{" "}
+                    <ChevronRight size={15} aria-hidden="true" />
                   </a>
-                  。
-                </p>
+                </div>
                 <Sources
                   shopId={settings.id}
                   connected={Boolean(settings.connectedAt)}
