@@ -1,0 +1,145 @@
+.au .rs-hero a {
+  color: white;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid #8da4e9;
+}
+.au .rs-grid {
+  max-height: 680px;
+}
+.au .rs-grid table {
+  min-width: 760px;
+}
+.au .rs-grid th:first-child {
+  width: 32%;
+}
+.au .rs-grid th:first-child button {
+  max-width: 100%;
+}
+.au .rs-grid tr.au-active {
+  background: #eef4ff;
+  box-shadow: inset 3px 0 #3c5def;
+}
+.au :is(legend, h2) small {
+  display: inline;
+  margin-left: 5px;
+}
+.au :is(th, h3, p) svg {
+  display: inline;
+  vertical-align: middle;
+}
+.au .rs-grid thead th {
+  z-index: 1;
+}
+.au-stats,
+.au-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.au-stats > div {
+  background: white;
+  border: 1px solid #dfe5ef;
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+.au-stats b {
+  display: block;
+  font-size: 28px;
+  line-height: 1.4;
+  margin: 5px 0;
+}
+.au-stats > div:nth-child(2) b {
+  color: #b53630;
+}
+.au-stats > div:first-child b {
+  color: #264dcb;
+}
+.au-tag {
+  display: inline-block;
+  padding: 4px 8px;
+  line-height: 1.5;
+  font-size: 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-weight: 580;
+}
+.au-0 {
+  color: #066443;
+  background: #e2f7ee;
+}
+.au-1 {
+  color: #aa2a27;
+  background: #ffece9;
+}
+.au-2 {
+  color: #854800;
+  background: #fff3d7;
+}
+.au-3 {
+  color: #3354ab;
+  background: #edf2ff;
+}
+.au .au-compare {
+  background: #e9f1ff;
+  border-radius: 9px;
+  padding: 10px 15px;
+  color: #284995;
+}
+.au-finding {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border-top: 1px solid #e6ebf3;
+  padding-top: 13px;
+}
+.au-finding small,
+.au-facts small {
+  margin: 4px 0;
+}
+.au-finding p {
+  color: #1f3055;
+}
+.au-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: #f5f8fc;
+  border-radius: 12px;
+  padding: 15px 18px;
+  font-size: 13px;
+}
+.au-links {
+  border-block: 1px solid #e1e7ef;
+  display: grid;
+  gap: 12px;
+  padding: 16px 0;
+}
+.au-links small {
+  margin-bottom: 6px;
+}
+.au-links h3 {
+  font-weight: 640;
+}
+.au section[tabindex] {
+  scroll-margin-top: 84px;
+}
+@container (max-width:720px) {
+  .au-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .au-stats > div {
+    padding: 14px;
+  }
+  .au-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .au .rs-grid table {
+    min-width: 730px;
+  }
+  .au .rs-grid th:first-child {
+    width: 200px;
+  }
+  .au .rs-flex select {
+    min-width: 0;
+  }
+}

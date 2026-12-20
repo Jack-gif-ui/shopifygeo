@@ -1,0 +1,362 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  shops         Shop[]
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model ResearchTerm {
+  id        String         @id @default(cuid())
+  shopId    String
+  shop      Shop           @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  keyword   String
+  market    String
+  device    String
+  createdAt DateTime       @default(now())
+  snapshots SerpSnapshot[]
+
+  @@unique([shopId, keyword, market, device])
+}
+
+model SerpSnapshot {
+  id         String       @id @default(cuid())
+  termId     String
+  term       ResearchTerm @relation(fields: [termId], references: [id], onDelete: Cascade)
+  source     String
+  capturedAt DateTime     @default(now())
+  payload    Json
+
+  @@index([termId, capturedAt])
+}
+
+model ArticleChange {
+  id     String @id @default(cuid())
+  shopId String
+  shop   Shop   @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  gid    String
+  url    String
+  day    String
+  note   String
+
+  @@unique([shopId, gid, day])
+}
+
+model AuditRun {
+  id        String   @id @default(cuid())
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  origin    String
+  createdAt DateTime @default(now())
+  report    Json
+
+  @@index([shopId, createdAt])
+}
+
+model Shop {
+  investments ArticleInvestment[]
+  journeys JourneyReport[]
+  pulseRules Json?
+  pulseData Json?
+  pulseNext DateTime?
+  @@index([pulseNext])
+  audits          AuditRun[]
+  auditAfter      DateTime?
+  inspectionAfter DateTime?
+  articleChanges  ArticleChange[]
+  researchTerms   ResearchTerm[]
+  researchDomains String[]        @default([])
+  serpUsage       DateTime[]      @default([])
+  brandProfile    Json?
+  stories         Story[]
+  generations     Generation[]
+
+  googleAccount     String?
+  analyticsProperty String?
+  analyticsLabel    String?
+  trafficNext       DateTime?
+  trafficLease      DateTime?
+  trafficStatus     Json?
+  trafficDays       TrafficDay[]
+  gscSlices         GscSlice[]
+
+  probeUsage   DateTime[]     @default([])
+  watches      Watch[]
+  googleBox    String?
+  googleSite   String?
+  id           String         @id @default(cuid())
+  userId       String
+  owner        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  domain       String
+  shopifyId    String?        @unique
+  storefront   String?
+  tokenBox     String?
+  expiresAt    DateTime?
+  refreshUntil DateTime?
+  scope        String?
+  connectedAt  DateTime?
+  syncedAt     DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  states       OAuthState[]
+  tasks        ContentTask[]
+  catalogAt    DateTime?
+  pages        CatalogPage[]
+  observations Observation[]
+  reports      SearchReport[]
+
+  @@unique([userId, domain])
+  @@index([trafficNext])
+  @@index([userId, createdAt])
+}
+
+model OAuthState {
+  digest    String   @id
+  sessionId String
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+
+  @@index([shopId])
+  @@index([expiresAt])
+}
+
+model ContentTask {
+  followUp Json?
+  suggestionUrl String?
+  @@unique([shopId, suggestionUrl])
+  id        String   @id
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  title     String
+  url       String
+  body      String
+  state     String
+  updatedAt DateTime @updatedAt
+
+  @@index([shopId, updatedAt])
+}
+
+model CatalogPage {
+  articleLinks Json?
+  publishedAt     String?
+  shopId          String
+  shop            Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  gid             String
+  kind            String
+  title           String
+  url             String
+  aliases         String[]
+  availability    String
+  metaTitle       String
+  metaDescription String
+  textLength      Int
+  excerpt         String
+  imageAlt        String?
+  sourceUpdatedAt String
+  active          Boolean  @default(true)
+
+  @@id([shopId, gid])
+  @@index([shopId, active])
+}
+
+model Observation {
+  id        String   @id @default(cuid())
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  gid       String
+  engine    String
+  question  String
+  day       String
+  url       String
+  cited     Boolean
+  proof     String
+  createdAt DateTime @default(now())
+
+  @@index([shopId, gid])
+}
+
+model SearchReport {
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  start     String
+  end       String
+  source    String
+  rows      Json
+  updatedAt DateTime @updatedAt
+
+  scope String @default("overall")
+
+  @@id([shopId, start, end, scope])
+}
+
+model Watch {
+  id           String    @id @default(cuid())
+  shopId       String
+  shop         Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  question     String
+  market       String
+  target       String
+  byDomain     Boolean
+  channels     String[]
+  createdAt    DateTime  @default(now())
+  nextRun      DateTime?
+  scheduledFor DateTime?
+  leaseUntil   DateTime?
+  samples      Probe[]
+
+  @@index([shopId, createdAt])
+  @@index([nextRun])
+}
+
+model Probe {
+  id         String   @id @default(cuid())
+  watchId    String
+  watch      Watch    @relation(fields: [watchId], references: [id], onDelete: Cascade)
+  channel    String
+  source     String
+  result     String
+  answer     String
+  links      String[]
+  capturedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([watchId, capturedAt])
+  @@index([capturedAt])
+  @@index([createdAt])
+}
+
+model TrafficDay {
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  kind      String
+  property  String
+  day       String
+  payload   Json
+  updatedAt DateTime @updatedAt
+
+  @@id([shopId, kind, property, day])
+}
+
+model Story {
+  id         String    @id @default(cuid())
+  shopId     String
+  shop       Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  revision   Int       @default(1)
+  content    Json
+  status     String    @default("draft")
+  evidence   String?
+  reviewedAt DateTime?
+  remoteId   String?
+  blogId     String?
+  updatedAt  DateTime  @updatedAt
+
+  @@index([shopId, updatedAt])
+}
+
+model Generation {
+  id        String   @id @default(cuid())
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  model     String
+  input     Int
+  output    Int
+  cost      Float?
+  createdAt DateTime @default(now())
+
+  @@index([shopId, createdAt])
+}
+
+model GscSlice {
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  property  String
+  day       String
+  kind      String
+  limited   Boolean
+  payload   Json
+  updatedAt DateTime @updatedAt
+
+  @@id([shopId, property, day, kind])
+}
+
+
+model ArticleInvestment {
+  shopId String
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  gid String
+  origin String
+  budget Json
+  @@id([shopId, origin, gid])
+}
+
+model JourneyReport {
+  shopId String
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  origin String
+  start String
+  end String
+  summary Json
+  updatedAt DateTime @updatedAt
+  @@id([shopId, origin, start, end])
+}

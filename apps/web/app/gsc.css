@@ -1,0 +1,166 @@
+:is(.gsc, .commerce) .rs-hero a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #91abf1;
+  border-radius: 9px;
+  padding: 10px 14px;
+  color: white;
+}
+:is(.gsc, .commerce) .rs-hero a:hover {
+  background: #ffffff18;
+}
+:is(.gsc, .commerce) .rs-tools input[type="checkbox"] {
+  width: 17px;
+  min-height: 17px;
+  accent-color: #3158e3;
+}
+:is(.gsc, .commerce) fieldset label {
+  min-width: 0;
+  max-width: 100%;
+}
+:is(.gsc, .commerce) .rs-tools {
+  gap: 12px 18px;
+}
+:is(.gsc, .commerce) details form {
+  margin-top: 14px;
+}
+:is(.gsc, .commerce) details p {
+  margin-top: 10px;
+}
+:is(.gsc, .commerce) .rs-stats small {
+  grid-column: 1/-1;
+}
+.gsc-signals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.gsc-signals button {
+  padding: 14px;
+  border-radius: 11px;
+  border: 1px solid #dae3f0;
+  color: #314262;
+  font-weight: 600;
+  text-align: left;
+}
+.gsc-signals strong {
+  float: right;
+  font-size: 19px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.gsc-signals small {
+  margin-top: 5px;
+}
+.gsc-signals button:hover,
+.gsc-signals button[aria-pressed="true"] {
+  border-color: #7393ff;
+  color: #254bda;
+  background: #f0f5ff;
+}
+:is(.gsc, .commerce) .rs-grid {
+  border-radius: 10px;
+  border: 1px solid #e0e6f2;
+}
+:is(.gsc, .commerce) .rs-grid table {
+  width: 100%;
+  min-width: 790px;
+  font-size: 13px;
+  line-height: 1.5;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+:is(.gsc, .commerce) .rs-grid :is(td, th) {
+  padding: 13px 12px;
+  white-space: nowrap;
+  text-align: right;
+  border-bottom: 1px solid #e9eef7;
+  font-variant-numeric: tabular-nums;
+}
+:is(.gsc, .commerce) .rs-grid thead th {
+  position: sticky;
+  top: 0;
+  background: #f6f8fd;
+  color: #475b7c;
+  font-weight: 600;
+  z-index: 1;
+}
+:is(.gsc, .commerce) .rs-grid th:first-child {
+  min-width: 205px;
+  max-width: 295px;
+  text-align: left;
+  white-space: normal;
+}
+:is(.gsc, .commerce) .rs-grid tbody th {
+  background: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+  position: static;
+}
+:is(.gsc, .commerce) .rs-grid tbody tr:hover {
+  background: #f8faff;
+}
+:is(.gsc, .commerce) .rs-grid button {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+:is(.gsc, .commerce) .rs-grid a:hover {
+  text-decoration: underline;
+}
+.gsc-empty {
+  padding: 28px 12px;
+  text-align: center;
+  color: #586888;
+  background: #f6f8fc;
+  border-radius: 10px;
+}
+:is(.gsc, .commerce) .gsc-up {
+  color: #03755d;
+}
+:is(.gsc, .commerce) .gsc-down {
+  color: #b74925;
+}
+@container (max-width: 850px) {
+  .gsc-signals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 540px) {
+  :is(.gsc, .commerce) .rs-stats {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  :is(.gsc, .commerce) .rs-stats > div {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+  :is(.gsc, .commerce) .rs-stats strong {
+    font-size: 19px;
+  }
+  :is(.gsc, .commerce) .rs-tools label {
+    justify-content: space-between;
+    width: 100%;
+  }
+  :is(.gsc, .commerce) .rs-tools select,
+  :is(.gsc, .commerce) .rs-tools input {
+    max-width: 65%;
+  }
+  :is(.gsc, .commerce) .rs-tabs {
+    gap: 12px;
+    font-size: 13px;
+  }
+  .gsc-signals button {
+    font-size: 13px;
+    padding: 9px;
+  }
+  .gsc-signals strong {
+    display: block;
+    float: none;
+    margin-top: 4px;
+  }
+}

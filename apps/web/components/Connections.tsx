@@ -1,0 +1,103 @@
+import type { shopList } from "@/lib/server/directory";
+import { ChevronDown } from "lucide-react";
+
+type Shop = Awaited<ReturnType<typeof shopList>>[number];
+export type GoogleStatus = Shop["google"];
+
+export function shopStatus(shop: Shop) {
+  return !shop.connectedAt
+    ? "未连接"
+    : shop.refreshUntil && shop.refreshUntil.getTime() < Date.now()
+      ? "需重新授权"
+      : "已连接";
+}
+
+export function ConnectionBadges({
+  shop,
+  google,
+}: {
+  shop: Shop;
+  google: GoogleStatus;
+}) {
+  function status(selected: boolean) {
+    if (!google.authorized) return "未连接";
+    if (!google.configured) return "待配置";
+    return selected ? "已连接" : "待选择";
+  }
+  return (
+    <div
+      className="connection-badges"
+      role="group"
+      aria-label={shop.name + " 的数据源"}
+    >
+      {[
+        ["Shopify", shopStatus(shop)],
+        ["GSC", status(google.site)],
+        ["GA4", status(google.property)],
+      ].map(([name, value]) => (
+        <span
+          key={name}
+          className={
+            "badge " +
+            (value === "已连接"
+              ? "connected"
+              : value === "未连接"
+                ? "offline"
+                : "")
+          }
+        >
+          <i />
+          {name} {value}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function ServiceSettings({ shop }: { shop: Shop }) {
+  const s = shop.services;
+  return (
+    <details className="card service-settings">
+      <summary>
+        自动采样、搜索与写作设置 <ChevronDown size={16} />
+      </summary>
+      <p>
+        以下服务在服务器的 <code>.env.local</code> 配置并重启生效。店铺名单使用
+        myshopify.com 永久域名，多个域名用逗号分隔。密钥只保存在服务器。
+      </p>
+      <dl>
+        <dt>
+          AI 引用监测 ·{" "}
+          {s.sampling && (s.chat || s.gemini) ? "已启用" : "未启用"}
+        </dt>
+        <dd>
+          ChatGPT 搜索使用 DataForSEO（{s.chat ? "已配置" : "未配置"}），需要
+          DATAFORSEO_LOGIN 和 DATAFORSEO_PASSWORD。Gemini、AI Overviews、AI Mode
+          使用 SerpApi（{s.gemini ? "已配置" : "未配置"}），需要 SERPAPI_KEY。用
+          AI_MONITOR_SHOPS 选择店铺，AI_DAILY_LIMIT 设置每店 24
+          小时采样上限（1–100）。失败也占额度，AI 概览可能额外请求一次。
+        </dd>
+        <dt>
+          搜索研究 · {s.research ? "每日上限 " + s.research + " 次" : "未启用"}
+        </dt>
+        <dd>
+          使用 SERPAPI_KEY、SERP_RESEARCH_SHOPS 和
+          SERP_DAILY_LIMIT。关闭时仍可手动录入。
+        </dd>
+        <dt>内容创作 · {s.models.join("、") || "手动写作"}</dt>
+        <dd>
+          用 STUDIO_AI_SHOPS 选择店铺，配置 OPENAI_API_KEY 和 OPENAI_MODEL，或
+          GEMINI_API_KEY 和 GEMINI_MODEL。
+        </dd>
+        <dt>Shopify 草稿写入 · {s.drafts ? "已启用" : "未启用"}</dt>
+        <dd>
+          在 SHOPIFY_DRAFT_SHOPS 加入本店并重新授权
+          write_content，才能将已审核文章写入草稿。
+        </dd>
+      </dl>
+      <p>
+        自动采样会发送问题，搜索和生成也可能产生费用。这里只显示配置状态，不会测试外部接口或启动任务。
+      </p>
+    </details>
+  );
+}

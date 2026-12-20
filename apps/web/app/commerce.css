@@ -1,0 +1,66 @@
+.commerce .rs-hero {
+  background:
+    radial-gradient(ellipse at 88% 0%, #146979, transparent 66%), #101c3e;
+}
+.commerce .rs-stats strong {
+  font-size: clamp(20px, 2.6cqi, 30px);
+  grid-column: 1/-1;
+}
+.commerce .rs-stats > div:first-child strong {
+  color: #057465;
+}
+.commerce .co-events {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #f4f8fc;
+  border-radius: 12px;
+  padding: 16px 0;
+  row-gap: 16px;
+}
+.co-events > div {
+  display: grid;
+  gap: 3px;
+  padding: 0 20px;
+  border-left: 1px solid #d9e3f3;
+}
+.co-events > div:first-child {
+  border: 0;
+}
+.co-events span {
+  font-size: 13px;
+  color: #495e7d;
+}
+.co-events strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.commerce .rs-grid .co-sub {
+  background: #f0f7f9;
+  color: #244463;
+}
+.commerce .rs-grid .co-sub th:first-child {
+  padding-left: 26px;
+}
+.commerce .rs-grid th:first-child {
+  min-width: 210px;
+}
+@container (max-width:620px) {
+  .commerce .co-events {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .co-events > div {
+    padding: 0 12px;
+  }
+  .co-events > div:nth-child(3) {
+    border: 0;
+  }
+  .commerce .rs-flex > h2 {
+    width: 100%;
+  }
+  .commerce .rs-flex > label {
+    max-width: 100%;
+  }
+  .commerce .rs-flex > select {
+    max-width: 70%;
+  }
+}
