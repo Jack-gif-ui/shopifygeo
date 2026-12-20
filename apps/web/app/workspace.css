@@ -71,7 +71,6 @@
 .login .muted,
 .store-line,
 .policy,
-.shopcounts .card,
 .real nav button {
   display: flex;
   align-items: center;
@@ -195,23 +194,6 @@
   font-size: 13px;
   overflow-wrap: anywhere;
 }
-.shopcounts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-.shopcounts .card {
-  padding: 20px 24px;
-  gap: 16px;
-}
-.shopcounts .tint {
-  background: #edf2ff;
-  color: #365deb;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-}
-.shopcounts .card:nth-child(2) .tint,
 .real .connected,
 .notice.good {
   background: #e5f8f2;
@@ -221,17 +203,53 @@
 .real .connected i {
   background: #159c73;
 }
-.shopcounts .card:nth-child(3) .tint {
-  background: #fff5dd;
-  color: #b87a24;
+.shop-filters,
+.shop-filters button,
+.rename-store,
+.store-empty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
-.shopcounts strong {
-  display: block;
-  font-size: 24px;
+.shop-filters button,
+.rename-store {
+  min-height: 38px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  font-weight: 560;
+  font-size: 13px;
+  color: #50617a;
+}
+.shop-filters button:hover,
+.rename-store:hover {
+  background: #f2f5fc;
+}
+.shop-filters button[aria-pressed="true"] {
+  background: #eaf0ff;
+  color: #254bc3;
+}
+.shop-filters span {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   font-weight: 650;
 }
+.store-empty {
+  justify-content: center;
+  padding: 40px 16px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.policy {
+  padding-inline: 6px;
+}
+.policy p,
+.store-empty p,
+.store-title small {
+  color: #53647d;
+}
 .directory header {
-  padding: 18px 24px;
+  padding: 12px 22px;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--stroke);
 }
 .onboard {
@@ -253,14 +271,6 @@
 }
 .onboard .primary {
   margin: auto;
-}
-.policy {
-  padding: 20px 24px;
-  gap: 14px;
-}
-.policy h2 {
-  font-size: 14px;
-  margin-bottom: 3px;
 }
 .policy svg {
   color: #168367;
@@ -296,9 +306,8 @@
   flex: 1;
   min-width: min(300px, 100%);
 }
-.store-line .bag {
-  width: 40px;
-  height: 40px;
+.store-line img {
+  flex: none;
 }
 .store-title {
   min-width: 0;
@@ -436,15 +445,6 @@
   .login {
     padding: 32px 25px;
   }
-  .shopcounts {
-    gap: 8px;
-  }
-  .shopcounts .card {
-    padding: 14px;
-  }
-  .shopcounts .tint {
-    display: none;
-  }
   .real .user-label {
     max-width: 32vw;
     font-size: 11px;
@@ -461,8 +461,17 @@
     padding: 0 9px;
     font-size: 12px;
   }
+  .shop-filters {
+    gap: 2px;
+  }
+  .shop-filters button,
+  .rename-store {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
   .directory header {
-    padding: 16px;
+    padding: 10px;
+    gap: 5px;
   }
   .real .store-line {
     gap: 8px;
@@ -475,5 +484,53 @@
   }
   .real .top b {
     white-space: nowrap;
+  }
+}
+
+.real dialog {
+  overscroll-behavior: contain;
+}
+.real :is(a, button) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: #365deb24;
+}
+.real .skip:focus-visible {
+  outline: 3px solid #3156df;
+  outline-offset: 2px;
+}
+.directory .link {
+  min-height: 32px;
+}
+@media (max-width: 375px) {
+  .store-entry {
+    padding: 14px 10px;
+  }
+  .connection-badges {
+    gap: 4px;
+  }
+  .connection-badges .badge {
+    padding-inline: 4px;
+  }
+  .store-entry .store-actions {
+    gap: 4px;
+  }
+  .store-entry .control {
+    padding-inline: 6px;
+  }
+  .store-entry .rename-store {
+    gap: 4px;
+  }
+  .shop-filters button {
+    padding-inline: 4px;
+    gap: 3px;
+  }
+  .directory header .link {
+    font-size: 12px;
+    gap: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .real :is(button, a, select) {
+    transition: none;
   }
 }

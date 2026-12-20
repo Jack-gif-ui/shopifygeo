@@ -5,7 +5,7 @@ import {
   CalendarDays,
   ChartColumnIncreasing,
   Search as SearchIcon,
-  Database,
+  Globe2,
   RefreshCw,
   Settings2,
   SquarePen,
@@ -186,18 +186,48 @@ export function Traffic({ id, onTask, onConnection, checkData }: Props) {
       site: !!r.site,
       property: !!r.property,
     };
+    const authorize = (
+      <>
+        <button
+          className={r.authorized ? "control" : "primary"}
+          disabled={busy || !r.configured || !r.shopify}
+          onClick={() => {
+            if (
+              !r.authorized ||
+              confirm("授权成功后将重新选择资源并暂停每日同步，继续吗？")
+            )
+              run("connect");
+          }}
+        >
+          <Link2 size={16} aria-hidden="true" />
+          {r.authorized ? "重新授权 GSC 和 GA4" : "连接 GSC 和 GA4"}
+        </button>
+        {!r.account && (
+          <button
+            className="control"
+            disabled={busy || !r.configured || !r.shopify}
+            onClick={() => {
+              if (!r.authorized || confirm("重新授权会暂停每日同步，继续吗？"))
+                run("gscOnly");
+            }}
+          >
+            仅连接 Search Console
+          </button>
+        )}
+      </>
+    );
     return (
       <section className="traffic" aria-label="Google 数据源" aria-busy={busy}>
         {note && (
-          <div role="status" className="notice">
+          <div role="status" aria-live="polite" className="notice">
             {note}
           </div>
         )}
         <div hidden={checkData}>
-          <section className="card provider-card">
+          <section className="card provider-card google-provider">
             <div className="provider-row">
               <span className="provider-logo">
-                <Database size={21} />
+                <img src="/google-color.svg" width="25" height="25" alt="" />
               </span>
               <div className="provider-title">
                 <h2>Google 数据源</h2>
@@ -209,14 +239,17 @@ export function Traffic({ id, onTask, onConnection, checkData }: Props) {
                         " · " +
                         (r.next ? "每日同步已开启" : "手动同步")
                       : r.configured
-                        ? "授权后选择本店的搜索和流量数据。"
+                        ? "授权后选择本店的站点和媒体资源。"
                         : "等待配置 Google OAuth"}
                 </p>
               </div>
+              {!r.authorized && (
+                <div className="actions connect-google">{authorize}</div>
+              )}
               {r.authorized && !choices && (
                 <button
                   ref={chooseButton}
-                  className="control"
+                  className={r.configured && !ready ? "primary" : "control"}
                   disabled={busy || !r.configured}
                   onClick={() => run("options")}
                 >
@@ -244,9 +277,11 @@ export function Traffic({ id, onTask, onConnection, checkData }: Props) {
                 ] as const
               ).map(([Icon, title, abbr, resource, description]) => (
                 <div className="resource" key={abbr}>
-                  <Icon size={19} />
+                  <span className="resource-icon">
+                    <Icon size={19} aria-hidden="true" />
+                  </span>
                   <div>
-                    <h3>
+                    <h3 translate="no">
                       {title} <small>{abbr}</small>
                     </h3>
                     <p>{resource || description}</p>
@@ -257,7 +292,7 @@ export function Traffic({ id, onTask, onConnection, checkData }: Props) {
             </div>
             <div id="tr-settings">
               {!r.configured && (
-                <p>
+                <p className="setup-help">
                   服务端尚未配置 Google OAuth。回调地址为{" "}
                   <code>{r.callback}</code>
                   。也可从
@@ -267,64 +302,30 @@ export function Traffic({ id, onTask, onConnection, checkData }: Props) {
                   导入 GSC 网页 CSV，选择相同日期查看。
                 </p>
               )}
-              {!choices && (
+              {!choices && r.authorized && (
                 <div className="tr-flex">
+                  {authorize}
                   <button
-                    className={r.authorized ? "control" : "primary"}
-                    disabled={busy || !r.configured || !r.shopify}
+                    className="control"
+                    disabled={busy || (!ready && !r.next) || r.running}
+                    onClick={() => run("schedule", { enabled: !r.next })}
+                  >
+                    {r.next ? "停止每日同步" : "开启每日同步"}
+                  </button>
+                  <button
+                    className="disconnect"
+                    disabled={busy}
                     onClick={() => {
                       if (
-                        !r.authorized ||
                         confirm(
-                          "授权成功后将重新选择资源并暂停每日同步，继续吗？",
+                          "清除本机 Google 令牌并停止同步？日报将保留，重新关联相同资源后可见。",
                         )
                       )
-                        run("connect");
+                        run("disconnect");
                     }}
                   >
-                    <Link2 size={16} />
-                    {r.authorized ? "重新授权 GSC 和 GA4" : "连接 GSC 和 GA4"}
+                    断开 Google
                   </button>
-                  {!r.account && (
-                    <button
-                      className="control"
-                      disabled={busy || !r.configured || !r.shopify}
-                      onClick={() => {
-                        if (
-                          !r.authorized ||
-                          confirm("重新授权会暂停每日同步，继续吗？")
-                        )
-                          run("gscOnly");
-                      }}
-                    >
-                      仅连接 Search Console
-                    </button>
-                  )}
-                  {r.authorized && (
-                    <>
-                      <button
-                        className="control"
-                        disabled={busy || (!ready && !r.next) || r.running}
-                        onClick={() => run("schedule", { enabled: !r.next })}
-                      >
-                        {r.next ? "停止每日同步" : "开启每日同步"}
-                      </button>
-                      <button
-                        className="disconnect"
-                        disabled={busy}
-                        onClick={() => {
-                          if (
-                            confirm(
-                              "清除本机 Google 令牌并停止同步？日报将保留，重新关联相同资源后可见。",
-                            )
-                          )
-                            run("disconnect");
-                        }}
-                      >
-                        断开 Google
-                      </button>
-                    </>
-                  )}
                 </div>
               )}
               {choices && (
@@ -368,7 +369,7 @@ export function Traffic({ id, onTask, onConnection, checkData }: Props) {
                       className="primary"
                       disabled={!choices.ga?.length && !choices.search?.length}
                     >
-                      保存资源
+                      {busy ? "正在保存…" : "保存资源"}
                     </button>
                     <button
                       type="button"
@@ -380,7 +381,12 @@ export function Traffic({ id, onTask, onConnection, checkData }: Props) {
                   </fieldset>
                 </form>
               )}
-              {r.origin && <p>同步范围 · {r.origin}</p>}
+              {r.origin && (
+                <p className="sync-origin">
+                  <Globe2 size={15} aria-hidden="true" /> 同步范围{" "}
+                  <bdi translate="no">{r.origin}</bdi>
+                </p>
+              )}
               {r.authorized && (
                 <p>
                   每日同步需要工作台服务运行，自动更新截至 3 天前的 7 天。

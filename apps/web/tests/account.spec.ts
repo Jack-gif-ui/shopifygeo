@@ -75,6 +75,28 @@ test("registration, store isolation, session and draft lifecycle", async ({
       "GSC 未连接",
       "GA4 未连接",
     ]);
+    const filters = page.getByRole("group", {
+      name: "按 Shopify 授权状态筛选",
+    });
+    const authorized = filters.getByRole("button", { name: /已授权/ });
+    await authorized.focus();
+    await page.keyboard.press("Enter");
+    await expect(authorized).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(/shopify=connected#stores$/);
+    await page.reload();
+    await expect(authorized).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".store-entry")).toHaveCount(0);
+    await page.getByRole("button", { name: "查看全部店铺" }).click();
+    await expect(page.locator(".store-entry")).toHaveCount(1);
+    await filters.getByRole("button", { name: /待授权/ }).click();
+    await expect(page.locator(".store-entry")).toContainText("Australia");
+    await page.goBack();
+    await expect(
+      filters.getByRole("button", { name: /全部店铺/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("link", { name: "跳到主要内容" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("main")).toBeFocused();
     await rail.getByText("搜索研究").click();
     await page.getByRole("button", { name: "GSC 深度分析" }).click();
     await expect(page).toHaveURL(/#gsc$/);

@@ -51,11 +51,12 @@ export function ShopifyConnection({
     <section className="card provider-card" aria-label="Shopify 连接">
       <div className="provider-row">
         <span className="provider-logo shopify-logo">
-          <ShoppingBag size={22} />
+          <ShoppingBag size={22} aria-hidden="true" />
         </span>
         <div className="provider-title">
           <h2>
-            Shopify <Status value={shopStatus(shop)} />
+            <span translate="no">Shopify</span>{" "}
+            <Status value={shopStatus(shop)} />
           </h2>
           <p>
             {shop.connectedAt
@@ -63,8 +64,16 @@ export function ShopifyConnection({
                 ? "读取商品和博客，可写入文章草稿"
                 : "只读访问商品和博客"
               : "授权后可同步商品和博客内容"}
-            {shop.syncedAt &&
-              " · 最近读取 " + shop.syncedAt.toISOString().slice(0, 10)}
+            {shop.syncedAt && (
+              <span className="sync-date">
+                最近读取{" "}
+                <time dateTime={shop.syncedAt.toISOString()}>
+                  {shop.syncedAt.toLocaleDateString("zh-CN", {
+                    timeZone: "UTC",
+                  })}
+                </time>
+              </span>
+            )}
           </p>
         </div>
         <div className="actions">
@@ -74,7 +83,7 @@ export function ShopifyConnection({
             onClick={connect}
           >
             {shop.connectedAt ? "重新授权" : "授权 Shopify"}{" "}
-            <ExternalLink size={14} />
+            <ExternalLink size={14} aria-hidden="true" />
           </button>
           {shop.connectedAt && (
             <button className="disconnect" disabled={busy} onClick={disconnect}>

@@ -13,15 +13,11 @@
 }
 .settings-head .store-title h1 {
   display: block;
-  font-size: 23px;
+  font-size: 25px;
 }
 .settings-head .store-line {
   min-width: 0;
-}
-.settings-head .bag {
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
+  gap: 14px;
 }
 .settings-head .store-title small {
   font-size: 13px;
@@ -34,6 +30,17 @@
   font-size: 13px;
   font-weight: 550;
   color: #4c617e;
+}
+.store-entry .manage-store:hover {
+  background: #e6eeff;
+  border-color: #99b3ff;
+}
+.settings-head h1,
+.provider-card :is(h2, h3) {
+  text-wrap: pretty;
+}
+.settings-back {
+  min-height: 28px;
 }
 .settings-back:hover {
   color: var(--blue);
@@ -62,7 +69,7 @@
 }
 .settings-head :is(a, button):focus-visible,
 .store-connections :is(a, button):focus-visible,
-.manage-store:focus-visible {
+.directory :is(a, button):focus-visible {
   outline: 3px solid #3156df;
   outline-offset: 3px;
 }
@@ -85,17 +92,22 @@
   border-radius: 12px;
   display: grid;
   place-items: center;
-  color: #355de3;
-  background: #edf2ff;
+  background: white;
+  border: 1px solid var(--stroke);
   flex: none;
 }
 .shopify-logo {
   background: #e6f8ef;
-  color: #108460;
+  border-color: #c9edde;
+  color: #08765a;
 }
 .provider-title {
   flex: 1 1 245px;
   min-width: 0;
+}
+.provider-card .badge.connected,
+.connection-badges .badge.connected {
+  color: #08765a;
 }
 .provider-card .badge {
   white-space: nowrap;
@@ -116,7 +128,7 @@
 }
 .provider-card .actions {
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 12px;
 }
 .disconnect {
   color: #a63844;
@@ -128,23 +140,43 @@
 .disconnect:hover {
   text-decoration: underline;
 }
-.resource-list {
-  margin-top: 18px;
-  border-block: 1px solid var(--stroke);
+.google-provider {
+  container-type: inline-size;
 }
-.resource {
-  padding: 15px 4px;
+.provider-row .connect-google {
+  gap: 10px;
+}
+.sync-date {
+  display: inline-block;
+  margin-inline-start: 12px;
+}
+.resource-list:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 21px;
+  border-block: 1px solid var(--stroke);
+  padding-block: 21px;
 }
 .resource + .resource {
-  border-top: 1px solid #edf0f6;
+  border-left: 1px solid var(--stroke);
+  padding-left: 24px;
 }
-.resource svg {
-  color: #3567cd;
+.resource:first-child {
+  padding-right: 24px;
+}
+.resource-icon {
+  width: 36px;
+  height: 36px;
   flex: none;
-  margin-inline: 7px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eaf1ff;
+  color: #265bd3;
 }
-.resource + .resource svg {
-  color: #b36b12;
+.resource + .resource .resource-icon {
+  background: #fff3dc;
+  color: #a65905;
 }
 .resource div {
   flex: 1;
@@ -156,13 +188,42 @@
 .resource small {
   font-weight: 500;
   margin-left: 4px;
+  color: #53647d;
 }
 .resource p {
   font-size: 12.5px;
-  margin-top: 2px;
+  margin-top: 3px;
 }
 #tr-settings {
   padding-top: 16px;
+}
+#tr-settings .sync-origin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  margin: 0;
+  white-space: nowrap;
+}
+.sync-origin bdi {
+  white-space: normal;
+}
+.setup-help {
+  margin-bottom: 14px;
+}
+@container (max-width: 780px) {
+  .resource-list:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 0;
+  }
+  .resource:first-child,
+  .resource + .resource {
+    padding: 14px 0;
+    border-left: none;
+  }
+  .resource + .resource {
+    border-top: 1px solid var(--stroke);
+  }
 }
 #tr-settings .tr-flex {
   margin-bottom: 12px;
@@ -208,9 +269,9 @@
     padding: 0 9px;
     font-size: 12px;
   }
-  .settings-head .bag {
-    width: 34px;
-    height: 34px;
+  .settings-head img {
+    width: 40px;
+    height: 40px;
   }
   .settings-nav {
     display: grid;
@@ -242,20 +303,21 @@
     gap: 8px;
     padding-inline: 0;
   }
-  .resource svg {
-    margin: 0 3px;
+  .resource-icon {
+    width: 28px;
+    height: 28px;
   }
   .provider-card .badge {
     font-size: 11px;
     padding: 3px 6px;
   }
   .provider-card .actions {
-    gap: 12px;
+    gap: 8px;
   }
   #tr-settings .disconnect {
     margin-left: 0;
   }
-  #tr-settings :is(.control, .primary) {
+  .provider-card :is(.control, .primary) {
     white-space: normal;
     min-height: 37px;
     height: auto;
@@ -267,8 +329,14 @@
   }
 }
 @media (max-width: 375px) {
-  .settings-head .bag,
-  .resource svg {
+  .connect-google {
+    width: 100%;
+  }
+  .connect-google button {
+    flex: 1 0 100%;
+  }
+  .settings-head img,
+  .resource-icon {
     display: none;
   }
 }

@@ -23,11 +23,9 @@ import {
   ShieldCheck,
   Store,
   Trash2,
-  Unplug,
   X,
   Cable,
   FolderOpen,
-  Building2,
   ScanSearch,
   Radio,
   BookOpenText,
@@ -169,6 +167,7 @@ const labels: Partial<Record<Tab, string>> = {
   monitor: "问题监测",
   competition: "引用竞争",
 };
+type ShopFilter = "all" | "connected" | "pending";
 const link = (id: string) => "/?store=" + encodeURIComponent(id);
 const pages: readonly Tab[] = sections.flatMap((s) => s.pages);
 export default function Workspace({
@@ -183,6 +182,7 @@ export default function Workspace({
 }: Props) {
   const active = shops.find((s) => s.id === storeId);
   const [tasks, setTasks] = useState(initialTasks);
+  const [shopFilter, setShopFilter] = useState<ShopFilter>("all");
   const [google, setGoogle] = useState(active?.google);
   const [target, select] = useState(active),
     [tab, view] = useState<Tab>("stores"),
@@ -197,6 +197,10 @@ export default function Workspace({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const applyHash = () => {
+      const filter = new URLSearchParams(location.search).get("shopify");
+      setShopFilter(
+        filter === "pending" || filter === "connected" ? filter : "all",
+      );
       const matched = location.hash.startsWith("#suggestions?")
         ? "suggestions"
         : pages.find((key) => location.hash === "#" + key);
@@ -294,7 +298,23 @@ export default function Workspace({
     if (modal)
       void run(modal, Object.fromEntries(new FormData(e.currentTarget)));
   }
-  const count = shops.filter((s) => status(s) === "已连接").length;
+  const byStatus: Record<ShopFilter, Shop[]> = {
+    all: shops,
+    connected: [],
+    pending: [],
+  };
+  for (const shop of shops)
+    byStatus[status(shop) === "已连接" ? "connected" : "pending"].push(shop);
+  const visibleShops = byStatus[shopFilter];
+  function filterShops(value: ShopFilter) {
+    if (value === shopFilter) return;
+    const url = new URL(location.href);
+    if (value === "all") url.searchParams.delete("shopify");
+    else url.searchParams.set("shopify", value);
+    url.hash = "stores";
+    history.pushState(null, "", url);
+    setShopFilter(value);
+  }
   const section = sections.find((s) => s.pages.some((p) => p === tab))!;
   const heading = section.label;
   const managing = section.key === "stores";
@@ -315,6 +335,7 @@ export default function Workspace({
   function navigate(key: Tab) {
     targetPage("");
     view(key);
+    setShopFilter("all");
     drawer(false);
     fail("");
     const dest = active ? link(active.id) + "#" + key : "/";
@@ -324,6 +345,16 @@ export default function Workspace({
   }
   return (
     <div className={"shell real" + (mobile ? " mobile-open" : "")}>
+      <a
+        className="skip"
+        href="#workspace-main"
+        onClick={(event) => {
+          event.preventDefault();
+          main.current?.focus();
+        }}
+      >
+        跳到主要内容
+      </a>
       {mobile && (
         <button
           className="shade"
@@ -410,6 +441,7 @@ export default function Workspace({
           </button>
         </header>
         <main
+          id="workspace-main"
           ref={main}
           tabIndex={-1}
           aria-labelledby={settings ? "settings-heading" : undefined}
@@ -417,21 +449,19 @@ export default function Workspace({
           {settings ? (
             <div className="settings-head">
               <a className="settings-back" href="#stores">
-                <ArrowLeft size={15} />
+                <ArrowLeft aria-hidden="true" size={15} />
                 返回店铺列表
               </a>
               <div className="heading">
                 <div className="store-line">
-                  <span className="bag">
-                    <Store size={21} />
-                  </span>
+                  <img src="/storefront.svg" width="56" height="56" alt="" />
                   <div className="store-title">
                     <h1 id="settings-heading">{settings.name}</h1>
-                    <small>{settings.domain}</small>
+                    <small translate="no">{settings.domain}</small>
                   </div>
                 </div>
                 <button className="control" onClick={() => show("setup")}>
-                  <Settings2 size={15} />
+                  <Settings2 aria-hidden="true" size={15} />
                   应用设置
                 </button>
               </div>
@@ -442,7 +472,7 @@ export default function Workspace({
                     href={"#" + key}
                     aria-current={tab === key ? "page" : undefined}
                   >
-                    <Icon size={16} />
+                    <Icon aria-hidden="true" size={16} />
                     {label}
                   </a>
                 ))}
@@ -454,13 +484,13 @@ export default function Workspace({
                 <h1>{heading}</h1>
                 <p>
                   {managing
-                    ? "查看各店铺的连接状态，管理授权与同步。"
+                    ? "按 Shopify 授权状态筛选店铺，管理各店的数据连接。"
                     : active?.name + " · " + active?.domain}
                 </p>
               </div>
               {managing && (
                 <button className="primary" onClick={() => show("add")}>
-                  <Plus size={16} />
+                  <Plus aria-hidden="true" size={16} />
                   添加店铺
                 </button>
               )}
@@ -486,6 +516,7 @@ export default function Workspace({
           {managing && result && Object.hasOwn(resultText, result) && (
             <div
               role="status"
+              aria-live="polite"
               className={"notice " + (result === "ok" ? "good" : "")}
             >
               {resultText[result]}
@@ -498,40 +529,42 @@ export default function Workspace({
           )}
           {tab === "stores" && (
             <>
-              <div className="shopcounts">
-                {[
-                  [Building2, "全部店铺", shops.length],
-                  [ShieldCheck, "Shopify 已连接", count],
-                  [Unplug, "待授权店铺", shops.length - count],
-                ].map(([I, title, value], i) => {
-                  const Icon = I as typeof Store;
-                  return (
-                    <div className="card" key={i}>
-                      <span className="tint">
-                        <Icon size={20} />
-                      </span>
-                      <div>
-                        <small>{String(title)}</small>
-                        <strong>{String(value)}</strong>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <section className="card directory">
+              <section className="card directory" aria-label="我的店铺">
                 <header>
-                  <h2>
-                    我的店铺 <small>{shops.length}</small>
-                  </h2>
+                  {active ? (
+                    <div
+                      className="shop-filters"
+                      role="group"
+                      aria-label="按 Shopify 授权状态筛选"
+                    >
+                      {(
+                        [
+                          ["all", "全部店铺", shops.length],
+                          ["connected", "已授权", byStatus.connected.length],
+                          ["pending", "待授权", byStatus.pending.length],
+                        ] as const
+                      ).map(([key, label, count]) => (
+                        <button
+                          key={key}
+                          aria-pressed={shopFilter === key}
+                          onClick={() => filterShops(key)}
+                        >
+                          {label} <span>{count}</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <h2>我的店铺</h2>
+                  )}
                   <button className="link" onClick={() => show("setup")}>
                     应用设置
-                    <ChevronRight size={14} />
+                    <ChevronRight aria-hidden="true" size={14} />
                   </button>
                 </header>
                 {!active ? (
                   <div className="onboard">
                     <div className="bag">
-                      <Store size={32} />
+                      <Store aria-hidden="true" size={32} />
                     </div>
                     <h3>添加第一家 Shopify 店铺</h3>
                     <p>
@@ -541,22 +574,47 @@ export default function Workspace({
                     </p>
                     <button className="primary" onClick={() => show("add")}>
                       开始添加
-                      <ArrowRight size={16} />
+                      <ArrowRight aria-hidden="true" size={16} />
+                    </button>
+                  </div>
+                ) : !visibleShops.length ? (
+                  <div className="store-empty">
+                    <p role="status">
+                      {shopFilter === "connected"
+                        ? "暂无已授权的 Shopify 店铺"
+                        : "所有店铺均已完成 Shopify 授权"}
+                    </p>
+                    <button
+                      className="link"
+                      onClick={() => {
+                        filterShops("all");
+                        main.current
+                          ?.querySelector<HTMLButtonElement>(
+                            ".shop-filters button",
+                          )
+                          ?.focus();
+                      }}
+                    >
+                      查看全部店铺
                     </button>
                   </div>
                 ) : (
-                  shops.map((s) => (
+                  visibleShops.map((s, index) => (
                     <div key={s.id} className="store-entry">
                       <div className="store-line">
-                        <div className="bag">
-                          <Store size={20} />
-                        </div>
+                        <img
+                          src="/storefront.svg"
+                          width="44"
+                          loading={index > 6 ? "lazy" : "eager"}
+                          height="44"
+                          alt=""
+                        />
                         <div className="store-title">
                           <b>{s.name}</b>
                           {active.id === s.id && (
                             <span className="tag">当前店铺</span>
                           )}
-                          <small>{s.domain}</small>
+                          <small translate="no">{s.domain}</small>
                         </div>
                       </div>
                       <ConnectionBadges
@@ -579,7 +637,7 @@ export default function Workspace({
                               : link(s.id) + "#sources"
                           }
                         >
-                          <Cable size={15} />
+                          <Cable aria-hidden="true" size={15} />
                           管理连接
                         </a>
                         {s.id !== active.id ? (
@@ -588,20 +646,17 @@ export default function Workspace({
                           </a>
                         ) : (
                           s.connectedAt && (
-                            <button
-                              className="control"
-                              onClick={() => navigate("catalog")}
-                            >
-                              <FolderOpen size={15} />
+                            <a className="control" href="#catalog">
+                              <FolderOpen size={15} aria-hidden="true" />
                               查看页面诊断
-                            </button>
+                            </a>
                           )
                         )}
                         <button
-                          className="control"
+                          className="rename-store"
                           onClick={() => show("rename", s)}
                         >
-                          <Pencil size={14} />
+                          <Pencil aria-hidden="true" size={14} />
                           改名
                         </button>
                         {!s.connectedAt && (
@@ -610,7 +665,7 @@ export default function Workspace({
                             aria-label={"移除 " + s.name}
                             onClick={() => show("remove", s)}
                           >
-                            <Trash2 size={16} />
+                            <Trash2 aria-hidden="true" size={16} />
                           </button>
                         )}
                       </div>
@@ -618,17 +673,13 @@ export default function Workspace({
                   ))
                 )}
               </section>
-              <section className="card policy">
-                <ShieldCheck size={20} />
-                <div>
-                  <h2>店铺访问权限</h2>
-                  <p>
-                    添加店铺不会修改
-                    Shopify。默认只读。单独开通内容写入并重新授权后，可将已审核文章存为
-                    Shopify 草稿。不会自动发布。
-                  </p>
-                </div>
-              </section>
+              <div className="policy">
+                <ShieldCheck size={16} aria-hidden="true" />
+                <p>
+                  默认只读。开通写入权限并重新授权后，可将已审核的文章存为
+                  Shopify 草稿，系统不会自动发布。
+                </p>
+              </div>
             </>
           )}
           {settings && (
@@ -843,7 +894,7 @@ export default function Workspace({
                   <Store size={18} />
                   <div>
                     {s.name}
-                    <small>{s.domain}</small>
+                    <small translate="no">{s.domain}</small>
                   </div>
                   {s.id === storeId && <Check size={18} />}
                 </a>
@@ -860,7 +911,8 @@ export default function Workspace({
                 className="field"
                 id="shopName"
                 name="name"
-                placeholder="例如 DearDeer Australia"
+                autoComplete="off"
+                placeholder="例如 HeyIce Australia…"
                 required
                 maxLength={80}
                 defaultValue={modal === "rename" ? target?.name : ""}
@@ -872,7 +924,9 @@ export default function Workspace({
                     className="field"
                     name="domain"
                     id="domain"
-                    placeholder="your-store.myshopify.com"
+                    placeholder="例如 heyice.myshopify.com…"
+                    spellCheck={false}
+                    autoComplete="off"
                     autoCapitalize="none"
                     required
                   />
@@ -882,8 +936,16 @@ export default function Workspace({
                   </p>
                 </>
               )}
-              <button className="primary full" disabled={busy}>
-                {modal === "add" ? "保存并切换" : "保存名称"}
+              <button
+                className="primary full"
+                disabled={busy}
+                aria-live="polite"
+              >
+                {busy
+                  ? "正在保存…"
+                  : modal === "add"
+                    ? "保存并切换"
+                    : "保存名称"}
               </button>
             </form>
           )}
@@ -952,6 +1014,7 @@ export default function Workspace({
               <label htmlFor="confirm">请完整输入 {target?.domain}</label>
               <input
                 id="confirm"
+                spellCheck={false}
                 name="confirm"
                 className="field"
                 required
