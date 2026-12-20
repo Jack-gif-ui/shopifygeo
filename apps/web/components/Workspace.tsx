@@ -652,7 +652,7 @@ export default function Workspace({
           {tab === "overview" && active?.connectedAt && (
             <Operations
               id={active.id}
-              key={active.id}
+              key={`operations:${active.id}`}
               create={(t) => {
                 edit(t);
                 show("task");
@@ -660,7 +660,7 @@ export default function Workspace({
             />
           )}
           {tab === "overview" && active && (
-            <Overview key={active.id} id={active.id} />
+            <Overview key={`overview:${active.id}`} id={active.id} />
           )}
           {tab === "gsc" && active && (
             <Gsc

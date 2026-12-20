@@ -387,11 +387,36 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
     const pulse = page.getByRole("region", { name: "经营提醒与周报" });
     await pulse.locator("summary").first().click();
     await expect(pulse).toContainText("HTTP 404");
+    await test.step("店铺切换弹窗反复开关后，经营提醒仍然只有一份且保留展开状态", async () => {
+      const dialog = page.getByRole("dialog", { name: "切换店铺" });
+      const reminders = page.locator('section[aria-label="经营提醒与周报"]');
+      for (const width of [1440, 1440, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        if (width === 390)
+          await page.getByRole("button", { name: "打开菜单" }).click();
+        await page.getByRole("button", { name: "切换店铺" }).click();
+        await expect(dialog).toBeVisible();
+        await expect(reminders).toHaveCount(1);
+        if (width === 390)
+          await dialog.getByRole("button", { name: "关闭" }).click();
+        else await page.keyboard.press("Escape");
+        await expect(dialog).toBeHidden();
+        await expect(reminders).toHaveCount(1);
+        await expect(pulse.locator("details").first()).toHaveAttribute(
+          "open",
+          "",
+        );
+        await expect(ov).toHaveCount(1);
+      }
+    });
     await pulse.getByRole("button", { name: "创建优化任务" }).first().click();
     await expect(page.getByLabel("内容草稿")).toHaveValue(/HTTP 404/);
     await page.keyboard.press("Escape");
     await ov.locator(".ov-item").first().click();
     await expect(page.getByRole("searchbox")).not.toHaveValue("");
+    await expect(
+      page.locator('section[aria-label="经营提醒与周报"]'),
+    ).toHaveCount(0);
     const sg = page.locator(".suggestions");
     await expect(sg.locator("article")).toContainText("选购指南");
     expect(
