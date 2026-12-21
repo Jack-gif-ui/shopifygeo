@@ -23,7 +23,7 @@
 .ice-top {
   padding: 22px 0;
   font-size: 14px;
-  color: #596981;
+  color: var(--muted-foreground);
 }
 .ice-top > a:last-child,
 .ice-strip a {
@@ -40,7 +40,7 @@
   padding-right: 16px;
 }
 .ice-logo span {
-  color: var(--blue);
+  color: var(--primary);
 }
 .ice {
   display: grid;
@@ -63,7 +63,7 @@
 }
 .ice :is(p, small) {
   font-weight: 400;
-  color: #566780;
+  color: var(--muted-foreground);
   line-height: 1.65;
 }
 .ice p {
@@ -78,7 +78,7 @@
 }
 .ice h2 svg,
 .ice-strip svg {
-  color: var(--blue);
+  color: var(--primary);
 }
 .ice-banner {
   position: relative;
@@ -90,7 +90,7 @@
   padding: 34px 38px;
 }
 .ice-banner span {
-  color: var(--color-zinc-200);
+  color: var(--border);
   letter-spacing: 2.8px;
   font-size: 11px;
   font-weight: 700;
@@ -100,7 +100,7 @@
   margin: 10px 0 2px;
 }
 .ice-banner p {
-  color: var(--color-zinc-200);
+  color: var(--border);
   font-size: 14px;
 }
 .ice-banner button {
@@ -117,7 +117,7 @@
   height: 125%;
   top: -12%;
   z-index: -1;
-  filter: drop-shadow(0 10px 12px #030a2290);
+  filter: drop-shadow(0 10px 12px #00000090);
   mask-image: linear-gradient(to right, transparent 0%, black 20%);
 }
 .ice-strip,
@@ -146,7 +146,7 @@
   gap: 5px;
 }
 .ice-nav button {
-  color: #495977;
+  color: var(--muted-foreground);
   border-radius: 8px;
   font-weight: 560;
   padding: 10px 15px;
@@ -169,7 +169,7 @@
   font-size: 25px;
   font-weight: 640;
   letter-spacing: -1px;
-  color: #5873b5;
+  color: var(--muted-foreground);
   align-self: start;
 }
 .ice-chip {
@@ -185,8 +185,8 @@
   color: #047368;
 }
 .ice-idea:nth-of-type(3) .ice-chip {
-  background: #f4eaff;
-  color: #743aa0;
+  background: var(--muted);
+  color: var(--muted-foreground);
 }
 .ice-idea h3 {
   font-size: 19px;
@@ -229,7 +229,7 @@
 }
 .ice-box label {
   gap: 6px;
-  color: #384967;
+  color: var(--foreground);
   font-weight: 560;
   font-size: 13px;
 }
@@ -241,7 +241,7 @@
   font-size: 14px;
   line-height: 1.6;
   background: #fff;
-  border: 1px solid #d7deec;
+  border: 1px solid var(--border);
   color: var(--ink);
   padding: 10px 12px;
   border-radius: 8px;
@@ -270,7 +270,7 @@
 }
 .ice-product {
   padding: 12px 0;
-  border-top: 1px solid #ebeff6;
+  border-top: 1px solid var(--border);
   font-size: 12px;
 }
 .ice-product label {
@@ -285,7 +285,7 @@
   flex: none;
   width: 16px;
   height: 16px;
-  accent-color: var(--blue);
+  accent-color: var(--primary);
 }
 .ice-product p {
   margin: 6px 0;
@@ -326,7 +326,7 @@
 .ice-reader p,
 .ice-reader ul {
   margin: 12px 0;
-  color: #374660;
+  color: var(--foreground);
   font-size: 15px;
 }
 .ice-reader ul {

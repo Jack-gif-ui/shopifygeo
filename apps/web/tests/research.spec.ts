@@ -15,6 +15,29 @@ test("HeyIce demo compares competitors, switches snapshots and transfers an edit
       path: "/private/tmp/sg-research.png",
       fullPage: true,
     });
+  const choose = async (name: string, option: string) => {
+    await page.getByRole("combobox", { name, exact: true }).click();
+    await page.getByRole("option", { name: option, exact: true }).click();
+    await expect(page.getByRole("listbox")).toBeHidden();
+  };
+  await choose("筛选意图", "购买");
+  await choose("筛选意图", "全部意图");
+  const market = page.getByRole("combobox", { name: "市场" });
+  await market.press("Enter");
+  await expect(
+    page.getByRole("option", { name: "United States" }),
+  ).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(
+    page.getByRole("option", { name: "United Kingdom" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(market).toHaveText("United Kingdom");
+  await choose("市场", "Canada");
+  await choose("市场", "United States");
+  await choose("设备", "手机");
+  await choose("设备", "桌面");
+  await expect(button("cuban link vs tennis chain")).toBeVisible();
   const saved = page.waitForEvent("download");
   await button("导出 CSV").click();
   expect((await saved).suggestedFilename()).toContain("heyice-demo");
@@ -34,7 +57,8 @@ test("HeyIce demo compares competitors, switches snapshots and transfers an edit
   );
   await button("cuban link vs tennis chain").click();
   await expect(page.getByText("本店 #6", { exact: true })).toBeVisible();
-  await page.getByLabel("查看快照").selectOption("1");
+  await page.getByRole("combobox", { name: "查看快照" }).click();
+  await page.getByRole("option", { name: /#9/ }).click();
   await expect(page.getByText("本店 #9", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,

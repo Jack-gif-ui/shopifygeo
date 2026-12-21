@@ -4,7 +4,12 @@ export const platforms = [
   "Gemini",
   "AI Mode",
 ] as const;
-export const colors = ["#4166ef", "#20b7a2", "#9571f4", "#f6b34d"];
+export const colors = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--input)",
+];
 export const pages = [
   [
     "The Ultimate Guide to Summer Wedding Guest Dresses",

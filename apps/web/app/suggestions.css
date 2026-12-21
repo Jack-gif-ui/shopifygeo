@@ -1,21 +1,3 @@
-/* Keep the indigo accents local to the suggestions workspace. */
-.real:has(.suggestions) {
-  --sg-indicator: var(--color-indigo-600);
-
-  & .section-pages button[aria-current="page"] {
-    border-bottom-color: var(--sg-indicator);
-  }
-
-  & [data-slot="sidebar-menu-button"][aria-current="page"] > svg {
-    color: var(--sg-indicator);
-  }
-
-  & [data-slot="wordmark-tag"] {
-    --muted: var(--color-indigo-50);
-    --muted-foreground: var(--color-indigo-700);
-  }
-}
-
 .suggestions .sg-unbound {
   @apply inline-flex items-center rounded-md border border-amber-200/70 bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-700;
 }

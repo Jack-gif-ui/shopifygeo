@@ -386,7 +386,8 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
         expect(b.confirm).toBe(true);
         await route.fulfill({ json: { skipped: false } });
       });
-      await gsc.getByRole("combobox", { name: "回填范围" }).selectOption("1");
+      await gsc.getByRole("combobox", { name: "回填范围" }).click();
+      await page.getByRole("option", { name: "1 天", exact: true }).click();
       page.once("dialog", (d) => d.dismiss());
       await start.click();
       expect(attempts).toBe(0);

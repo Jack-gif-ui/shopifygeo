@@ -14,8 +14,8 @@
   overflow: hidden;
   background: white;
   box-shadow:
-    0 28px 90px #1a347416,
-    0 3px 10px #13234c06;
+    0 28px 90px #00000016,
+    0 3px 10px #00000006;
 }
 .welcome,
 .login {
@@ -40,7 +40,7 @@
 .welcome .eyebrow {
   font-size: 11px;
   letter-spacing: 0.2em;
-  color: var(--color-zinc-300);
+  color: var(--color-neutral-300);
   font-weight: 600;
 }
 .welcome h2 {
@@ -50,7 +50,7 @@
   margin: 13px 0;
 }
 .welcome p {
-  color: var(--color-zinc-200);
+  color: var(--border);
   line-height: 1.85;
 }
 .sample-art {
@@ -123,13 +123,13 @@
 .switch,
 .login .muted {
   justify-content: center;
-  color: #65738c;
+  color: var(--muted-foreground);
   font-size: 13px;
 }
 .login .muted {
   margin-top: 12px;
   font-size: 12px;
-  color: #76849c;
+  color: var(--muted-foreground);
 }
 .mobile-demo {
   display: none;
@@ -168,7 +168,7 @@
   border-radius: 8px;
   font-weight: 560;
   font-size: 13px;
-  color: #50617a;
+  color: var(--muted-foreground);
 }
 .shop-filters button:hover,
 .rename-store:hover {
@@ -195,7 +195,7 @@
 .policy p,
 .store-empty p,
 .store-title small {
-  color: #53647d;
+  color: var(--muted-foreground);
 }
 .directory header {
   padding: 12px 22px;
@@ -280,12 +280,12 @@
   gap: 6px;
 }
 .real .badge.offline {
-  color: #56657a;
-  background: #f4f6fa;
-  border-color: #e1e6ef;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  border-color: var(--border);
 }
 .real .badge.offline i {
-  background: #8995a8;
+  background: var(--color-neutral-400);
 }
 .connection-badges .badge {
   white-space: nowrap;
@@ -305,11 +305,11 @@
   padding: 0 4px;
 }
 .section-pages button[aria-current] {
-  color: var(--blue);
-  border-color: var(--blue);
+  color: var(--primary);
+  border-color: var(--primary);
 }
 .section-pages button:hover {
-  color: var(--blue);
+  color: var(--primary);
 }
 .service-settings {
   padding: 16px 20px;
@@ -325,7 +325,7 @@
   font-weight: 600;
 }
 .service-settings dd {
-  color: #52627a;
+  color: var(--muted-foreground);
   margin: 3px 0;
 }
 @media (max-width: 720px) {
@@ -359,7 +359,7 @@
   flex: 1;
 }
 .store-link:hover {
-  color: var(--blue);
+  color: var(--primary);
 }
 .notice {
   border-radius: 10px;
@@ -390,7 +390,7 @@
     display: block;
     text-align: center;
     margin-top: 10px;
-    color: var(--blue);
+    color: var(--primary);
   }
   .login {
     padding: 32px 25px;

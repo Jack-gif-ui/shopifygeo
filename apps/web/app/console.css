@@ -8,6 +8,7 @@
   font-variant-numeric: tabular-nums;
 }
 .real main {
+  background: var(--background);
   padding: 24px 32px 48px;
   gap: 18px;
   max-width: 1600px;
@@ -76,8 +77,8 @@
   gap: 6px;
 }
 .real .primary:not(.danger) {
-  background: var(--blue);
-  border-color: var(--blue);
+  background: var(--primary);
+  border-color: var(--primary);
 }
 .real .primary:not(.danger):hover:not(:disabled) {
   background: var(--highlight);
@@ -85,10 +86,10 @@
 .real .control:hover:not(:disabled) {
   border-color: var(--input);
   background: var(--sidebar);
-  color: var(--blue);
+  color: var(--primary);
 }
 .real .store-entry .manage-store {
-  color: var(--blue);
+  color: var(--primary);
   border-color: var(--input);
   background: var(--sidebar);
 }
@@ -106,7 +107,7 @@
 .real :is(.service-list button, .recon-cards button)[aria-pressed="true"] {
   background: var(--selected);
   border-color: var(--highlight);
-  color: var(--blue);
+  color: var(--primary);
 }
 .real .ov {
   --sub: var(--legacy-muted);
@@ -128,7 +129,7 @@
   background: var(--bg);
 }
 .real .ov-kpi[aria-pressed="true"] {
-  box-shadow: inset 0 -2px var(--blue);
+  box-shadow: inset 0 -2px var(--primary);
   background: var(--selected);
 }
 .real .ov-kpi strong {
@@ -147,7 +148,7 @@
   padding: 16px 18px;
 }
 .real .ov-toolbar [aria-pressed="true"] {
-  background: var(--blue);
+  background: var(--primary);
 }
 .real .ov-columns {
   gap: 14px;
@@ -213,8 +214,8 @@
 }
 .real .shop-filters button[aria-pressed="true"] {
   background: white;
-  color: var(--blue);
-  box-shadow: inset 0 -2px var(--blue);
+  color: var(--primary);
+  box-shadow: inset 0 -2px var(--primary);
 }
 .real .connection-badges {
   gap: 14px;
@@ -251,10 +252,11 @@
 }
 .real .libcounts .card[aria-pressed="true"] {
   background: var(--selected);
-  box-shadow: inset 0 -2px var(--blue);
+  box-shadow: inset 0 -2px var(--primary);
 }
 .real .rs-hero {
-  background: var(--bg);
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
   padding: 14px 18px;
   border-radius: 3px;
   color: var(--ink);

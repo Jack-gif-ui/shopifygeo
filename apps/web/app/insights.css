@@ -27,7 +27,7 @@
   font-weight: 650;
 }
 .ins :is(p, small, label, output) {
-  color: #516280;
+  color: var(--muted-foreground);
   line-height: 1.7;
   font-size: 13px;
 }
@@ -63,7 +63,7 @@
   max-width: min(100%, 260px);
   border-radius: 8px;
   padding: 7px 10px;
-  border: 1px solid #cdd6e5;
+  border: 1px solid var(--border);
   background: white;
   min-height: 38px;
 }
@@ -90,7 +90,7 @@
   text-align: left;
   background: var(--sidebar);
   font-size: 13px;
-  color: #536484;
+  color: var(--muted-foreground);
 }
 .ins-cards strong {
   font-size: 21px;

@@ -40,7 +40,7 @@
   padding: 14px;
   border-radius: 11px;
   border: 1px solid var(--input);
-  color: #314262;
+  color: var(--foreground);
   font-weight: 600;
   text-align: left;
 }
@@ -82,7 +82,7 @@
   position: sticky;
   top: 0;
   background: var(--sidebar);
-  color: #475b7c;
+  color: var(--muted-foreground);
   font-weight: 600;
   z-index: 1;
 }
@@ -111,7 +111,7 @@
 .gsc-empty {
   padding: 28px 12px;
   text-align: center;
-  color: #586888;
+  color: var(--muted-foreground);
   background: var(--sidebar);
   border-radius: 10px;
 }

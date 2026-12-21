@@ -16,7 +16,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   font-size: 13px;
-  color: #596981;
+  color: var(--muted-foreground);
 }
 .library .actions {
   display: flex;
@@ -32,7 +32,7 @@
 .libcounts .card {
   text-align: left;
   padding: 18px 21px;
-  color: #586780;
+  color: var(--muted-foreground);
   font-size: 13px;
   transition: border-color 0.2s;
 }
@@ -42,7 +42,7 @@
 }
 .libcounts .card[aria-pressed="true"] {
   background: var(--muted);
-  box-shadow: 0 2px 6px #18181b0d;
+  box-shadow: 0 2px 6px #0000000d;
 }
 .libcounts strong {
   display: block;
@@ -55,7 +55,7 @@
 .libcounts [aria-pressed="true"] strong,
 .libreport svg,
 .library summary {
-  color: var(--blue);
+  color: var(--primary);
 }
 .library summary {
   cursor: pointer;
@@ -69,7 +69,7 @@
 }
 .libreport summary span {
   margin-left: auto;
-  color: var(--blue);
+  color: var(--primary);
   font-weight: 500;
 }
 .libreport[open] summary svg:last-child {
@@ -93,7 +93,7 @@
   max-width: 100%;
 }
 .library input[type="file"]::file-selector-button {
-  color: var(--blue);
+  color: var(--primary);
   cursor: pointer;
   margin-right: 8px;
 }
@@ -140,7 +140,7 @@
   padding: 2px 0;
 }
 .libtitle:hover {
-  color: var(--blue);
+  color: var(--primary);
 }
 .libtitle b,
 .libtitle small {
@@ -154,7 +154,7 @@
 }
 .libtitle small {
   font-size: 12px;
-  color: #64738b;
+  color: var(--muted-foreground);
   margin-top: 4px;
 }
 .liblist .badge {
@@ -178,7 +178,7 @@
 }
 .library .modal p,
 .libreport p {
-  color: #586780;
+  color: var(--muted-foreground);
   font-size: 13px;
   margin: 6px 0 12px;
 }

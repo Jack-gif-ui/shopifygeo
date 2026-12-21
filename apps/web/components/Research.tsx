@@ -9,6 +9,7 @@ import {
   PenLine,
   Trash2,
 } from "lucide-react";
+import { ResearchSelect } from "./ResearchSelect";
 import { markets, type Market } from "@/lib/monitor";
 import { download } from "@/lib/csv";
 import { demoResearch } from "@/lib/research-demo";
@@ -321,34 +322,32 @@ export default function Research({ id }: { id?: string }) {
         </div>
         <label>
           市场
-          <select
+          <ResearchSelect
+            label="市场"
             disabled={busy}
             value={market}
-            onChange={(e) => {
-              region(e.target.value as Market);
+            options={Object.entries(markets)}
+            onValueChange={(value) => {
+              region(value as Market);
               reset();
             }}
-          >
-            {Object.entries(markets).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
+          />
         </label>
         <label>
           设备
-          <select
+          <ResearchSelect
+            label="设备"
             disabled={busy}
             value={device}
-            onChange={(e) => {
-              platform(e.target.value as Term["device"]);
+            options={[
+              ["desktop", "桌面"],
+              ["mobile", "手机"],
+            ]}
+            onValueChange={(value) => {
+              platform(value as Term["device"]);
               reset();
             }}
-          >
-            <option value="desktop">桌面</option>
-            <option value="mobile">手机</option>
-          </select>
+          />
         </label>
         {id && (
           <a
@@ -465,16 +464,17 @@ export default function Research({ id }: { id?: string }) {
                 value={filter}
                 onChange={(e) => search(e.target.value)}
               />
-              <select
-                aria-label="筛选意图"
+              <ResearchSelect
+                label="筛选意图"
                 value={mode}
-                onChange={(e) => classify(e.target.value)}
-              >
-                <option value="">全部意图</option>
-                {["对比", "指南", "购买", "探索"].map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
+                onValueChange={classify}
+                options={[
+                  ["", "全部意图"],
+                  ...["对比", "指南", "购买", "探索"].map(
+                    (v): [string, string] => [v, v],
+                  ),
+                ]}
+              />
               <button
                 className="rs-btn"
                 disabled={!visible.length}
@@ -726,34 +726,31 @@ export default function Research({ id }: { id?: string }) {
                 : "付费查询已关闭，可手动录入"}
             </p>
             <div className="rs-flex">
-              <select
-                aria-label="选择关键词"
+              <ResearchSelect
+                label="选择关键词"
                 value={current.id}
                 disabled={busy}
-                onChange={(e) =>
-                  inspect(terms.find((t) => t.id === e.target.value)!)
+                onValueChange={(value) =>
+                  inspect(terms.find((t) => t.id === value)!)
                 }
-              >
-                {terms.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.keyword}
-                  </option>
-                ))}
-              </select>
+                options={terms.map((t) => [t.id, t.keyword])}
+              />
               {!!snap && (
-                <select
-                  aria-label="查看快照"
-                  value={idx}
+                <ResearchSelect
+                  label="查看快照"
+                  value={String(idx)}
                   disabled={busy}
-                  onChange={(e) => history(Number(e.target.value))}
-                >
-                  {current.history.map((s, i) => (
-                    <option key={i} value={i}>
-                      {i === 0 ? "最新 · " : ""}
-                      {day(s)} · {names[s.source]} · {place(s, d.host)}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(value) => history(Number(value))}
+                  options={current.history.map((s, i) => [
+                    String(i),
+                    (i === 0 ? "最新 · " : "") +
+                      day(s) +
+                      " · " +
+                      names[s.source] +
+                      " · " +
+                      place(s, d.host),
+                  ])}
+                />
               )}
               {id && (
                 <button

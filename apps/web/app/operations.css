@@ -2,7 +2,7 @@
   min-width: 0;
   overflow-wrap: anywhere;
   container-type: inline-size;
-  --op-grey: #56667f;
+  --op-grey: var(--muted-foreground);
 }
 .ops-box {
   padding: 18px 22px;

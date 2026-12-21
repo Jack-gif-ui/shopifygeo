@@ -3,7 +3,7 @@
   flex-wrap: wrap;
 }
 .ov-title span {
-  color: #6550af;
+  color: var(--muted-foreground);
   background: var(--muted);
   border-radius: 20px;
   padding: 6px 13px;
@@ -17,7 +17,7 @@
   grid-template-columns: minmax(0, 1fr);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-  --sub: #586883;
+  --sub: var(--muted-foreground);
 }
 .ov :is(p, small) {
   color: var(--sub);
@@ -64,7 +64,7 @@
 }
 .ov-toolbar [role="group"],
 .ov-refresh {
-  border: 1px solid #dae1ef;
+  border: 1px solid var(--border);
   background: white;
   padding: 3px;
   border-radius: 10px;
@@ -92,9 +92,9 @@
 .ov-kpi,
 .ov-setup {
   background: white;
-  border: 1px solid #dfe5ef;
+  border: 1px solid var(--border);
   border-radius: 15px;
-  box-shadow: 0 2px 4px #25325805;
+  box-shadow: 0 2px 4px #00000005;
   min-inline-size: 0;
 }
 .ov-panel {

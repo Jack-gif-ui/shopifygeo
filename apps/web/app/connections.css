@@ -34,7 +34,7 @@
 .check-empty p,
 .preview-note p {
   margin-top: 4px;
-  color: #52627a;
+  color: var(--muted-foreground);
 }
 .service-settings :is(h2, h3, legend),
 .preview-note h2 {
@@ -77,7 +77,7 @@
 }
 .period-options .link[aria-pressed="true"] {
   background: white;
-  box-shadow: 0 1px 4px #1b345324;
+  box-shadow: 0 1px 4px #00000024;
   text-decoration: none;
 }
 .recon-cards button:hover {
@@ -94,7 +94,7 @@
 }
 .coverage-strip i {
   flex: 1;
-  background: #d6deea;
+  background: var(--muted);
   border-radius: 2px;
 }
 .coverage-strip i[data-state="ok"],
@@ -109,7 +109,7 @@
   flex-wrap: wrap;
   gap: 6px 16px;
   font-size: 12px;
-  color: #52627a;
+  color: var(--muted-foreground);
   margin: 10px 0 18px;
 }
 .coverage-key span {
@@ -122,7 +122,7 @@
   border-radius: 2px;
 }
 .coverage-key span:last-child::before {
-  background: #d6deea;
+  background: var(--muted);
 }
 .check-empty,
 .save-rules,
@@ -169,7 +169,7 @@
   border-radius: 20px;
   width: 34px;
   height: 20px;
-  background: #8794a9;
+  background: var(--color-neutral-400);
   padding: 3px;
 }
 .rule-toggle input::before {
@@ -193,7 +193,7 @@
   align-items: center;
   gap: 6px;
   justify-content: space-between;
-  color: #445672;
+  color: var(--muted-foreground);
   min-width: 0;
 }
 .rule-limit .field {
@@ -209,7 +209,7 @@
   flex-wrap: wrap;
 }
 .save-rules span {
-  color: #52627a;
+  color: var(--muted-foreground);
 }
 @media (forced-colors: active) {
   .rule-toggle input {
@@ -260,7 +260,7 @@
   text-align: left;
   border: 1px solid transparent;
   border-radius: 10px;
-  color: #425578;
+  color: var(--muted-foreground);
 }
 .service-list button:hover {
   background: var(--sidebar);
@@ -277,7 +277,7 @@
 .service-list small {
   display: block;
   font-size: 12px;
-  color: #52627a;
+  color: var(--muted-foreground);
 }
 .service-list .badge {
   flex: none;
@@ -295,7 +295,7 @@
 }
 .service-info p {
   margin-top: 5px;
-  color: #52627a;
+  color: var(--muted-foreground);
 }
 .service-info dd {
   display: flex;
@@ -304,7 +304,7 @@
 }
 .service-info code {
   font-size: 12px;
-  color: #334865;
+  color: var(--foreground);
   padding: 2px 6px;
   background: white;
   border: 1px solid var(--stroke);
@@ -312,7 +312,7 @@
   overflow-wrap: anywhere;
 }
 .service-guide .service-foot {
-  color: #52627a;
+  color: var(--muted-foreground);
   margin-top: 18px;
   font-size: 12.5px;
 }
@@ -369,17 +369,17 @@
   color: #08765a;
 }
 .preview-results .empty {
-  color: #52627a;
+  color: var(--muted-foreground);
   padding: 24px 12px;
   background: var(--sidebar);
   border-radius: 10px;
   margin: 18px auto 0 !important;
 }
 .preview-results .empty svg {
-  color: #60769b;
+  color: var(--muted-foreground);
 }
 .data-preview .inner p:not(.error) {
-  color: #52627a;
+  color: var(--muted-foreground);
 }
 .data-preview .metrics .channel {
   padding: 16px;

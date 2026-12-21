@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Download, ArrowRight } from "lucide-react";
+import { ResearchSelect } from "./ResearchSelect";
 import { demoEnd, demoReport } from "@/lib/gsc-demo";
 import {
   groupNames,
@@ -245,39 +246,46 @@ export default function Gsc({ id, onTask }: Props) {
                   </label>
                   <label>
                     对比周期
-                    <select name="size" defaultValue={f.size}>
-                      {[7, 14, 28].map((n) => (
-                        <option key={n} value={n}>
-                          {n} 天
-                        </option>
-                      ))}
-                    </select>
+                    <ResearchSelect
+                      label="对比周期"
+                      name="size"
+                      defaultValue={String(f.size)}
+                      disabled={busy}
+                      options={[7, 14, 28].map((n) => [String(n), n + " 天"])}
+                    />
                   </label>
                   <label>
                     国家或地区
-                    <select name="country" defaultValue={f.country}>
-                      <option value="">全部</option>
-                      {[...new Set([...board.countries, f.country])]
-                        .filter(Boolean)
-                        .map((c) => (
-                          <option key={c} value={c}>
-                            {countries[c] || c} · {c}
-                          </option>
-                        ))}
-                    </select>
+                    <ResearchSelect
+                      label="国家或地区"
+                      name="country"
+                      defaultValue={f.country}
+                      disabled={busy}
+                      options={[
+                        ["", "全部"],
+                        ...[...new Set([...board.countries, f.country])]
+                          .filter(Boolean)
+                          .map((c): [string, string] => [
+                            c,
+                            (countries[c] || c) + " · " + c,
+                          ]),
+                      ]}
+                    />
                   </label>
                   <label>
                     设备
-                    <select name="device" defaultValue={f.device}>
-                      <option value="">全部</option>
-                      {[...new Set([...board.devices, f.device])]
-                        .filter(Boolean)
-                        .map((d) => (
-                          <option key={d} value={d}>
-                            {devices[d] || d}
-                          </option>
-                        ))}
-                    </select>
+                    <ResearchSelect
+                      label="设备"
+                      name="device"
+                      defaultValue={f.device}
+                      disabled={busy}
+                      options={[
+                        ["", "全部"],
+                        ...[...new Set([...board.devices, f.device])]
+                          .filter(Boolean)
+                          .map((d): [string, string] => [d, devices[d] || d]),
+                      ]}
+                    />
                   </label>
                   <button className="primary">应用筛选</button>
                 </div>
@@ -303,21 +311,20 @@ export default function Gsc({ id, onTask }: Props) {
                       <div className="rs-flex rs-tools">
                         <label>
                           回填范围
-                          <select
+                          <ResearchSelect
                             key={f.size}
+                            label="回填范围"
                             name="days"
-                            defaultValue={f.size * 2}
-                          >
-                            {[1, 14, 28, 56, 90].map((n) => (
-                              <option
-                                key={n}
-                                value={n}
-                                disabled={shift(f.end, 1 - n) < data.min}
-                              >
-                                {n} 天{n === f.size * 2 ? "（本期和上期）" : ""}
-                              </option>
-                            ))}
-                          </select>
+                            defaultValue={String(f.size * 2)}
+                            disabled={busy}
+                            options={[1, 14, 28, 56, 90].map((n) => [
+                              String(n),
+                              n +
+                                " 天" +
+                                (n === f.size * 2 ? "（本期和上期）" : ""),
+                              shift(f.end, 1 - n) < data.min,
+                            ])}
+                          />
                         </label>
                         <label>
                           <input type="checkbox" name="skipAi" />

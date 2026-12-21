@@ -27,14 +27,14 @@
 }
 .co-events span {
   font-size: 13px;
-  color: #495e7d;
+  color: var(--muted-foreground);
 }
 .co-events strong {
   font-size: 22px;
   font-variant-numeric: tabular-nums;
 }
 .commerce .rs-grid .co-sub {
-  background: #f0f7f9;
+  background: var(--muted);
   color: var(--foreground);
 }
 .commerce .rs-grid .co-sub th:first-child {

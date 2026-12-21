@@ -39,7 +39,7 @@
 }
 .au-stats > div {
   background: white;
-  border: 1px solid #dfe5ef;
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 18px 20px;
 }
@@ -90,7 +90,7 @@
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  border-top: 1px solid #e6ebf3;
+  border-top: 1px solid var(--border);
   padding-top: 13px;
 }
 .au-finding small,
@@ -108,7 +108,7 @@
   font-size: 13px;
 }
 .au-links {
-  border-block: 1px solid #e1e7ef;
+  border-block: 1px solid var(--border);
   display: grid;
   gap: 12px;
   padding: 16px 0;

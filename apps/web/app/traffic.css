@@ -18,7 +18,7 @@
   justify-content: space-between;
 }
 .traffic :is(select, input) {
-  border: 1px solid #d7dfec;
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 8px 10px;
   color: var(--ink);
@@ -37,7 +37,7 @@
 }
 .tr-flex label {
   gap: 6px;
-  color: #4d5e77;
+  color: var(--muted-foreground);
 }
 .tr-flex .link {
   min-height: 32px;
@@ -72,7 +72,7 @@
 .tr-muted,
 .tr-hint,
 .tr-detail small {
-  color: #586982;
+  color: var(--muted-foreground);
   font-size: 12px;
 }
 .tr-detail {
@@ -87,7 +87,7 @@
 .tr-toolbar button[aria-pressed] {
   font-size: 14px;
   padding: 9px 12px;
-  color: #475775;
+  color: var(--muted-foreground);
   font-weight: 560;
   border-radius: 8px;
 }
@@ -117,7 +117,7 @@
 }
 .tr-detail thead th {
   z-index: 1;
-  color: #50617a;
+  color: var(--muted-foreground);
 }
 .tr-detail thead th:first-child {
   z-index: 2;
@@ -145,7 +145,7 @@
   display: block;
   margin: 22px auto;
   text-align: center;
-  color: #53647e;
+  color: var(--muted-foreground);
 }
 .traffic :focus-visible {
   outline: 2px solid var(--ring);
@@ -197,7 +197,7 @@
   margin: 12px 0;
 }
 .recon-period .link {
-  color: #52627a;
+  color: var(--muted-foreground);
 }
 .recon-period .link[aria-pressed="true"] {
   color: var(--highlight);
@@ -229,7 +229,7 @@
 }
 .recon-cards small,
 .recon p {
-  color: #52627a;
+  color: var(--muted-foreground);
   font-size: 13px;
 }
 .recon .recon-gaps {

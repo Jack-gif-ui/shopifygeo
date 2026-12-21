@@ -75,7 +75,7 @@ type ShellProps<Key extends string> = {
 export function WorkspaceShell<Key extends string>(props: ShellProps<Key>) {
   return (
     <SidebarProvider
-      className="bg-muted/40 text-foreground"
+      className="bg-background text-foreground"
       style={
         {
           "--sidebar-width": "13.5rem",
@@ -207,7 +207,7 @@ function Frame<Key extends string>({
           </SidebarMenuButton>
         </SidebarFooter>
       </Sidebar>
-      <div className="min-w-0 flex-1 has-[.suggestions]:bg-muted/75">
+      <div className="min-w-0 flex-1 bg-background">
         <header
           data-ui=""
           className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b bg-background px-5"

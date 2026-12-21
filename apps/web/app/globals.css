@@ -24,33 +24,34 @@
 
 :root {
   --radius: 0.5rem;
-  --background: var(--color-white);
-  --foreground: var(--color-zinc-950);
-  --card: var(--background);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
   --popover: var(--background);
   --popover-foreground: var(--foreground);
-  --highlight: var(--color-zinc-700);
-  --primary: var(--color-zinc-900);
-  --primary-foreground: var(--background);
-  --secondary: var(--color-zinc-100);
-  --secondary-foreground: var(--color-zinc-800);
-  --muted: var(--color-zinc-100);
-  --muted-foreground: var(--color-zinc-600);
-  --accent: color-mix(in srgb, var(--foreground) 7%, var(--background));
+  --highlight: var(--ring);
+  --primary: oklch(0.145 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.439 0 0);
+  --placeholder: oklch(0.556 0 0);
+  --accent: oklch(0.94 0 0);
   --accent-foreground: var(--foreground);
   --destructive: var(--color-red-700);
   --success: var(--color-emerald-700);
   --warning: var(--color-amber-800);
-  --border: var(--color-zinc-200);
-  --input: var(--color-zinc-300);
-  --ring: var(--highlight);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.205 0 0);
   /* Explicit sRGB tokens also work in ECharts' color parser. */
-  --chart-1: #3f3f46;
-  --chart-2: #a1a1aa;
-  --chart-3: #52706a;
-  --sidebar: var(--color-zinc-50);
-  --sidebar-foreground: var(--color-zinc-800);
+  --chart-1: #404040;
+  --chart-2: #a3a3a3;
+  --chart-3: #737373;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-accent: var(--accent);
@@ -74,18 +75,18 @@
   --color-dot-urgent: color-mix(
     in oklab,
     var(--color-red-400) 72%,
-    var(--color-zinc-400)
+    var(--color-neutral-400)
   );
   --color-dot-warning: color-mix(
     in oklab,
     var(--color-amber-500) 72%,
-    var(--color-zinc-400)
+    var(--color-neutral-400)
   );
-  --color-dot-info: var(--color-slate-400);
+  --color-dot-info: var(--color-neutral-400);
   --color-dot-success: color-mix(
     in oklab,
     var(--color-emerald-600) 72%,
-    var(--color-zinc-400)
+    var(--color-neutral-400)
   );
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -100,6 +101,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
@@ -125,7 +127,19 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply font-sans tabular-nums antialiased;
+    @apply bg-background font-sans text-foreground tabular-nums antialiased;
+  }
+  ::selection {
+    background-color: var(--border);
+    color: var(--foreground);
+  }
+  ::placeholder {
+    color: var(--placeholder);
+  }
+  input,
+  progress,
+  meter {
+    accent-color: var(--primary);
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
