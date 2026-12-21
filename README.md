@@ -1,72 +1,72 @@
 # ShopifyGEO
 
-面向 Shopify 独立站的中文 SEO 与 GEO 工作台。0.9.9 版支持内容商业价值、AI 引用竞争、全店经营总览、异常预警、经营周报、优化效果复查、多店铺、Shopify 只读同步、页面诊断、Google 搜索表现对比、AI 引用监测、GA4 流量归因、搜索研究、内容创作、审核、文章复盘与技术 SEO 审计。
+面向 Shopify 独立站运营和内容团队的中文 SEO 与生成式引擎优化（GEO）工作台。
 
-[内容商业价值](https://localhost:3458/#value) · [HeyIce 商品路径案例](https://localhost:3458/heyice/value)。查看文章与商品关系、转化分组、匿名商品路径和预计 ROI。
+**哪些页面值得先改？AI 回答引用了谁？改完文章，搜索点击和购买收入有没有变化？** ShopifyGEO 把搜索、引用和转化数据按店铺和页面整理到一起。你可以查看原始证据，把建议加入内容计划，再回到同一篇文章核对效果。
 
-[AI 引用竞争](https://localhost:3458/#competition) · [HeyIce 竞品案例](https://localhost:3458/heyice/competition) · [两个模块的使用与核对说明](docs/INSIGHTS.md)。查找竞品独有的引用问题和高频外部网页，导出证据并创建优化任务。
+[本地启动](#本地启动) · [接入店铺](#接入店铺) · [功能指南](#功能指南) · [参与贡献](CONTRIBUTING.md) · [开发进度](docs/PROGRESS.md)
 
-[经营总览](https://localhost:3458/#overview) · [HeyIce 经营案例](https://localhost:3458/heyice/overview) · [指标说明](docs/OVERVIEW.md)。按店铺查看 7、14、28 天搜索和转化趋势、AI 引用与优先处理页面。
+![ShopifyGEO 搜索研究工作台，按市场和设备查看 HeyIce 的关键词、搜索曝光、点击及排名变化](docs/heyice-research.png)
 
-在经营总览展开「经营提醒」，从异常证据创建优化任务。完成带有本店网址的任务后，在[效果复查](https://localhost:3458/#reviews)查看第 7、14、28 天的观察结果。预警规则和站内提醒偏好可按店铺设置。详见[经营预警、周报与效果复查](docs/OPERATIONS.md)。
+*工作台预览使用 HeyIce 嘻哈首饰的模拟数据。图中的排名和流量仅供演示。*
 
-[店铺管理与数据源设置](https://localhost:3458/#sources)集中管理 Shopify、Search Console、GA4 和同步。点击「管理连接」进入当前店铺的独立设置页，选择数据连接、[数据核对](docs/RECONCILIATION.md)、预警通知、服务配置或数据预览。通过数据核对，可按来源补齐缺失日报，并核对全店或单页的后台数字。站点诊断包含页面诊断、技术审计。内容中心包含内容计划、优化建议、内容创作、文章复盘、商业价值和效果复查。
+## 本地启动
 
-[HeyIce 优化建议案例](https://localhost:3458/heyice/suggestions) · [店铺优化建议](https://localhost:3458/#suggestions) · [建议规则与任务说明](docs/SUGGESTIONS.md)。合并 GSC、GA4、AI 引用和技术审计结果，按优先级查看证据并加入内容计划。
-
-[HeyIce 电商转化案例](https://localhost:3458/heyice/commerce) · [店铺电商转化](https://localhost:3458/#commerce) · [归因与指标说明](docs/COMMERCE.md)。按来源和落地页查看加购、开始结账、购买会话率和收入。
-
-[HeyIce GSC 案例](https://localhost:3458/heyice/gsc) · [店铺 GSC 深度分析](https://localhost:3458/#gsc) · [回填与数据说明](docs/GSC.md)。按国家和设备查看关键词、落地页、排名变化和 Google AI 搜索。
-
-[HeyIce 模拟审计](https://localhost:3458/heyice/audit) · [店铺技术审计](https://localhost:3458/#audit) · [审计范围与证据说明](docs/AUDIT.md)。检查 HTML、内链、结构化数据，可单独查询 Google 索引状态。
-
-[HeyIce 文章复盘](https://localhost:3458/heyice/impact) · [店铺文章复盘](https://localhost:3458/#impact) · [使用与数据说明](docs/IMPACT.md)。按 URL 查看发布后或改版前后的等长周期，核对 AI 引用证据及 GA4 落地页收入。
-
-[HeyIce 搜索研究案例](https://localhost:3458/heyice/research) · [店铺搜索研究](https://localhost:3458/#research) · [竞品与排名说明](docs/RESEARCH.md)。支持手动录入和关键词导出，可选的 SerpApi 查询默认关闭。
-
-[HeyIce 嘻哈首饰案例](https://localhost:3458/heyice) · [正式内容中心](https://localhost:3458/#studio) · [写作与草稿接入指南](docs/STUDIO.md)。示例可离线编辑，外部模型和 Shopify 草稿写入默认关闭。
-
-[进入流量归因](https://localhost:3458/#traffic) · [Google 授权、同步与报表解读](docs/TRAFFIC.md)。支持按 URL 查看 AI 来源的会话、关键事件和购买收入，每日同步默认关闭。
-
-[进入监测中心](https://localhost:3458/#monitor) · [配置与使用说明](docs/MONITOR.md)。支持人工录入和四平台自动采样，付费请求默认关闭。
-
-- [本机工作台](http://127.0.0.1:3210/)使用 PostgreSQL 保存账号、店铺和任务。首次使用请创建账号，密码至少 10 个字符。
-- [演示店铺](http://127.0.0.1:3210/demo)可免登录查看。DearDeer、搜索趋势和四渠道引用均为示例，数据截止 2026-12-17。演示草稿保存在当前浏览器。
-- 真实店铺需用永久域名添加。请按[接入指南](docs/SHOPIFY.md)配置应用。授权后到[页面诊断](https://localhost:3458/#catalog)同步目录。使用 [Search Console 接入指南](docs/SEARCH.md)导入或同步网页报表。店铺管理中「管理连接」的临时预览不会写入报表。
-
-## 当前 Mac 的 Shopify 授权联调
-
-使用 `pnpm db:start`、`pnpm shopify:check:https` 和 `pnpm start:https`。在 [本机 HTTPS 工作台](https://localhost:3458/) 登录，回调地址为 `https://localhost:3458/api/shopify/callback`。该启动方式依赖当前 Mac 的本地证书和已有构建。详见[接入指南](docs/SHOPIFY.md)。
-
-## 在 Mac 启动
-
-使用 Node.js 26 与 pnpm 12.3.4。在项目根目录运行。
+当前版本 **0.9.9**。以下步骤适用于 macOS，使用 Node.js 26 和 pnpm 12.3.4。
 
 ```sh
+git clone https://github.com/Jack-gif-ui/shopifygeo.git
+cd shopifygeo
 pnpm install --frozen-lockfile
 pnpm run setup
 pnpm dev
 ```
 
-首次 setup 下载本机平台 PostgreSQL 17，在 `.local/postgres` 初始化数据目录，生成 `apps/web/.env.local`，启动数据库、生成 Prisma Client 并应用迁移。已有数据库升级时运行 `pnpm run setup` 应用新增迁移，然后 `pnpm dev` 或重新构建。也可用 `pnpm build` 后接 `pnpm start` 预览生产构建。两种模式共用 127.0.0.1 的 3210 端口，需分开运行。使用 Ctrl+C 停止前端，`pnpm db:stop` 关闭本地数据库，数据保留。
+打开 [http://127.0.0.1:3210](http://127.0.0.1:3210)。首次运行 `setup` 会下载并启动 PostgreSQL 17，创建 `apps/web/.env.local`，生成 Prisma Client 并执行数据库迁移。
 
-本地数据库仅监听 127.0.0.1 的 55432 端口。请分开妥善备份数据库和环境密钥，勿提交到版本库。若使用外部 PostgreSQL，按照 .env.example 配置独立的环境文件，运行 db:generate 和 db:migrate，跳过本地数据库脚本。当前为本机开发版本，开放注册，未配置邮件验证、找回密码或生产备份。
+- **先看演示**　访问 `/demo` 或下方 HeyIce 案例，无需登录或配置外部服务。
+- **使用自己的店铺**　在首页注册本地工作台账号，密码至少 10 个字符。账号、店铺和任务保存在本机数据库。
 
-## 验收
+### 用 HeyIce 试一次内容优化
 
-1. 添加两家店铺，在第一家创建任务，切到第二家，再切回并刷新。任务应只在第一家出现。
-2. 在店铺管理查看「应用设置」。配置后，从目标店铺的「管理连接」发起授权，在「站点诊断 → 页面诊断」同步商品与文章。商家授权前也能手动导入[示例报表](docs/Pages.csv)。
-3. 在演示店铺切换周期、平台和页面，查看问题与引用明细。按 ⌘K 搜索，按 Esc 关闭弹窗。
+在本机服务启动后，按顺序打开以下三个案例。每页使用独立的模拟样本，方便重复操作。
 
-在本机数据库启动、使用默认本机地址的情况下运行测试。浏览器测试需要 Chrome，会复用 3210 上的服务，请确认正在运行本次构建。测试使用临时账号和模拟 Shopify 响应。
+| 步骤 | 动手试试 |
+| --- | --- |
+| 1. [搜索研究](http://127.0.0.1:3210/heyice/research) | 在「竞品对比」选择 `cuban link vs tennis chain`，查看两次快照。排名从第 9 位升至第 6 位，排在前面的页面回答了哪些问题？ |
+| 2. [内容创作](http://127.0.0.1:3210/heyice) | 打开古巴链和网球链的对比指南，试着加入缺少依据的材质描述 `solid gold`，查看审核提示。修正后模拟创建 Shopify 草稿。 |
+| 3. [文章复盘](http://127.0.0.1:3210/heyice/impact) | 选择同一主题的文章，对比改版前后各 14 天的搜索点击、AI 来源会话和购买收入，再展开回答片段核对引用。 |
 
-```sh
-pnpm check
-pnpm test
-pnpm build
-pnpm test:browser
-```
+演示草稿只保存在当前浏览器。案例不会写入你的 Shopify 店铺，也不会计入正式报表。
 
-## 项目文档
+## 接入店铺
 
-[接入指南](docs/SHOPIFY.md) · [产品范围](docs/PRD.md) · [架构](docs/ARCHITECTURE.md) · [技术栈](docs/TECH_STACK.md) · [数据设计](docs/DATABASE.md) · [界面规范](docs/UI_DESIGN.md) · [接口](docs/API.md) · [开发进度](docs/PROGRESS.md) · [路线图](docs/ROADMAP.md) · [技术决策](docs/DECISIONS.md) · [第三方说明](NOTICE.md)
+1. 在「店铺管理」添加店铺的永久域名，如 `your-store.myshopify.com`。按 [Shopify 接入指南](docs/SHOPIFY.md) 配置应用，在「管理连接」完成授权，再到「站点诊断 → 页面诊断」同步商品与文章。
+2. 在「管理连接 → 数据连接」分别连接 [Google Search Console（GSC）](docs/SEARCH.md) 和 [Google Analytics 4（GA4）](docs/TRAFFIC.md)。可只连接其中一项。暂时没有 Google 账号权限时，也可以在页面诊断导入 [GSC 示例 CSV](docs/Pages.csv)。
+3. 选择与店铺主域名匹配的站点或媒体资源，先同步 7 天。在[数据核对](docs/RECONCILIATION.md)中检查日期覆盖，再挑一个页面与原平台对照。缺失记录和真实零值需要区分。
+
+> Shopify 默认只读。启用内容写入并重新授权后，审核通过的文章可手动保存为 Shopify 草稿，系统不会自动发布。付费采样、外部模型和每日 Google 同步默认关闭。
+
+## 功能指南
+
+| 运营问题 | 相关文档 | 本机演示 |
+| --- | --- | --- |
+| 最近哪些指标异常，应该先处理哪一页？ | [经营总览](docs/OVERVIEW.md) · [预警、周报与效果复查](docs/OPERATIONS.md) | [经营总览](http://127.0.0.1:3210/heyice/overview) |
+| 页面能否被抓取，内链和结构化数据有何问题？ | [技术审计](docs/AUDIT.md) | [审计证据](http://127.0.0.1:3210/heyice/audit) |
+| 哪些关键词有曝光却很少被点击？ | [搜索研究](docs/RESEARCH.md) · [GSC 深度分析](docs/GSC.md) | [搜索表现](http://127.0.0.1:3210/heyice/gsc) |
+| 哪些问题下 AI 只引用了竞品？ | [引用监测](docs/MONITOR.md) · [竞品分析](docs/INSIGHTS.md) | [引用竞争](http://127.0.0.1:3210/heyice/competition) |
+| 哪些建议值得写进下一篇文章？ | [优化建议](docs/SUGGESTIONS.md) · [创作与审核](docs/STUDIO.md) | [建议清单](http://127.0.0.1:3210/heyice/suggestions) |
+| 哪些来源和落地页带来了购买？ | [流量归因](docs/TRAFFIC.md) · [电商转化](docs/COMMERCE.md) | [转化分析](http://127.0.0.1:3210/heyice/commerce) |
+| 改版后表现如何，文章关联了哪些商品？ | [文章复盘](docs/IMPACT.md) · [商业价值](docs/INSIGHTS.md) | [商品路径](http://127.0.0.1:3210/heyice/value) |
+
+解读报表时请分开看三类数据。GSC 记录 Google 搜索表现，AI 主动采样记录特定问题的回答与引用，GA4 记录可识别来源的访问和转化。一次引用不代表一次访问，前后期的收入变化也不能单独证明改版的效果。
+
+## 开发与贡献者
+
+工作台使用 Next.js 16、React 19、TypeScript、Tailwind CSS 4、shadcn/ui 和 ECharts，数据由 Prisma 与 PostgreSQL 管理。
+
+项目由 [@Jack-gif-ui](https://github.com/Jack-gif-ui) 维护。欢迎提交可复现的问题、改进文档或贡献代码。请先阅读[贡献指南](CONTRIBUTING.md)，也可以查看 [GitHub 贡献者记录](https://github.com/Jack-gif-ui/shopifygeo/graphs/contributors)。
+
+- **产品**　[产品范围](docs/PRD.md) · [界面规范](docs/UI_DESIGN.md) · [路线图](docs/ROADMAP.md)
+- **工程**　[架构](docs/ARCHITECTURE.md) · [技术栈](docs/TECH_STACK.md) · [数据设计](docs/DATABASE.md) · [接口](docs/API.md) · [技术决策](docs/DECISIONS.md)
+- **说明**　[第三方资源与署名](NOTICE.md)
