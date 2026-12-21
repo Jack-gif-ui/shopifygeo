@@ -14,6 +14,15 @@ test("HeyIce suggestions group signals, filter, work with keyboard, simulate pla
       path: "/private/tmp/sg-suggestions.png",
       fullPage: true,
     });
+  const priorities = panel.getByRole("tablist", { name: "建议优先级" });
+  await page.evaluate(() => document.fonts.ready);
+  // A transparent tab underline used to add one scrollable pixel beside P3.
+  expect(
+    await priorities.evaluate((tabs) => {
+      const viewport = tabs.parentElement!;
+      return viewport.scrollHeight - viewport.clientHeight;
+    }),
+  ).toBe(0);
   const disclosure = panel.getByRole("button", { name: /优先级与数据限制/ });
   await disclosure.click();
   await expect(panel.getByText(/P1 包括/)).toBeVisible();

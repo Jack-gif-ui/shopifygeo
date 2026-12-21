@@ -207,7 +207,7 @@ function Frame<Key extends string>({
           </SidebarMenuButton>
         </SidebarFooter>
       </Sidebar>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 has-[.suggestions]:bg-muted/75">
         <header
           data-ui=""
           className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b bg-background px-5"

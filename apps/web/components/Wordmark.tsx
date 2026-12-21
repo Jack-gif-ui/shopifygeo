@@ -18,7 +18,10 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
       <span className="text-[15px] font-semibold tracking-tight text-foreground">
         Shopify
       </span>
-      <span className="ml-1 rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+      <span
+        data-slot="wordmark-tag"
+        className="ml-1 rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+      >
         GEO
       </span>
     </span>

@@ -45,16 +45,25 @@ const links = {
 };
 const priorityDots = ["", "bg-dot-urgent", "bg-dot-warning", "bg-dot-info"];
 
-function CoverageDot({ value }: { value: string }) {
+function CoverageStatus({ value }: { value: string }) {
+  if (value.startsWith("未绑定")) {
+    return <span className="sg-unbound">{value}</span>;
+  }
+
   const days = value.match(/(\d+)\/(\d+) 天/);
   const partial = days && Number(days[1]) < Number(days[2]);
   const tone =
-    /未绑定|受限/.test(value) || partial
+    value.includes("受限") || partial
       ? "bg-dot-warning"
       : /(?:^|· )0[ /]/.test(value)
-        ? "bg-dot-info"
+        ? "bg-muted-foreground/50"
         : "bg-dot-success";
-  return <span aria-hidden className={cn("size-1.5 rounded-full", tone)} />;
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+      <span aria-hidden className={cn("size-1.5 rounded-full", tone)} />
+      {value}
+    </span>
+  );
 }
 
 const keys = Object.keys(sources) as Source[];
@@ -313,10 +322,9 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                     className="grid justify-items-start gap-1.5 border-l px-4 first:border-0 first:pl-0"
                   >
                     <span className="font-medium">{sources[k]}</span>
-                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <CoverageDot value={data.coverage[k]} />
-                      {data.coverage[k]}
-                    </span>
+                    <div className="flex min-h-[22px] items-center">
+                      <CoverageStatus value={data.coverage[k]} />
+                    </div>
                     {id && (
                       <a className="sg-link" href={links[k]}>
                         查看{k === "audit" ? "" : " "}
@@ -408,7 +416,7 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
             }}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="max-w-full overflow-x-auto">
+              <div className="flex max-w-full overflow-x-auto overflow-y-hidden">
                 <TabsList aria-label="建议优先级">
                   {[0, 1, 2, 3].map((i) => (
                     <TabsTrigger
@@ -416,7 +424,7 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                       value={String(i)}
                       disabled={busy}
                       onClick={level === i ? clear : undefined}
-                      className="flex-none px-2 text-xs text-muted-foreground"
+                      className="flex-none px-2 text-xs text-muted-foreground after:hidden"
                     >
                       {i > 0 && (
                         <span
@@ -456,6 +464,7 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                   {picked.length ? "取消选择" : "选择可见未加入项"}
                 </Button>
                 <Button
+                  variant="default"
                   size="sm"
                   className="disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
                   disabled={busy || !picked.length}
@@ -547,7 +556,7 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                   </p>
                   {id && (
                     <Button
-                      variant="outline"
+                      variant="default"
                       size="sm"
                       className="mt-2"
                       asChild
