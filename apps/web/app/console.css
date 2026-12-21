@@ -1,168 +1,35 @@
 /* Signed-in workspace. Keep the sample dashboards independent. */
 .real {
-  --rail: 88px;
   --ink: #17243b;
-  --muted: #596b83;
+  --legacy-muted: #596b83;
   --stroke: #dce4ef;
   --blue: #125bd4;
   --blue-hover: #0849b5;
   --bg: #f4f7fb;
   --selected: #edf5ff;
-  --nav: #102f62;
-  --nav-hover: #1b437e;
-  background: white;
+  background: var(--background);
   min-height: 100dvh;
   font-size: 13px;
-  font-family:
-    "Helvetica Neue", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
-}
-.real .rail {
-  padding: 0;
-  background: var(--nav);
-  color: white;
-  border: 0;
-  scrollbar-width: thin;
-  scrollbar-color: #7893c1 transparent;
-}
-.console-mark {
-  height: 78px;
-  flex: none;
-  display: grid;
-  place-items: center;
-}
-.real .rail nav {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 12px;
-}
-.real .rail nav :is(button, a) {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
-  flex: none;
-  height: 66px;
-  padding: 0;
-  margin: 0;
-  border-radius: 0;
-  color: #d8e6ff;
-  font-size: 12px;
-  line-height: 1.4;
-  font-weight: 450;
-}
-.real .rail nav svg {
-  color: inherit;
-  stroke-width: 1.7;
-}
-.real .rail nav :is(button, a):hover:not(:disabled),
-.drawer-shop:hover {
-  background: var(--nav-hover);
-  color: white;
-}
-.real .rail nav button[aria-current],
-.real .rail nav button[aria-current]:hover:not(:disabled) {
-  background: #165ed8;
-  color: white;
-  box-shadow: inset 3px 0 #9ccaff;
-  font-weight: 600;
-}
-.real .rail nav .demo-entry {
-  margin-top: auto;
-}
-.real .rail :focus-visible {
-  outline: 2px solid white;
-  outline-offset: -4px;
-}
-.real .top {
-  height: 54px;
-  padding: 0 30px;
-  gap: 14px;
-}
-.console-name {
-  font-weight: 700;
-  letter-spacing: -0.6px;
-  font-size: 17px;
-}
-.switch-shop {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 32%;
-  min-width: 0;
-  padding: 6px 8px;
-  border-radius: 4px;
-  color: #334760;
-}
-.switch-shop:hover {
-  background: var(--selected);
-  color: var(--blue);
-}
-.switch-shop .shopname {
-  font-weight: 500;
-}
-.return-stores,
-.console-current {
-  color: var(--muted);
-  white-space: nowrap;
-}
-.return-stores::before,
-.console-current::before {
-  content: "/";
-  color: #9aabc1;
-  margin-right: 18px;
-}
-.return-stores:hover {
-  color: var(--blue);
-  text-decoration: underline;
-}
-.account-initial {
-  background: #e5efff;
-  color: #1853bc;
-  display: grid;
-  place-items: center;
-  border-radius: 4px;
-  width: 28px;
-  height: 28px;
-  font-weight: 600;
 }
 .real main {
   padding: 24px 32px 48px;
   gap: 18px;
   max-width: 1600px;
 }
-.real h1 {
+.real h1:not([data-ui] *) {
   font-size: 21px;
   letter-spacing: -0.35px;
   font-weight: 620;
 }
-.real h2 {
+.real h2:not([data-ui] *) {
   font-size: 15px;
   font-weight: 600;
 }
 .real .heading p {
   margin-top: 2px;
 }
-.real .settings-head {
-  gap: 10px;
-}
-.console-title {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  min-width: 0;
-}
-.console-title h1 {
-  display: block;
-  overflow-wrap: anywhere;
-}
-.console-title small {
-  font-size: 13px;
-}
-.real .settings-nav a,
 .real .section-pages button {
   height: 41px;
   min-height: 40px;
@@ -171,8 +38,7 @@
 .real .section-pages {
   margin: -8px 0 0;
 }
-.real .section-pages button[aria-current],
-.real .settings-nav a[aria-current] {
+.real .section-pages button[aria-current] {
   font-weight: 600;
 }
 .real
@@ -240,7 +106,7 @@
 }
 .real .card th {
   background: var(--bg);
-  color: var(--muted);
+  color: var(--legacy-muted);
   font-weight: 500;
 }
 .real :is(.service-list button, .recon-cards button)[aria-pressed="true"] {
@@ -250,7 +116,7 @@
 }
 .real .ov {
   --accent: var(--blue);
-  --sub: var(--muted);
+  --sub: var(--legacy-muted);
   gap: 14px;
 }
 .real .ov-cards {
@@ -321,39 +187,9 @@
   }
 }
 @media (max-width: 900px) {
-  .real .rail {
-    padding: 0 10px;
-  }
-  .real .console-mark {
-    height: 60px;
-  }
-  .drawer-shop {
-    padding: 10px 14px;
-    margin-bottom: 10px;
-    border-block: 1px solid #ffffff29;
-    text-align: left;
-  }
-  .real .rail nav :is(button, a) {
-    height: 46px;
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 12px;
-    padding: 0 14px;
-    font-size: 14px;
-  }
-  .real.mobile-open .switch-shop {
-    visibility: hidden;
-  }
-  .real .top {
-    padding-inline: 15px;
-    gap: 9px;
-  }
   .real main {
     padding: 18px;
     gap: 15px;
-  }
-  .real .top .user-label {
-    display: none;
   }
 }
 @media (max-width: 640px) {
@@ -361,30 +197,8 @@
     padding: 16px 12px 38px;
     gap: 14px;
   }
-  .real .top {
-    height: 50px;
-    gap: 4px;
-    padding: 0 12px 0 6px;
-  }
-  .console-name,
-  .account-initial,
-  .console-current {
-    display: none;
-  }
-  .switch-shop {
-    max-width: 45%;
-  }
-  .return-stores::before {
-    margin-right: 8px;
-  }
   .real .heading h1 {
     font-size: 19px;
-  }
-  .real .settings-head .heading .control {
-    flex: none;
-  }
-  .console-title small {
-    font-size: 11px;
   }
   .real :is(.primary, .control) {
     min-height: 36px;
@@ -462,7 +276,7 @@
   margin: 0 0 4px;
 }
 .real .rs-hero p {
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .real .rs-hero a {
   color: var(--blue);

@@ -194,44 +194,25 @@
 .ov-legend i {
   height: 2px;
   width: 18px;
-  background: var(--accent);
+  background: var(--chart-1);
 }
 .ov-legend span + span i {
   background: none;
-  border-top: 2px dashed #8ca2c1;
+  border-top: 2px dashed var(--chart-2);
 }
 .trend-plot {
   height: 180px;
   position: relative;
   display: flex;
-  background: repeating-linear-gradient(
-    to bottom,
-    #e7edf7 0 1px,
-    transparent 1px 25%
-  );
-  border-bottom: 1px solid var(--stroke);
+  isolation: isolate;
 }
-.trend-plot svg {
+.trend-plot .trend-chart {
+  /* Keep the previous SVG inside its grid until ResizeObserver repaints it. */
+  overflow: clip;
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
   pointer-events: none;
-}
-.trend-plot .current {
-  color: var(--accent);
-}
-.trend-plot .previous {
-  color: #849abb;
-  stroke-dasharray: 5 4;
-}
-.trend-plot path {
-  stroke: currentColor;
-  stroke-width: 2;
-  fill: none;
-}
-.trend-plot circle {
-  fill: currentColor;
+  z-index: -1;
 }
 .trend-plot button {
   flex: 1;
@@ -239,7 +220,7 @@
   padding: 0;
 }
 .trend-plot .ov-active {
-  background: #165dff12;
+  background: color-mix(in srgb, var(--chart-1) 8%, transparent);
 }
 .ov-axis {
   margin-top: 7px;

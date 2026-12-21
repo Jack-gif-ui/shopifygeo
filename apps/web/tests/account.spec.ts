@@ -145,6 +145,36 @@ test("registration, store isolation, session and draft lifecycle", async ({
     await expect(
       settings.getByRole("link", { name: "数据连接" }),
     ).toHaveAttribute("aria-current", "page");
+    for (const width of [1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const name of ["折叠侧栏", "展开侧栏"]) {
+        await page.getByRole("button", { name }).click();
+        await expect(
+          rail.getByRole("button", { name: "店铺管理" }),
+        ).toBeVisible();
+        await expect
+          .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+          .toBe(width);
+        const table = page.getByRole("table", { name: "本店数据源" });
+        await expect(table.getByRole("row")).toHaveCount(4);
+        expect(
+          await table.evaluate(
+            (el) => el.scrollWidth <= el.parentElement!.clientWidth,
+          ),
+        ).toBe(true);
+      }
+    }
+    await page.keyboard.press("Control+k");
+    const search = page.getByRole("dialog", { name: "快速搜索" });
+    await search.getByRole("combobox").fill("服务配置");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#services$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/#sources$/);
+    await page.keyboard.press("Meta+k");
+    await expect(search).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(search).toBeHidden();
     await settings.getByRole("link", { name: "数据预览" }).click();
     await expect(page.getByText("Shopify · 只读预览")).toBeVisible();
     await page.goBack();
@@ -316,7 +346,8 @@ test("registration, store isolation, session and draft lifecycle", async ({
     await otherPage.goto("/?store=" + first);
     await expect(otherPage.getByText("开始添加")).toBeVisible();
     expect(await otherPage.content()).not.toContain("Hidden draft");
-    await page.getByRole("button", { name: "退出", exact: true }).click();
+    await page.getByRole("button", { name: "账号菜单" }).click();
+    await page.getByRole("menuitem", { name: "退出", exact: true }).click();
     await expect(page.locator("#password")).toBeVisible();
     await page.getByLabel("邮箱地址").fill(email);
     await page.locator("#password").fill(password);

@@ -27,10 +27,9 @@ test("HeyIce overview switches metrics, period and opens matching recommendation
   await expect(days).toHaveCount(28);
   await days.last().press("ArrowLeft");
   await expect(days.nth(26)).toBeFocused();
-  await expect(home.locator(".trend-plot .current path")).toHaveAttribute(
-    "d",
-    /^M/,
-  );
+  await expect(
+    home.locator('.trend-chart svg path[stroke-width="2"]').first(),
+  ).toHaveAttribute("d", /^M/);
   await home.locator("summary").focus();
   await page.keyboard.press("Enter");
   await expect(home.locator("tbody tr")).toHaveCount(28);

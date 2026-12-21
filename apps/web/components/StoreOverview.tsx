@@ -1,4 +1,5 @@
 "use client";
+import { Plot } from "./Charts";
 import { useState, useEffect } from "react";
 import {
   ArrowRight,
@@ -49,9 +50,6 @@ function Trend({ data: d, metric: m }: { data: Report; metric: Metric }) {
   const vals = rows
     .flatMap((r) => [r.current[m], r.previous[m]])
     .filter((v): v is number => v !== null);
-  const high = Math.max(0, ...vals),
-    low = Math.min(0, ...vals),
-    span = high - low || 1;
   const compare = d.previous[m] !== null;
   const [index, inspect] = useState<number | null>(null);
   const r = rows[index ?? rows.length - 1] ?? rows[rows.length - 1];
@@ -80,45 +78,24 @@ function Trend({ data: d, metric: m }: { data: Report; metric: Metric }) {
             )}
           </div>
           <div className="trend-plot" onMouseLeave={() => inspect(null)}>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1000 160"
-              preserveAspectRatio="none"
-            >
-              {(["previous", "current"] as const).map((series) => {
-                if (series === "previous" && !compare) return null;
-                const points = rows.map((row, i) => {
-                  const v = row[series][m];
-                  if (v === null) return null;
-                  return {
-                    x: ((i + 0.5) * 1000) / rows.length,
-                    y: 154 - (148 * (v - low)) / span,
-                  };
-                });
-                // Begin a new segment after missing days. Keep isolated samples visible.
-                return (
-                  <g key={series} className={series}>
-                    <path
-                      d={points
-                        .map((p, i) =>
-                          p
-                            ? (points[i - 1] ? "L" : "M") + p.x + " " + p.y
-                            : "",
-                        )
-                        .join(" ")}
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    {points.map(
-                      (p, i) =>
-                        p &&
-                        (index === i || (!points[i - 1] && !points[i + 1])) && (
-                          <circle key={i} cx={p.x} cy={p.y} r="3" />
-                        ),
-                    )}
-                  </g>
-                );
-              })}
-            </svg>
+            <Plot
+              variant="overview"
+              className="trend-chart"
+              active={index}
+              categories={rows.map((row) => row.day)}
+              lines={[
+                { name: "本期", values: rows.map((row) => row.current[m]) },
+                ...(compare
+                  ? [
+                      {
+                        name: "上期",
+                        values: rows.map((row) => row.previous[m]),
+                        dashed: true,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
             {rows.map((point, i) => (
               <button
                 key={point.day}

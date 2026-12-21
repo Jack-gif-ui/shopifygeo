@@ -7,6 +7,9 @@ import {
   Settings2,
   SquarePen,
 } from "lucide-react";
+import { Button } from "./ui/button";
+import { Card, CardHeader, CardDescription, CardAction } from "./ui/card";
+import { Skeleton } from "./ui/skeleton";
 import { Reconciliation } from "./Reconciliation";
 import {
   ConnectionConsole,
@@ -173,7 +176,22 @@ export function Traffic({
     );
     return shopify && !checkData ? (
       <ConnectionConsole busy={busy} shopify={shopify}>
-        {message}
+        <div role="status" className="rounded-lg border bg-background p-5">
+          {busy ? (
+            <>
+              <span className="sr-only">正在读取本店报表…</span>
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="mt-3 h-3 w-1/3" />
+            </>
+          ) : (
+            <>
+              {note}{" "}
+              <Button variant="link" onClick={() => run("read")}>
+                重试
+              </Button>
+            </>
+          )}
+        </div>
       </ConnectionConsole>
     ) : (
       message
@@ -198,15 +216,24 @@ export function Traffic({
       ((choices.ga === null && !!r.property) ||
         (choices.search === null && !!r.site));
     return (
-      <section className="traffic" aria-label="Google 数据源" aria-busy={busy}>
+      <section
+        className={checkData ? "traffic" : "grid min-w-0 grid-cols-1 gap-4"}
+        aria-label="Google 数据源"
+        aria-busy={busy}
+      >
         {note && (
-          <div role="status" aria-live="polite" className="notice">
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-lg border bg-background px-5 py-3 text-[13px]"
+          >
             {note}
           </div>
         )}
         <div hidden={checkData}>
           <ConnectionConsole
             report={r}
+            hidden={checkData}
             busy={busy}
             shopify={shopify}
             authorize={(source) => {
@@ -223,61 +250,69 @@ export function Traffic({
               void run("connect", { source });
             }}
           >
-            <section className="google-provider">
-              <div className="provider-row">
-                <div>
-                  <h2>Google 数据源</h2>
-                  <p>
-                    {!r.shopify
-                      ? "请先授权 Shopify，再连接 Google。"
-                      : r.authorized
-                        ? r.next
-                          ? "每日同步已开启"
-                          : "手动同步"
-                        : r.configured
-                          ? "GSC 和 GA 可分别授权，均只申请只读权限。"
-                          : "等待配置 Google OAuth"}
-                  </p>
-                </div>
+            <Card className="gap-0 rounded-lg border py-0 ring-0">
+              <CardHeader className="grid-cols-[minmax(0,1fr)_auto] gap-1.5 px-5 py-4">
+                <h2 className="text-sm font-medium">Google 数据源</h2>
+                <CardDescription className="col-start-1 text-[13px]">
+                  {!r.shopify
+                    ? "请先授权 Shopify，再连接 Google。"
+                    : r.authorized
+                      ? r.next
+                        ? "每日同步已开启"
+                        : "手动同步"
+                      : r.configured
+                        ? "GSC 和 GA 可分别授权，均只申请只读权限。"
+                        : "等待配置 Google OAuth"}
+                </CardDescription>
                 {canChoose && !choices && (
-                  <button
-                    ref={chooseButton}
-                    className={
-                      r.configured &&
-                      ((google.ga && !r.property) || (google.gsc && !r.site))
-                        ? "primary"
-                        : "control"
-                    }
-                    disabled={busy || !r.configured}
-                    onClick={() => run("options")}
-                  >
-                    选择数据资源
-                  </button>
+                  <CardAction className="self-center">
+                    <Button
+                      ref={chooseButton}
+                      className="text-[13px]"
+                      variant={
+                        r.configured &&
+                        ((google.ga && !r.property) || (google.gsc && !r.site))
+                          ? "default"
+                          : "outline"
+                      }
+                      disabled={busy || !r.configured}
+                      onClick={() => run("options")}
+                    >
+                      选择数据资源
+                    </Button>
+                  </CardAction>
                 )}
-              </div>
-              <div id="tr-settings">
+              </CardHeader>
+              <div
+                id="tr-settings"
+                className="grid gap-3 border-t px-5 py-4 text-[13px] empty:hidden"
+              >
                 {!r.configured && (
-                  <p className="setup-help">
+                  <p className="text-muted-foreground">
                     服务端尚未配置 Google OAuth。回调地址为{" "}
-                    <code>{r.callback}</code>
+                    <code className="break-all font-mono text-xs">
+                      {r.callback}
+                    </code>
                     。也可从
-                    <a href="#catalog" className="link">
+                    <a href="#catalog" className="text-primary hover:underline">
                       页面诊断
                     </a>
                     导入 GSC 网页 CSV，选择相同日期查看。
                   </p>
                 )}
                 {!choices && r.authorized && (
-                  <div className="tr-flex">
-                    <button
-                      className="control"
+                  <div className="flex items-center justify-between">
+                    <Button
+                      className="text-[13px]"
+                      variant="outline"
                       disabled={busy || (!ready && !r.next) || r.running}
                       onClick={() => run("schedule", { enabled: !r.next })}
                     >
                       {r.next ? "停止每日同步" : "开启每日同步"}
-                    </button>
-                    <button
-                      className="disconnect"
+                    </Button>
+                    <Button
+                      className="text-[13px] text-destructive hover:text-destructive"
+                      variant="ghost"
                       disabled={busy}
                       onClick={() => {
                         if (
@@ -289,7 +324,7 @@ export function Traffic({
                       }}
                     >
                       断开 Google
-                    </button>
+                    </Button>
                   </div>
                 )}
                 {choices && (
@@ -316,8 +351,13 @@ export function Traffic({
                       run("select", { site, property });
                     }}
                   >
-                    <fieldset disabled={busy} className="tr-flex">
-                      <legend>选择本店资源，保存后会暂停每日同步</legend>
+                    <fieldset
+                      disabled={busy}
+                      className="flex min-w-0 items-end gap-3"
+                    >
+                      <legend className="mb-3 text-xs text-muted-foreground">
+                        选择本店资源，保存后会暂停每日同步
+                      </legend>
                       {resourceBlocked && (
                         <p role="alert">
                           部分已绑定资源读取失败。请取消并重试，原绑定已保留。
@@ -326,9 +366,13 @@ export function Traffic({
                       {(["search", "ga"] as const).map(
                         (key, i) =>
                           (i ? google.ga : google.gsc) && (
-                            <label key={key}>
+                            <label
+                              className="grid min-w-0 flex-1 gap-1.5"
+                              key={key}
+                            >
                               {i ? "GA4 媒体资源" : "Search Console 站点"}
                               <select
+                                className="h-8 min-w-0 rounded-md border border-input bg-background px-2 font-mono text-xs"
                                 ref={
                                   i && google.gsc ? undefined : resourceSelect
                                 }
@@ -362,36 +406,37 @@ export function Traffic({
                             </label>
                           ),
                       )}
-                      <button
-                        className="primary"
+                      <Button
+                        className="text-[13px]"
                         disabled={
                           resourceBlocked ||
                           (!choices.ga?.length && !choices.search?.length)
                         }
                       >
                         {busy ? "正在保存…" : "保存资源"}
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
-                        className="control"
+                        className="text-[13px]"
+                        variant="outline"
                         onClick={() => {
                           list(undefined);
                           tell("");
                         }}
                       >
                         取消
-                      </button>
+                      </Button>
                     </fieldset>
                   </form>
                 )}
                 {r.authorized && (
-                  <p>
+                  <p className="text-xs text-muted-foreground">
                     每日同步需要工作台服务运行，自动更新截至 3 天前的 7 天。
                     {r.next && "下次运行预计在 " + when(r.next)}
                   </p>
                 )}
               </div>
-            </section>
+            </Card>
           </ConnectionConsole>
         </div>
         <div hidden={!checkData}>

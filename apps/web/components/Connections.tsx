@@ -4,11 +4,38 @@ import type { shopList } from "@/lib/server/directory";
 import { useState } from "react";
 import {
   ShoppingBag,
+  ChartColumn,
+  Search,
+  ArrowRight,
+  Globe,
+  Unplug,
   Radio,
   Telescope,
   FilePenLine,
   ChevronRight,
 } from "lucide-react";
+
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
+import { Card, CardHeader, CardFooter } from "./ui/card";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "./ui/sheet";
+import {
+  Table,
+  TableHeader,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableCell,
+} from "./ui/table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+import { cn } from "@/lib/utils";
 
 type Shop = Awaited<ReturnType<typeof shopList>>[number];
 export type GoogleStatus = Shop["google"];
@@ -59,21 +86,21 @@ const stamp = new Intl.DateTimeFormat("zh-CN", {
 });
 export function ConnectionConsole({
   shopify,
+  hidden = false,
   report,
   busy,
   authorize,
   children,
 }: {
   shopify: ShopifyControls;
+  hidden?: boolean;
   report?: TrafficReport;
   busy: boolean;
   authorize?: (source: "gsc" | "ga") => void;
   children?: React.ReactNode;
 }) {
   const { shop } = shopify;
-  const [selected, select] = useState<Provider>(
-    shop.connectedAt ? "gsc" : "shopify",
-  );
+
   const writable = shop.scope
     ?.split(",")
     .some((s) => s.trim() === "write_content");
@@ -111,7 +138,13 @@ export function ConnectionConsole({
       description: "选择本店的 GA4 媒体资源，按着陆页核对流量来源和购买收入。",
     },
   ] as const;
-  const current = sources.find((s) => s.key === selected)!;
+  const connected = sources.filter((s) => s.status === "已连接").length;
+  const primary = !shop.connectedAt
+    ? "shopify"
+    : !google.ga && !google.gsc && report?.configured && report.shopify
+      ? "gsc"
+      : null;
+  const icons = { shopify: ShoppingBag, gsc: Search, ga: ChartColumn };
   const last = report?.status?.at ? report.status : null;
   const syncRows = last
     ? kinds.filter((k) => last.ok.includes(k) || last.errors.includes(k))
@@ -127,156 +160,252 @@ export function ConnectionConsole({
       : null;
   };
   return (
-    <div className="source-console">
-      <div className="source-main">
-        <section className="provider-card" aria-label="数据连接">
-          <header>
-            <h2>数据连接</h2>
-            <span>
-              {sources.filter((s) => s.status === "已连接").length} / 3 已连接
-            </span>
-          </header>
-          <div className="source-table">
-            <div className="source-row source-columns" aria-hidden="true">
-              <span>数据源</span>
-              <span>状态</span>
-              <span>最近同步</span>
-              <span>操作</span>
-            </div>
-            {sources.map(({ key, name, status, resource }) => (
-              <div
-                key={key}
-                className={
-                  "source-row" + (key === "shopify" ? "" : " resource")
-                }
-                data-selected={selected === key}
-              >
-                <button
-                  type="button"
-                  className="source-select"
-                  aria-pressed={selected === key}
-                  aria-controls="source-inspector"
-                  onClick={() => select(key)}
-                >
-                  <span translate="no">{name}</span>
-                  {resource && <small translate="no">{resource}</small>}
-                </button>
-                <Status value={status} />
-                <span className="source-stamp">
-                  {when(key) ? (
-                    <>
-                      {" "}
-                      <span className="stamp-label">最近同步 </span>
-                      {when(key)}
-                    </>
-                  ) : (
-                    <span className="stamp-empty">—</span>
-                  )}
-                </span>
-                <div className="source-actions">
-                  {key === "shopify" ? (
-                    <>
-                      <button
-                        className={shop.connectedAt ? "control" : "primary"}
-                        disabled={shopify.busy}
-                        onClick={shopify.connect}
-                      >
-                        {shop.connectedAt ? "重新授权" : "授权 Shopify"}
-                      </button>
-                      {shop.connectedAt && (
-                        <button
-                          className="disconnect"
-                          disabled={shopify.busy}
-                          onClick={shopify.disconnect}
-                        >
-                          断开 Shopify
-                        </button>
+    <div data-ui="" className="grid min-w-0 grid-cols-1 gap-4 text-[13px]">
+      <Card
+        role="region"
+        aria-label="数据连接"
+        className="gap-0 rounded-lg border py-0 ring-0"
+      >
+        <CardHeader className="flex h-14 items-center gap-3 px-5">
+          <h2 className="text-sm font-medium">数据连接</h2>
+          <span className="text-xs text-muted-foreground">
+            {connected} / {sources.length} 已连接
+          </span>
+          <a
+            href="#data-check"
+            className="ml-auto inline-flex items-center gap-1 text-[13px] text-primary hover:underline"
+          >
+            查看数据核对
+            <ArrowRight className="size-4" />
+          </a>
+        </CardHeader>
+        <Table
+          aria-label="本店数据源"
+          className="min-w-[820px] table-fixed border-t"
+        >
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-[29%] pl-5">数据源</TableHead>
+              <TableHead className="w-[14%]">连接状态</TableHead>
+              <TableHead>关联资源</TableHead>
+              <TableHead className="w-[15%]">最近同步</TableHead>
+              <TableHead className="w-40 pr-5 text-right">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {sources.map(
+              ({ key, name, resource, status, description, scope }) => {
+                const Icon = icons[key];
+                const synced = when(key);
+                return (
+                  <TableRow key={key}>
+                    <TableCell className="h-16 pl-5">
+                      <Sheet key={hidden ? "hidden" : "visible"}>
+                        <SheetTrigger asChild>
+                          <button
+                            type="button"
+                            className="group inline-flex items-center gap-3 font-medium hover:text-primary"
+                            aria-label={name + " 详情"}
+                          >
+                            <span className="grid size-8 place-items-center rounded-md border bg-background text-muted-foreground">
+                              <Icon className="size-4" />
+                            </span>
+                            <span translate="no">{name}</span>
+                            <ChevronRight className="size-4 text-muted-foreground group-hover:text-primary" />
+                          </button>
+                        </SheetTrigger>
+                        <SheetContent className="gap-0 overflow-y-auto">
+                          <SheetHeader className="gap-3 border-b p-6">
+                            <Icon className="size-5 text-muted-foreground" />
+                            <SheetTitle translate="no">
+                              <span className="sr-only">数据源详情 </span>
+                              {name}
+                            </SheetTitle>
+                            <SheetDescription className="text-[13px] leading-6">
+                              {description}
+                            </SheetDescription>
+                          </SheetHeader>
+                          <dl className="grid grid-cols-[5rem_1fr] items-baseline gap-x-3 gap-y-5 p-6 text-[13px] [&_dt]:text-muted-foreground [&_dd]:min-w-0">
+                            <dt>连接状态</dt>
+                            <dd>
+                              <SourceStatus value={status} />
+                            </dd>
+                            <dt>读取内容</dt>
+                            <dd>{scope}</dd>
+                            <dt>权限范围</dt>
+                            <dd>
+                              {key === "shopify" && writable
+                                ? "读取目录、写入文章草稿"
+                                : "只读"}
+                            </dd>
+                            <dt>关联资源</dt>
+                            <dd
+                              className="font-mono text-xs break-all"
+                              translate="no"
+                            >
+                              {resource ||
+                                (status === "未连接" ? "未连接" : "尚未选择")}
+                            </dd>
+                            {key === "ga" && report?.account && (
+                              <>
+                                <dt>Google 账号</dt>
+                                <dd className="break-all" translate="no">
+                                  {report.account}
+                                </dd>
+                              </>
+                            )}
+                            <dt>最近同步</dt>
+                            <dd>{synced ?? "暂无成功同步记录"}</dd>
+                          </dl>
+                        </SheetContent>
+                      </Sheet>
+                    </TableCell>
+                    <TableCell>
+                      <SourceStatus value={status} />
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {resource ? (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span
+                              tabIndex={0}
+                              translate="no"
+                              className="block truncate font-mono text-xs"
+                            >
+                              {resource}
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent className="font-mono break-all">
+                            {resource}
+                          </TooltipContent>
+                        </Tooltip>
+                      ) : status === "待选择" ? (
+                        "待选择"
+                      ) : (
+                        "—"
                       )}
-                    </>
-                  ) : (
-                    <button
-                      className={
-                        google[key] || selected !== key ? "control" : "primary"
-                      }
-                      disabled={
-                        busy ||
-                        !report?.configured ||
-                        !report.shopify ||
-                        !authorize
-                      }
-                      onClick={() => authorize?.(key)}
-                    >
-                      {(google[key] ? "重新授权 " : "连接 ") +
-                        (key === "ga" ? "GA" : "GSC")}
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="source-origin">
-            <span>
-              同步范围　
-              <bdi translate="no">
-                {report?.origin || shop.storefront || shop.domain}
-              </bdi>
-            </span>
-            <a href="#data-check" className="link">
-              查看数据核对
-            </a>
-          </div>
-        </section>
-        {children}
-        {last && (
-          <section className="source-history">
-            <h2>最近一次 Google 同步</h2>
-            <p>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {synced ?? "—"}
+                    </TableCell>
+                    <TableCell className="pr-5">
+                      <div className="flex items-center justify-end gap-1.5">
+                        {key === "shopify" ? (
+                          <>
+                            {shop.connectedAt && (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="text-muted-foreground hover:bg-destructive/5 hover:text-destructive"
+                                    aria-label="断开 Shopify"
+                                    disabled={shopify.busy}
+                                    onClick={shopify.disconnect}
+                                  >
+                                    <Unplug className="size-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>断开 Shopify</TooltipContent>
+                              </Tooltip>
+                            )}
+                            <Button
+                              className="min-w-24 text-[13px]"
+                              variant={primary === key ? "default" : "outline"}
+                              disabled={shopify.busy}
+                              onClick={shopify.connect}
+                            >
+                              {shop.connectedAt ? "重新授权" : "授权 Shopify"}
+                            </Button>
+                          </>
+                        ) : (
+                          <Button
+                            className="min-w-24 text-[13px]"
+                            variant={primary === key ? "default" : "outline"}
+                            disabled={
+                              busy ||
+                              !report?.configured ||
+                              !report.shopify ||
+                              !authorize
+                            }
+                            onClick={() => authorize?.(key)}
+                          >
+                            {(google[key] ? "重新授权 " : "连接 ") +
+                              (key === "ga" ? "GA" : "GSC")}
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              },
+            )}
+          </TableBody>
+        </Table>
+        <CardFooter className="gap-2 bg-background px-5 py-3 text-xs text-muted-foreground">
+          <Globe className="size-4 shrink-0" />
+          <span className="shrink-0">同步范围</span>
+          <bdi
+            translate="no"
+            className="truncate font-mono"
+            title={report?.origin || shop.storefront || shop.domain}
+          >
+            {report?.origin || shop.storefront || shop.domain}
+          </bdi>
+        </CardFooter>
+      </Card>
+      {children}
+      {last && (
+        <Card className="gap-0 rounded-lg border py-0 ring-0">
+          <CardHeader className="flex items-center justify-between px-5 py-4">
+            <h2 className="text-sm font-medium">最近一次 Google 同步</h2>
+            <p className="text-xs text-muted-foreground">
               {last.start} 至 {last.end}
             </p>
-            {last.errors.includes("auth") && (
-              <p role="alert">授权失效，请重新连接 Google。</p>
-            )}
-            {syncRows.map((k) => (
-              <div key={k}>
-                <span>{labels[k]}</span>
-                <span>{last.ok.includes(k) ? "已同步" : "同步失败"}</span>
-              </div>
-            ))}
-          </section>
-        )}
-      </div>
-      <section
-        id="source-inspector"
-        className="source-inspector"
-        aria-label="数据源详情"
-        aria-live="polite"
-      >
-        <h2>数据源详情</h2>
-        <h3 translate="no">{current.name}</h3>
-        <p>{current.description}</p>
-        <dl>
-          <dt>读取内容</dt>
-          <dd>{current.scope}</dd>
-          <dt>权限范围</dt>
-          <dd>
-            {selected === "shopify" && writable
-              ? "读取目录、写入文章草稿"
-              : "只读"}
-          </dd>
-          <dt>关联资源</dt>
-          <dd translate="no">
-            {current.resource ||
-              (current.status === "未连接" ? "未连接" : "尚未选择")}
-          </dd>
-          {selected === "ga" && report?.account && (
-            <>
-              <dt>Google 账号</dt>
-              <dd translate="no">{report.account}</dd>
-            </>
+          </CardHeader>
+          {last.errors.includes("auth") && (
+            <p role="alert" className="px-5 pb-4 text-destructive">
+              授权失效，请重新连接 Google。
+            </p>
           )}
-        </dl>
-      </section>
+          {syncRows.map((k) => (
+            <div
+              key={k}
+              className="flex items-center justify-between border-t px-5 py-2.5 text-[13px]"
+            >
+              <span>{labels[k]}</span>
+              <Badge variant={last.ok.includes(k) ? "success" : "destructive"}>
+                {last.ok.includes(k) ? "已同步" : "同步失败"}
+              </Badge>
+            </div>
+          ))}
+        </Card>
+      )}
     </div>
+  );
+}
+
+function SourceStatus({ value }: { value: string }) {
+  return (
+    <Badge
+      variant={
+        value === "已连接"
+          ? "success"
+          : value === "未连接"
+            ? "neutral"
+            : "warning"
+      }
+      className="h-6 gap-1.5"
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "size-1.5 rounded-full bg-current",
+          value === "未连接" && "opacity-50",
+        )}
+      />
+      {value}
+    </Badge>
   );
 }
 

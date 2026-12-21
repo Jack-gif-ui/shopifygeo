@@ -5,12 +5,10 @@ import {
   Telescope,
   Check,
   ArrowRight,
-  ChevronsUpDown,
   ChevronRight,
   ExternalLink,
   Globe,
-  Menu,
-  PanelsTopLeft,
+  Settings2,
   Plus,
   ShieldCheck,
   Store,
@@ -21,6 +19,10 @@ import {
   BookOpenText,
   ChartNoAxesCombined,
 } from "lucide-react";
+import { WorkspaceShell } from "./WorkspaceShell";
+import { Button } from "./ui/button";
+import { cn } from "@/lib/utils";
+import type { NavItem } from "./navigation";
 import Overview from "./StoreOverview";
 import { Operations, AlertSettings, Reviews } from "./Operations";
 import Suggestions from "./Suggestions";
@@ -156,6 +158,33 @@ const labels: Partial<Record<Tab, string>> = {
   monitor: "问题监测",
   competition: "引用竞争",
 };
+const groups = {
+  overview: "总览",
+  catalog: "监控与分析",
+  research: "监控与分析",
+  monitor: "监控与分析",
+  traffic: "监控与分析",
+  studio: "制作工作台",
+  stores: "连接与配置",
+};
+const menu: NavItem<Tab>[] = sections.map(({ key, label, icon }) => [
+  key,
+  label,
+  icon,
+  groups[key],
+]);
+const pageLabels: Partial<Record<Tab, string>> = {
+  ...labels,
+  ...Object.fromEntries(settingsPages),
+};
+const commands: NavItem<Tab>[] = sections.flatMap(({ pages, label, icon }) =>
+  pages.map((key): NavItem<Tab> => [
+    key,
+    pageLabels[key] ?? label,
+    icon,
+    label,
+  ]),
+);
 type ShopFilter = "all" | "connected" | "pending";
 const link = (id: string) => "/?store=" + encodeURIComponent(id);
 const pages: readonly Tab[] = sections.flatMap((s) => s.pages);
@@ -177,28 +206,7 @@ export default function Workspace({
     [tab, view] = useState<Tab>("stores"),
     [modal, open] = useState<keyof typeof titles | null>(null),
     [busy, wait] = useState(false),
-    [error, fail] = useState(""),
-    [mobile, drawer] = useState(false);
-  const menuToggle = useRef<HTMLButtonElement>(null);
-  const drawerShop = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!mobile) return;
-    drawerShop.current?.focus();
-    const desktop = window.matchMedia("(min-width: 901px)");
-    const close = () => drawer(false);
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        close();
-        requestAnimationFrame(() => menuToggle.current?.focus());
-      }
-    };
-    document.addEventListener("keydown", escape);
-    desktop.addEventListener("change", close);
-    return () => {
-      document.removeEventListener("keydown", escape);
-      desktop.removeEventListener("change", close);
-    };
-  }, [mobile]);
+    [error, fail] = useState("");
   const [watchTarget, targetPage] = useState("");
   const [draft, edit] = useState<Task | null>(null),
     [catalog, store] = useState<Catalog | null>(null),
@@ -215,7 +223,6 @@ export default function Workspace({
         : pages.find((key) => location.hash === "#" + key);
       if (active) {
         view(matched ?? (result ? "stores" : "overview"));
-        drawer(false);
         if (matched !== "monitor") targetPage("");
         window.scrollTo(0, 0);
       }
@@ -244,7 +251,6 @@ export default function Workspace({
     select(shop);
     fail("");
     open(m);
-    drawer(false);
   }
   async function logout() {
     wait(true);
@@ -345,7 +351,6 @@ export default function Workspace({
     targetPage("");
     view(key);
     setShopFilter("all");
-    drawer(false);
     fail("");
     const dest = active ? link(active.id) + "#" + key : "/";
     if (location.pathname + location.search + location.hash !== dest)
@@ -353,7 +358,7 @@ export default function Workspace({
     window.scrollTo(0, 0);
   }
   return (
-    <div className={"shell real" + (mobile ? " mobile-open" : "")}>
+    <div className="real">
       <a
         className="skip"
         href="#workspace-main"
@@ -364,113 +369,80 @@ export default function Workspace({
       >
         跳到主要内容
       </a>
-      {mobile && (
-        <button
-          className="shade"
-          aria-label="关闭菜单"
-          onClick={() => drawer(false)}
-        />
-      )}
-      <aside className="rail">
-        <div className="console-mark" aria-hidden="true">
-          <svg width="34" height="32" viewBox="0 0 34 32" fill="currentColor">
-            <path d="M1 27 14 5h7L8 27zm11 0 12-20 3.5 6L19 27zm11 0 6.5-11L33 22l-3 5z" />
-          </svg>
-        </div>
-        {mobile && (
-          <button
-            className="drawer-shop"
-            ref={drawerShop}
-            onClick={() => show(active ? "switch" : "add")}
-          >
-            切换店铺
-          </button>
-        )}
-        <nav aria-label="工作区">
-          {sections.map(({ key, label, icon: Icon }) => (
-            <button
-              key={key}
-              disabled={!active && key !== "stores"}
-              aria-current={key === section.key ? "page" : undefined}
-              onClick={() => navigate(key)}
-            >
-              <Icon size={19} aria-hidden="true" />
-              {label}
-            </button>
-          ))}
-          <a href="/demo" className="demo-entry">
-            <PanelsTopLeft size={19} aria-hidden="true" />
-            演示工作台
-          </a>
-        </nav>
-      </aside>
-      <div className="workspace" inert={mobile}>
-        <header className="top">
-          <button
-            aria-expanded={mobile}
-            ref={menuToggle}
-            className="mobile icon"
-            aria-label="打开菜单"
-            onClick={() => drawer(true)}
-          >
-            <Menu size={19} />
-          </button>
-          <span className="console-name" translate="no">
-            ShopifyGEO
-          </span>
-          <button
-            className="switch-shop"
-            aria-label="切换店铺"
-            title={active?.domain}
-            onClick={() => show(active ? "switch" : "add")}
-          >
-            <span className="shopname">{active?.name ?? "添加第一家店铺"}</span>
-            <ChevronsUpDown aria-hidden="true" size={14} />
-          </button>
-          {settings ? (
-            <a
-              className="return-stores"
-              href="#stores"
-              aria-label="返回店铺列表"
-            >
-              返回店铺列表
-            </a>
-          ) : (
-            <span className="console-current">{heading}</span>
-          )}
-          <div className="spacer" />
-          <span className="user-label" title={email}>
-            {email}
-          </span>
-          <span aria-hidden="true" className="account-initial">
-            {name.slice(0, 1).toUpperCase()}
-          </span>
-          <button className="link" disabled={busy} onClick={logout}>
-            退出
-          </button>
-        </header>
+      <WorkspaceShell
+        menu={menu}
+        pages={commands}
+        current={section.key}
+        section={heading}
+        page={pageLabels[tab]}
+        settings={!!settings}
+        active={active}
+        shops={shops}
+        storeLink={link}
+        onSwitch={() => show(active ? "switch" : "add")}
+        navigate={navigate}
+        name={name}
+        email={email}
+        logout={logout}
+        busy={busy}
+      >
         <main
           id="workspace-main"
+          data-ui={tab === "sources" ? "" : undefined}
+          className={cn(
+            "w-full min-w-0 focus:outline-none",
+            tab === "sources" &&
+              "mx-auto flex max-w-[1440px] flex-col gap-5 px-8 pt-6 pb-12",
+          )}
           ref={main}
           tabIndex={-1}
           aria-labelledby={settings ? "settings-heading" : undefined}
         >
           {settings ? (
-            <div className="settings-head">
-              <div className="heading">
-                <div className="console-title">
-                  <h1 id="settings-heading">{settings.name}</h1>
-                  <small translate="no">{settings.domain}</small>
+            <div
+              data-ui=""
+              className="grid min-w-0 grid-cols-1 gap-4 text-foreground"
+            >
+              <div className="flex min-w-0 items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <h1
+                    id="settings-heading"
+                    title={settings.name}
+                    className="truncate text-xl font-semibold tracking-tight"
+                  >
+                    {settings.name}
+                  </h1>
+                  <p
+                    className="mt-1 truncate font-mono text-xs text-muted-foreground"
+                    translate="no"
+                    title={settings.domain}
+                  >
+                    {settings.domain}
+                  </p>
                 </div>
-                <button className="control" onClick={() => show("setup")}>
+                <Button
+                  variant="outline"
+                  className="text-[13px]"
+                  onClick={() => show("setup")}
+                >
+                  <Settings2 className="size-4 text-muted-foreground" />
                   应用设置
-                </button>
+                </Button>
               </div>
-              <nav className="settings-nav" aria-label="店铺设置">
+              <nav
+                className="flex gap-6 overflow-x-auto border-b"
+                aria-label="店铺设置"
+              >
                 {settingsPages.map(([key, label]) => (
                   <a
                     key={key}
                     href={"#" + key}
+                    className={cn(
+                      "flex h-10 shrink-0 items-center border-b-2 px-1 text-[13px] font-medium outline-offset-[-3px]",
+                      tab === key
+                        ? "border-highlight text-primary"
+                        : "border-transparent text-muted-foreground hover:text-foreground",
+                    )}
                     aria-current={tab === key ? "page" : undefined}
                   >
                     {label}
@@ -674,7 +646,11 @@ export default function Workspace({
           )}
           {settings && (
             <section
-              className="store-connections"
+              className={
+                tab === "sources"
+                  ? "min-w-0 text-foreground"
+                  : "store-connections"
+              }
               key={settings.id}
               aria-label="数据源设置"
             >
@@ -859,7 +835,7 @@ export default function Workspace({
             />
           )}
         </main>
-      </div>
+      </WorkspaceShell>
       <dialog
         ref={ref}
         onCancel={() => show(null)}

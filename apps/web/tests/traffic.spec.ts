@@ -283,23 +283,37 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
     await expect(
       page.getByRole("heading", { name: "Google 数据源" }),
     ).toBeVisible();
-    await expect(page.locator(".provider-card .badge")).toHaveCount(3);
-    await expect(page.locator(".provider-card .badge").first()).toHaveText(
-      "已连接",
-    );
-    await expect(page.locator(".resource .badge")).toHaveText([
-      /已连接|待配置/,
-      /已连接|待配置/,
-    ]);
-    const inspector = page.getByRole("region", { name: "数据源详情" });
-    const gaSource = page.locator(".source-select").last();
+    await expect(
+      page
+        .getByRole("table", { name: "本店数据源" })
+        .locator("[data-slot=badge]"),
+    ).toHaveCount(3);
+    await expect(
+      page
+        .getByRole("table", { name: "本店数据源" })
+        .locator("[data-slot=badge]")
+        .first(),
+    ).toHaveText("已连接");
+    await expect(
+      page
+        .getByRole("row")
+        .filter({ hasText: /Google Search Console|Google Analytics 4/ })
+        .locator("[data-slot=badge]"),
+    ).toHaveText([/已连接|待配置/, /已连接|待配置/]);
+    const inspector = page.getByRole("dialog", { name: "数据源详情" });
+    const gaSource = page.getByRole("button", {
+      name: "Google Analytics 4 详情",
+    });
     await gaSource.press("Enter");
-    await expect(gaSource).toHaveAttribute("aria-pressed", "true");
     await expect(inspector).toContainText("Google Analytics 4");
     await expect(inspector).toContainText("qa@example.test");
-    await page.locator(".source-select").first().click();
+    await page.keyboard.press("Escape");
+    await expect(gaSource).toBeFocused();
+    await page.getByRole("button", { name: "Shopify 详情" }).click();
     await expect(inspector).toContainText(domain);
     await expect(inspector).not.toContainText("qa@example.test");
+    await inspector.getByRole("button", { name: "关闭" }).click();
+    await expect(inspector).toBeHidden();
     const choose = page.getByRole("button", { name: "选择数据资源" });
     if (await choose.isEnabled()) {
       await page.route(
@@ -324,9 +338,13 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
       await siteField.selectOption("");
       await page.getByRole("button", { name: "取消", exact: true }).click();
       await expect(choose).toBeFocused();
-      await expect(page.locator(".resource").first()).toContainText(site);
+      await expect(
+        page.getByRole("row").filter({ hasText: "Google Search Console" }),
+      ).toContainText(site);
     }
-    await expect(page.locator(".store-connections summary")).toHaveCount(0);
+    await expect(
+      page.getByRole("region", { name: "数据源设置" }).locator("summary"),
+    ).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(390);
@@ -547,10 +565,12 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
     page.once("dialog", (dialog) => dialog.accept());
     await settings.getByRole("link", { name: "数据连接" }).click();
     await page.getByRole("button", { name: "断开 Google" }).click();
-    await expect(page.locator(".resource .badge")).toHaveText([
-      "未连接",
-      "未连接",
-    ]);
+    await expect(
+      page
+        .getByRole("row")
+        .filter({ hasText: /Google Search Console|Google Analytics 4/ })
+        .locator("[data-slot=badge]"),
+    ).toHaveText(["未连接", "未连接"]);
     for (const source of ["gsc", "ga"]) {
       const connect = page.getByRole("button", {
         name: "连接 " + source.toUpperCase(),
@@ -576,10 +596,12 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
     }
     if (process.env.SG_TMP) {
       await page.reload();
-      await expect(page.locator(".resource .badge")).toHaveText([
-        "未连接",
-        "未连接",
-      ]);
+      await expect(
+        page
+          .getByRole("row")
+          .filter({ hasText: /Google Search Console|Google Analytics 4/ })
+          .locator("[data-slot=badge]"),
+      ).toHaveText(["未连接", "未连接"]);
       await page.screenshot({
         path: process.env.SG_TMP + "/connections-mobile.png",
         fullPage: true,

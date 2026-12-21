@@ -1,4 +1,5 @@
 "use client";
+import { Plot } from "./Charts";
 import { useState, useEffect, type ReactNode } from "react";
 import { Download, Plus, SquarePen, ExternalLink } from "lucide-react";
 import { download } from "@/lib/csv";
@@ -138,9 +139,6 @@ function Trend({ r }: { r: Comparison }) {
   const values = periods
     .flatMap((s) => s.points.map((p) => p[key]))
     .filter((v): v is number => v != null);
-  const max = Math.max(1, ...values),
-    x = (i: number) => 43 + (i * 640) / (r.before.size - 1),
-    y = (n: number) => 173 - (145 * n) / max;
   return (
     <section>
       <div className="rs-flex">
@@ -165,67 +163,21 @@ function Trend({ r }: { r: Comparison }) {
         ))}
       </div>
       {values.length ? (
-        <svg
+        <Plot
+          variant="impact"
           className="im-chart"
-          viewBox="0 0 720 207"
-          role="img"
-          aria-label={
+          label={
             trendKeys.find((t) => t[0] === key)![1] +
             "，按周期第几天对齐，详见下方每日数值表"
           }
-        >
-          {[0, 0.5, 1].map((f) => (
-            <g key={f}>
-              <line
-                x1="43"
-                x2="683"
-                y1={y(max * f)}
-                y2={y(max * f)}
-                stroke="#dce4f3"
-              />
-              <text textAnchor="end" x="35" y={y(max * f) + 4}>
-                {Number((max * f).toPrecision(3))}
-              </text>
-            </g>
-          ))}
-          {periods.map(({ points }, j) => (
-            <g
-              key={j}
-              stroke={j ? "#315cea" : "#77879e"}
-              fill={j ? "#315cea" : "#77879e"}
-            >
-              {points.map((p, i) => {
-                const val = p[key],
-                  prev = points[i - 1]?.[key];
-                return val == null ? null : (
-                  <g key={p.day}>
-                    {prev != null && (
-                      <line
-                        x1={x(i - 1)}
-                        y1={y(prev)}
-                        x2={x(i)}
-                        y2={y(val)}
-                        strokeWidth={j ? 3 : 2}
-                        strokeDasharray={j ? "" : "5 4"}
-                      />
-                    )}
-                    <circle cx={x(i)} cy={y(val)} r={3}>
-                      <title>{p.day + " · " + val}</title>
-                    </circle>
-                  </g>
-                );
-              })}
-            </g>
-          ))}
-          {r.before.points.map((p, i) =>
-            i % Math.ceil(r.before.size / 7) === 0 ||
-            i === r.before.size - 1 ? (
-              <text key={p.day} textAnchor="middle" x={x(i)} y={197}>
-                D{i + 1}
-              </text>
-            ) : null,
-          )}
-        </svg>
+          categories={r.before.points.map((_, i) => "D" + (i + 1))}
+          lines={[1, 0].map((j) => ({
+            name: names[j],
+            dashed: j === 0,
+            dates: periods[j].points.map((p) => p.day),
+            values: periods[j].points.map((p) => p[key] ?? null),
+          }))}
+        />
       ) : (
         <p>暂无可绘制的日报。周期 CSV 只计入汇总。</p>
       )}

@@ -70,8 +70,7 @@
 .switch,
 .login .muted,
 .store-line,
-.policy,
-.real nav button {
+.policy {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -141,51 +140,8 @@
 .mobile-demo {
   display: none;
 }
-.real nav button {
-  width: 100%;
-  padding: 0 14px;
-  height: 41px;
-  margin-bottom: 4px;
-  border-radius: 8px;
-  color: #46546d;
-  gap: 12px;
-  font-weight: 500;
-}
-.real nav button[aria-current="page"] {
-  background: #ebf0ff;
-  color: var(--blue);
-  font-weight: 620;
-}
-.real nav button:hover {
-  background: #f4f6fc;
-}
-.real .profile span,
-.shopname,
-.shopname small,
-.real .profile small,
-.user-label {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.real .profile .icon {
-  margin-left: auto;
-  flex: none;
-}
 .real .bag {
   flex: none;
-}
-.real .crumb {
-  border: 0;
-  padding: 0;
-}
-.user-label {
-  color: var(--muted);
-  margin-right: 6px;
-}
-.real main {
-  max-width: 1210px;
 }
 .real .modal code {
   display: block;
@@ -445,10 +401,6 @@
   .login {
     padding: 32px 25px;
   }
-  .real .user-label {
-    max-width: 32vw;
-    font-size: 11px;
-  }
   .store-entry {
     padding: 15px;
   }
@@ -478,12 +430,6 @@
   }
   .real .policy {
     align-items: flex-start;
-  }
-  .real .top {
-    padding-right: 13px;
-  }
-  .real .top b {
-    white-space: nowrap;
   }
 }
 

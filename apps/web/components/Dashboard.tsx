@@ -29,6 +29,7 @@ import { Pages, Detail, PageIcon } from "./Pages";
 import { Sources } from "./Sources";
 import { createDraft, Editor, Plan, taskKey, type Task } from "./Plan";
 
+import { useCommandShortcut, type NavItem } from "./navigation";
 const nav = [
   ["overview", "数据概览", LayoutDashboard, "工作台"],
   ["seo", "搜索表现", ChartNoAxesCombined, "分析"],
@@ -37,7 +38,7 @@ const nav = [
   ["ideas", "内容机会", Lightbulb, "内容管理"],
   ["plan", "内容计划", SquarePen, "内容管理"],
   ["sources", "数据源连接", Plug, "店铺设置"],
-] as const;
+] as const satisfies readonly NavItem[];
 type View = (typeof nav)[number][0];
 type Overlay = "help" | "search" | "shop" | "editor" | "detail" | null;
 export default function Dashboard() {
@@ -86,6 +87,10 @@ export default function Dashboard() {
       notice("无法保存，请检查本机浏览器存储空间或权限。");
     }
   }
+  useCommandShortcut(() => {
+    search("");
+    open("search");
+  });
   useEffect(() => {
     function route() {
       show(nav.find((n) => n[0] === location.hash.slice(1))?.[0] ?? "overview");
@@ -93,15 +98,6 @@ export default function Dashboard() {
       open(null);
     }
     function keys(e: KeyboardEvent) {
-      if (
-        (e.metaKey || e.ctrlKey) &&
-        e.key.toLowerCase() === "k" &&
-        !box.current?.open
-      ) {
-        e.preventDefault();
-        search("");
-        open("search");
-      }
       if (e.key === "Escape") drawer(false);
     }
     route();

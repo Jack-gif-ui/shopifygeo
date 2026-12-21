@@ -1,6 +1,8 @@
 import { useState } from "react";
 import {
   ChevronDown,
+  CalendarDays,
+  Sparkles,
   ArrowUpRight,
   ArrowDownRight,
   MousePointerClick,
@@ -24,16 +26,7 @@ export function Provider({ index }: { index: number }) {
   return (
     <span className="provider">
       {index === 3 ? (
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
-          <path
-            fill="#4778ed"
-            d="M10 1Q11 10 20 11Q11 12 10 22Q9 12 0 11Q9 10 10 1"
-          />
-          <path
-            fill="#9a71ef"
-            d="M19 0Q19 5 24 5Q19 5 19 10Q19 5 14 5Q19 5 19 0"
-          />
-        </svg>
+        <Sparkles className="size-4 text-primary" aria-hidden />
       ) : (
         <img
           width="17"
@@ -51,35 +44,31 @@ const metrics = [
     key: "clicks",
     title: "Google 搜索点击",
     Icon: MousePointerClick,
-    color: "#4065ef",
     desc: "Google 网页搜索点击总量，包含 AI 搜索点击。",
   },
   {
     key: "aiImpressions",
     title: "AI 搜索曝光",
     Icon: Eye,
-    color: "#8661ed",
     desc: "Google AI Overviews 和 AI Mode 的合计曝光。",
   },
   {
     key: "cites",
     title: "AI 引用次数",
     Icon: Quote,
-    color: "#0aa895",
     desc: "四个渠道的模拟回答中引用店铺 URL 的次数。",
   },
   {
     key: "revenue",
     title: "关联销售额",
     Icon: Wallet,
-    color: "#ef9737",
     desc: "以该页面作为落地页的会话内成交收入（USD），不代表 AI 带来的增量。",
   },
 ] as const;
 export function Metrics({ now, before }: { now: Report; before: Report }) {
   return (
     <div className="metrics">
-      {metrics.map(({ key, title, Icon, color, desc }) => {
+      {metrics.map(({ key, title, Icon, desc }) => {
         const delta = change(now.total[key], before.total[key]) ?? 0;
         const chunk = Math.ceil(now.period.length / 15);
         const samples = Array.from(
@@ -94,7 +83,7 @@ export function Metrics({ now, before }: { now: Report; before: Report }) {
             <h2>
               <span
                 className="tint"
-                style={{ background: color + "15", color }}
+                style={{ background: "var(--accent)", color: "var(--primary)" }}
               >
                 <Icon size={17} />
               </span>
@@ -123,7 +112,7 @@ export function Metrics({ now, before }: { now: Report; before: Report }) {
               </span>{" "}
               较上期
             </div>
-            <Spark values={samples} color={color} />
+            <Spark values={samples} />
           </section>
         );
       })}
@@ -184,7 +173,7 @@ export function Analytics({
               onClick={() => hide(hidden === i ? -1 : i)}
               aria-pressed={hidden !== i}
             >
-              <i style={{ background: colors[i] }} />
+              <i style={{ background: "var(--chart-" + (i + 1) + ")" }} />
               {name}
             </button>
           ))}
@@ -269,18 +258,7 @@ export function Period({
 }) {
   return (
     <label className="control select">
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        aria-hidden="true"
-      >
-        <rect x="3" y="5" width="18" height="16" rx="3" />
-        <path d="M7 2v6M17 2v6M3 11h18" />
-      </svg>
+      <CalendarDays className="size-4" aria-hidden />
       最近 {days} 天<ChevronDown size={14} />
       <select
         aria-label="时间范围"
