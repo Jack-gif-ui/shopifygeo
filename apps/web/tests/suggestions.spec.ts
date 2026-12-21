@@ -14,6 +14,28 @@ test("HeyIce suggestions group signals, filter, work with keyboard, simulate pla
       path: "/private/tmp/sg-suggestions.png",
       fullPage: true,
     });
+  const disclosure = panel.getByRole("button", { name: /优先级与数据限制/ });
+  await disclosure.click();
+  await expect(panel.getByText(/P1 包括/)).toBeVisible();
+  await disclosure.press("Enter");
+  await expect(panel.getByText(/P1 包括/)).toBeHidden();
+
+  const all = panel.getByRole("tab", { name: /全部/ });
+  await all.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(panel.getByRole("tab", { name: /P1/ })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(panel.locator("article").first()).toContainText("P1");
+  await all.click();
+  const batch = panel.getByRole("button", { name: /模拟批量加入/ });
+  await expect(batch).toBeDisabled();
+  await expect(batch).toHaveCSS("opacity", "1");
+  await panel.getByRole("button", { name: "选择可见未加入项" }).click();
+  await expect(batch).toBeEnabled();
+  await all.click();
+  await expect(batch).toBeDisabled();
   await page.getByRole("combobox", { name: "来源" }).selectOption("monitor");
   const card = panel.locator("article");
   await expect(card).toHaveCount(1);

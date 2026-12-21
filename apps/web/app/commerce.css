@@ -1,6 +1,5 @@
 .commerce .rs-hero {
-  background:
-    radial-gradient(ellipse at 88% 0%, #146979, transparent 66%), #101c3e;
+  background: var(--primary);
 }
 .commerce .rs-stats strong {
   font-size: clamp(20px, 2.6cqi, 30px);
@@ -12,7 +11,7 @@
 .commerce .co-events {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  background: #f4f8fc;
+  background: var(--sidebar);
   border-radius: 12px;
   padding: 16px 0;
   row-gap: 16px;
@@ -21,7 +20,7 @@
   display: grid;
   gap: 3px;
   padding: 0 20px;
-  border-left: 1px solid #d9e3f3;
+  border-left: 1px solid var(--border);
 }
 .co-events > div:first-child {
   border: 0;
@@ -36,7 +35,7 @@
 }
 .commerce .rs-grid .co-sub {
   background: #f0f7f9;
-  color: #244463;
+  color: var(--foreground);
 }
 .commerce .rs-grid .co-sub th:first-child {
   padding-left: 26px;

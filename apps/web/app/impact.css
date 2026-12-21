@@ -1,5 +1,5 @@
 .im .rs-hero a {
-  border: 1px solid #8bacef;
+  border: 1px solid var(--highlight);
   padding: 9px 13px;
   border-radius: 10px;
   color: white;
@@ -34,8 +34,8 @@
   font-size: 13px;
 }
 .im-periods div + div {
-  border-color: #365deb;
-  color: #2450c9;
+  border-color: var(--highlight);
+  color: var(--highlight);
 }
 .im-periods em {
   font-style: normal;
@@ -47,7 +47,7 @@
 }
 .im-metrics > div {
   border-radius: 14px;
-  border: 1px solid #dce5f4;
+  border: 1px solid var(--border);
   padding: 18px;
   background: white;
 }
@@ -63,8 +63,8 @@
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
-  background: #ecf2ff;
-  border-color: #d0dfff;
+  background: var(--muted);
+  border-color: var(--border);
 }
 .im-tip > div:first-child {
   flex: 1 1 360px;
@@ -115,7 +115,7 @@
 }
 .im-count {
   font-size: 26px;
-  color: #2e53cb;
+  color: var(--highlight);
   font-weight: 650;
 }
 .im-proof {
@@ -123,7 +123,7 @@
   overflow: auto;
 }
 .im-proof div {
-  border-top: 1px solid #e3e9f4;
+  border-top: 1px solid var(--border);
   padding: 10px 0;
 }
 .im h3 {

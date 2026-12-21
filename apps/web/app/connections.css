@@ -1,7 +1,7 @@
 .store-entry .manage-store {
-  color: #254dcc;
-  border-color: #cfdcff;
-  background: #f5f8ff;
+  color: var(--highlight);
+  border-color: var(--border);
+  background: var(--sidebar);
 }
 .store-connections {
   min-width: 0;
@@ -11,12 +11,12 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .store-entry .manage-store:hover {
-  background: #e6eeff;
-  border-color: #99b3ff;
+  background: var(--muted);
+  border-color: var(--highlight);
 }
 .store-connections :is(a, button):focus-visible,
 .directory :is(a, button):focus-visible {
-  outline: 3px solid #3156df;
+  outline: 3px solid var(--ring);
   outline-offset: 3px;
 }
 .store-connections .service-settings {
@@ -67,7 +67,7 @@
 }
 .period-options {
   padding: 3px;
-  background: #f2f5fa;
+  background: var(--muted);
   border-radius: 9px;
   gap: 2px;
 }
@@ -81,7 +81,7 @@
   text-decoration: none;
 }
 .recon-cards button:hover {
-  border-color: #94acfa;
+  border-color: var(--highlight);
 }
 .recon-cards span {
   font-variant-numeric: tabular-nums;
@@ -180,13 +180,13 @@
   background: white;
 }
 .rule-toggle input:checked {
-  background: #3156df;
+  background: var(--primary);
 }
 .rule-toggle input:checked::before {
   justify-self: end;
 }
 .rule-toggle:hover {
-  color: #254bc3;
+  color: var(--highlight);
 }
 .rule-limit {
   display: flex;
@@ -263,12 +263,12 @@
   color: #425578;
 }
 .service-list button:hover {
-  background: #f5f8fc;
+  background: var(--sidebar);
 }
 .service-list button[aria-pressed="true"] {
-  background: #eff4ff;
-  border-color: #bfd2ff;
-  color: #214bc8;
+  background: var(--muted);
+  border-color: var(--input);
+  color: var(--highlight);
 }
 .service-list button > span:first-of-type {
   flex: 1;
@@ -286,7 +286,7 @@
   color: #08765a;
 }
 .service-info {
-  background: #f6f8fc;
+  background: var(--sidebar);
   border-radius: 12px;
   padding: 18px 22px;
 }
@@ -371,7 +371,7 @@
 .preview-results .empty {
   color: #52627a;
   padding: 24px 12px;
-  background: #f7f9fc;
+  background: var(--sidebar);
   border-radius: 10px;
   margin: 18px auto 0 !important;
 }

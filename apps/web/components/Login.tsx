@@ -1,4 +1,5 @@
 "use client";
+import { Wordmark } from "./Wordmark";
 import { useState, type FormEvent } from "react";
 import {
   Eye,
@@ -80,8 +81,7 @@ export default function Login({ expired }: { expired: boolean }) {
       <div className="auth-frame">
         <section className="welcome">
           <div className="brand">
-            <img src="/icon.svg" width="34" height="34" alt="" />
-            ShopifyGEO
+            <Wordmark />
           </div>
           <div>
             <span className="eyebrow">SHOPIFY · SEO & GEO</span>

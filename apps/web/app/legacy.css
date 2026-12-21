@@ -1,9 +1,10 @@
+/* Compatibility names used by the legacy modules. */
 :root {
-  --ink: #19233b;
-  --legacy-muted: #6d7a92;
-  --stroke: #e3e8f0;
-  --blue: #365deb;
-  --bg: #f6f8fc;
+  --ink: var(--foreground);
+  --legacy-muted: var(--muted-foreground);
+  --stroke: var(--border);
+  --blue: var(--primary);
+  --bg: var(--color-zinc-50);
 }
 body {
   font-size: 14px;
@@ -26,7 +27,7 @@ select {
 :focus-visible,
 .select:focus-within,
 .upload:focus-within {
-  outline: 3px solid #91b6ff;
+  outline: 3px solid var(--ring);
   outline-offset: 2px;
 }
 main:focus {
@@ -115,9 +116,6 @@ h2,
   letter-spacing: -0.85px;
   padding-left: 9px;
 }
-.brand span span {
-  color: var(--blue);
-}
 .shop {
   border: 1px solid var(--stroke);
   border-radius: 10px;
@@ -184,11 +182,11 @@ nav a:hover,
 .result:hover,
 .shop:hover,
 .pills button:hover {
-  background: #f4f6fc;
+  background: var(--sidebar);
 }
 nav a[aria-current] {
-  background: #ebf0ff;
-  color: #3059e8;
+  background: var(--accent);
+  color: var(--foreground);
   font-weight: 650;
 }
 nav a[aria-current] svg {
@@ -211,8 +209,8 @@ nav small {
 }
 .profile > div {
   border-radius: 50%;
-  background: #e8eaff;
-  color: #4c51c4;
+  background: var(--muted);
+  color: var(--highlight);
   font-weight: 700;
   font-size: 12px;
   padding: 8px;
@@ -260,7 +258,7 @@ nav small {
   font-size: 13px;
   color: var(--legacy-muted);
   padding: 7px 9px;
-  background: #f8f9fc;
+  background: var(--sidebar);
   border: 1px solid var(--stroke);
   border-radius: 8px;
 }
@@ -273,7 +271,7 @@ nav small {
 .field:hover,
 .group-btn button:hover {
   border-color: #c3cde1;
-  background: #f9fbff;
+  background: var(--sidebar);
 }
 kbd {
   font: 11px "Inter Variable";
@@ -288,7 +286,7 @@ kbd {
   width: 185px;
 }
 .searchbox:focus-within {
-  border-color: #92aafa;
+  border-color: var(--highlight);
 }
 main {
   max-width: 1660px;
@@ -374,13 +372,11 @@ p {
 .primary {
   background: var(--blue);
   color: white;
-  box-shadow:
-    0 2px 5px #2e54e01f,
-    inset 0 1px 1px #ffffff40;
-  border: 1px solid #3156df;
+  box-shadow: none;
+  border: 1px solid var(--highlight);
 }
 .primary:hover {
-  background: #244add;
+  background: var(--highlight);
 }
 .select,
 .upload {
@@ -435,7 +431,7 @@ p {
 .metric strong,
 .channel strong,
 .donut strong {
-  color: #15213c;
+  color: var(--foreground);
   display: block;
   font-weight: 670;
   font-size: clamp(24px, 2.12vw, 34px);
@@ -456,7 +452,7 @@ p {
   right: -22px;
   width: 175px;
   z-index: 3;
-  background: #1a2742;
+  background: var(--primary);
   color: white;
   font-size: 12px;
   font-weight: 400;
@@ -505,7 +501,7 @@ p {
   min-height: 32px;
 }
 .group-btn {
-  background: #f1f4f9;
+  background: var(--muted);
   padding: 3px;
   border-radius: 8px;
 }
@@ -626,8 +622,8 @@ thead button:hover {
 }
 .pills button[aria-pressed="true"],
 .tag {
-  color: #375ee5;
-  background: #ebf0ff;
+  color: var(--highlight);
+  background: var(--muted);
   border-color: transparent;
 }
 .scroll {
@@ -652,7 +648,7 @@ th {
 thead th {
   position: sticky;
   top: 0;
-  background: #f8f9fc;
+  background: var(--sidebar);
 }
 th,
 td {
@@ -691,7 +687,7 @@ th:last-child {
   color: #99a6bc;
 }
 tbody tr:hover {
-  background: #fafbff;
+  background: var(--sidebar);
 }
 .page-link {
   gap: 12px;
@@ -699,8 +695,8 @@ tbody tr:hover {
   max-width: 100%;
 }
 .pageicon {
-  background: #edf2ff;
-  color: #4366e7;
+  background: var(--muted);
+  color: var(--highlight);
   width: 33px;
   height: 34px;
 }
@@ -709,8 +705,8 @@ tbody tr:hover {
   color: #14997e;
 }
 .pageicon.collection {
-  background: #f2ecff;
-  color: #845bdf;
+  background: var(--muted);
+  color: var(--highlight);
 }
 .page-title {
   min-width: 0;
@@ -757,7 +753,7 @@ tbody tr:hover {
     box-shadow: 1px 0 var(--stroke);
   }
   .pages thead th:first-child {
-    background: #f8f9fc;
+    background: var(--sidebar);
   }
   .pages .pageicon {
     display: none;
@@ -770,7 +766,7 @@ tbody tr:hover {
   border-color: var(--blue);
 }
 .channel:hover {
-  background: #fafcff;
+  background: var(--sidebar);
 }
 .inner {
   padding: 22px;
@@ -879,7 +875,7 @@ dialog::backdrop {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  background: #f5f7fc;
+  background: var(--sidebar);
   border-radius: 10px;
   padding: 17px;
   margin: 15px 0 20px;

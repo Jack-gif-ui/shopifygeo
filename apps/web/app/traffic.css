@@ -55,7 +55,7 @@
 .tr-kpis article:nth-child(2) strong,
 .tr-kpis article:nth-child(3) strong,
 .tr-detail a {
-  color: #3154d7;
+  color: var(--highlight);
 }
 .tr-kpis h2 {
   font-size: 14px;
@@ -92,8 +92,8 @@
   border-radius: 8px;
 }
 .tr-toolbar button[aria-pressed="true"] {
-  color: #2d51ce;
-  background: #edf2ff;
+  color: var(--highlight);
+  background: var(--muted);
 }
 .tr-hint {
   padding: 14px 20px;
@@ -121,7 +121,7 @@
 }
 .tr-detail thead th:first-child {
   z-index: 2;
-  background: #f8f9fc;
+  background: var(--sidebar);
 }
 .tr-detail th a,
 .tr-detail th small {
@@ -148,7 +148,7 @@
   color: #53647e;
 }
 .traffic :focus-visible {
-  outline: 2px solid #2858db;
+  outline: 2px solid var(--ring);
 }
 @media (max-width: 1050px) {
   .tr-kpis {
@@ -190,7 +190,7 @@
   min-width: 0;
 }
 .recon :is(button, summary, input):focus-visible {
-  outline: 2px solid #3154d7;
+  outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
 .recon-period {
@@ -200,7 +200,7 @@
   color: #52627a;
 }
 .recon-period .link[aria-pressed="true"] {
-  color: #2346c5;
+  color: var(--highlight);
   text-decoration: underline;
   text-underline-offset: 5px;
 }
@@ -219,9 +219,9 @@
   border: 1px solid var(--stroke);
 }
 .recon-cards button[aria-pressed="true"] {
-  background: #f1f5ff;
-  border-color: #3154d7;
-  color: #2346c5;
+  background: var(--sidebar);
+  border-color: var(--highlight);
+  color: var(--highlight);
 }
 .recon-cards span {
   font-size: 16px;
@@ -281,5 +281,5 @@
   font-variant-numeric: tabular-nums;
 }
 .recon-result b {
-  color: #2649be;
+  color: var(--highlight);
 }

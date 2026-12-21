@@ -2,7 +2,7 @@
   color: white;
   padding: 9px 12px;
   border-radius: 9px;
-  border: 1px solid #8da4e9;
+  border: 1px solid var(--highlight);
 }
 .au .rs-grid {
   max-height: 680px;
@@ -17,8 +17,8 @@
   max-width: 100%;
 }
 .au .rs-grid tr.au-active {
-  background: #eef4ff;
-  box-shadow: inset 3px 0 #3c5def;
+  background: var(--muted);
+  box-shadow: inset 3px 0 var(--primary);
 }
 .au :is(legend, h2) small {
   display: inline;
@@ -53,7 +53,7 @@
   color: #b53630;
 }
 .au-stats > div:first-child b {
-  color: #264dcb;
+  color: var(--highlight);
 }
 .au-tag {
   display: inline-block;
@@ -77,14 +77,14 @@
   background: #fff3d7;
 }
 .au-3 {
-  color: #3354ab;
-  background: #edf2ff;
+  color: var(--highlight);
+  background: var(--muted);
 }
 .au .au-compare {
-  background: #e9f1ff;
+  background: var(--muted);
   border-radius: 9px;
   padding: 10px 15px;
-  color: #284995;
+  color: var(--foreground);
 }
 .au-finding {
   display: flex;
@@ -98,11 +98,11 @@
   margin: 4px 0;
 }
 .au-finding p {
-  color: #1f3055;
+  color: var(--foreground);
 }
 .au-facts {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  background: #f5f8fc;
+  background: var(--sidebar);
   border-radius: 12px;
   padding: 15px 18px;
   font-size: 13px;

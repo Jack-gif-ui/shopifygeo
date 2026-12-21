@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid #91abf1;
+  border: 1px solid var(--highlight);
   border-radius: 9px;
   padding: 10px 14px;
   color: white;
@@ -13,7 +13,7 @@
 :is(.gsc, .commerce) .rs-tools input[type="checkbox"] {
   width: 17px;
   min-height: 17px;
-  accent-color: #3158e3;
+  accent-color: var(--primary);
 }
 :is(.gsc, .commerce) fieldset label {
   min-width: 0;
@@ -39,7 +39,7 @@
 .gsc-signals button {
   padding: 14px;
   border-radius: 11px;
-  border: 1px solid #dae3f0;
+  border: 1px solid var(--input);
   color: #314262;
   font-weight: 600;
   text-align: left;
@@ -55,13 +55,13 @@
 }
 .gsc-signals button:hover,
 .gsc-signals button[aria-pressed="true"] {
-  border-color: #7393ff;
-  color: #254bda;
-  background: #f0f5ff;
+  border-color: var(--highlight);
+  color: var(--highlight);
+  background: var(--sidebar);
 }
 :is(.gsc, .commerce) .rs-grid {
   border-radius: 10px;
-  border: 1px solid #e0e6f2;
+  border: 1px solid var(--border);
 }
 :is(.gsc, .commerce) .rs-grid table {
   width: 100%;
@@ -75,13 +75,13 @@
   padding: 13px 12px;
   white-space: nowrap;
   text-align: right;
-  border-bottom: 1px solid #e9eef7;
+  border-bottom: 1px solid var(--border);
   font-variant-numeric: tabular-nums;
 }
 :is(.gsc, .commerce) .rs-grid thead th {
   position: sticky;
   top: 0;
-  background: #f6f8fd;
+  background: var(--sidebar);
   color: #475b7c;
   font-weight: 600;
   z-index: 1;
@@ -99,7 +99,7 @@
   position: static;
 }
 :is(.gsc, .commerce) .rs-grid tbody tr:hover {
-  background: #f8faff;
+  background: var(--sidebar);
 }
 :is(.gsc, .commerce) .rs-grid button {
   text-align: left;
@@ -112,7 +112,7 @@
   padding: 28px 12px;
   text-align: center;
   color: #586888;
-  background: #f6f8fc;
+  background: var(--sidebar);
   border-radius: 10px;
 }
 :is(.gsc, .commerce) .gsc-up {

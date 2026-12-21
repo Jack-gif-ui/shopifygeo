@@ -42,7 +42,7 @@
 }
 .watch-modes [aria-pressed="true"] {
   background: white;
-  color: #304fde;
+  color: var(--highlight);
   box-shadow: 0 1px 3px #2539741c;
 }
 .watch-stats {
@@ -121,7 +121,7 @@
 .watch-empty svg {
   color: var(--blue);
   margin: 0 auto 14px;
-  background: #eef2ff;
+  background: var(--muted);
   border-radius: 18px;
   width: 56px;
   height: 56px;
@@ -170,7 +170,7 @@
   margin: 15px 0;
   border: 1px solid var(--stroke);
   border-radius: 12px;
-  background: #f8faff;
+  background: var(--sidebar);
 }
 .watch :is(fieldset, label, select) {
   min-width: 0;
@@ -203,8 +203,8 @@
   gap: 8px;
 }
 .watch-picks label:has(:checked) {
-  border-color: #98afff;
-  background: #f5f8ff;
+  border-color: var(--highlight);
+  background: var(--sidebar);
 }
 .watch legend {
   margin-bottom: 7px;
@@ -256,7 +256,7 @@
 }
 .watch-body a {
   margin-top: 8px;
-  color: #2753cd;
+  color: var(--highlight);
 }
 .watch-body a b {
   flex: none;

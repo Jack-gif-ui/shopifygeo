@@ -1,12 +1,6 @@
 /* Signed-in workspace. Keep the sample dashboards independent. */
 .real {
-  --ink: #17243b;
-  --legacy-muted: #596b83;
-  --stroke: #dce4ef;
-  --blue: #125bd4;
-  --blue-hover: #0849b5;
-  --bg: #f4f7fb;
-  --selected: #edf5ff;
+  --selected: var(--accent);
   background: var(--background);
   min-height: 100dvh;
   font-size: 13px;
@@ -86,20 +80,20 @@
   border-color: var(--blue);
 }
 .real .primary:not(.danger):hover:not(:disabled) {
-  background: var(--blue-hover);
+  background: var(--highlight);
 }
 .real .control:hover:not(:disabled) {
-  border-color: #87ace5;
-  background: #f4f8ff;
+  border-color: var(--input);
+  background: var(--sidebar);
   color: var(--blue);
 }
 .real .store-entry .manage-store {
   color: var(--blue);
-  border-color: #a8c3ee;
-  background: #f4f8ff;
+  border-color: var(--input);
+  background: var(--sidebar);
 }
 .real .store-entry .manage-store:hover {
-  background: #e3efff;
+  background: var(--accent);
 }
 .real .badge {
   border-radius: 3px;
@@ -111,11 +105,10 @@
 }
 .real :is(.service-list button, .recon-cards button)[aria-pressed="true"] {
   background: var(--selected);
-  border-color: #87b5fc;
+  border-color: var(--highlight);
   color: var(--blue);
 }
 .real .ov {
-  --accent: var(--blue);
   --sub: var(--legacy-muted);
   gap: 14px;
 }
@@ -279,14 +272,14 @@
   color: var(--legacy-muted);
 }
 .real .rs-hero a {
-  color: var(--blue);
+  color: var(--muted-foreground);
   background: none;
   font-weight: 500;
   font-size: 13px;
   padding: 0;
 }
 .real .rs-hero a:hover {
-  text-decoration: underline;
+  color: var(--foreground);
 }
 .real
   :is(
@@ -305,9 +298,6 @@
     .ice-strip,
     .ice-info,
     .ice-proposal,
-    .sg-levels button,
-    .suggestions article,
-    .sg-empty,
     .gsc-signals button,
     .rs-grid,
     .gsc-empty,

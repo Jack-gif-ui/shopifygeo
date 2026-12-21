@@ -1,4 +1,5 @@
 "use client";
+import { Wordmark } from "./Wordmark";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   LayoutDashboard,
@@ -192,10 +193,7 @@ export default function Dashboard() {
       )}
       <aside className="rail">
         <div className="brand">
-          <img src="/icon.svg" alt="" width="32" height="32" />
-          <span>
-            Shopify<span>GEO</span>
-          </span>
+          <Wordmark compact={collapsed} />
         </div>
         <button
           className="shop"

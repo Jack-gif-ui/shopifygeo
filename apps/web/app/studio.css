@@ -28,7 +28,7 @@
 .ice-top > a:last-child,
 .ice-strip a {
   margin-left: auto;
-  color: #3153cf;
+  color: var(--muted-foreground);
   font-weight: 550;
 }
 .ice-logo {
@@ -36,7 +36,7 @@
   letter-spacing: -1px;
   font-weight: 800;
   color: var(--ink);
-  border-right: 1px solid #d6ddee;
+  border-right: 1px solid var(--input);
   padding-right: 16px;
 }
 .ice-logo span {
@@ -52,13 +52,13 @@
   container-type: inline-size;
 }
 .ice a {
-  color: #2852cc;
+  color: var(--muted-foreground);
 }
 .ice a:hover {
   text-decoration: underline;
 }
 .ice :focus-visible {
-  outline: 3px solid #81a7ff;
+  outline: 3px solid var(--ring);
   outline-offset: 2px;
 }
 .ice :is(p, small) {
@@ -83,16 +83,14 @@
 .ice-banner {
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at 91% 86%, #374fc0, transparent 54%),
-    linear-gradient(105deg, #0a1125, #142451 69%, #1a2654);
+  background: var(--primary);
   color: white;
   overflow: hidden;
   border-radius: 20px;
   padding: 34px 38px;
 }
 .ice-banner span {
-  color: #a7c8ff;
+  color: var(--color-zinc-200);
   letter-spacing: 2.8px;
   font-size: 11px;
   font-weight: 700;
@@ -102,11 +100,11 @@
   margin: 10px 0 2px;
 }
 .ice-banner p {
-  color: #d7e3ff;
+  color: var(--color-zinc-200);
   font-size: 14px;
 }
 .ice-banner button {
-  color: #182443;
+  color: var(--foreground);
   background: white;
   font-weight: 620;
   padding: 10px 17px;
@@ -124,13 +122,13 @@
 }
 .ice-strip,
 .ice-info {
-  background: #ebf1ff;
-  border: 1px solid #dce6ff;
+  background: var(--muted);
+  border: 1px solid var(--border);
   padding: 16px 20px;
   border-radius: 12px;
 }
 .ice-info {
-  color: #2c4390;
+  color: var(--foreground);
   position: sticky;
   top: 68px;
   z-index: 2;
@@ -154,8 +152,8 @@
   padding: 10px 15px;
 }
 .ice-nav button[aria-pressed="true"] {
-  background: #e1eaff;
-  color: #2147c1;
+  background: var(--accent);
+  color: var(--highlight);
 }
 .ice-sub {
   margin-top: 4px;
@@ -176,8 +174,8 @@
 }
 .ice-chip {
   font-size: 12px;
-  color: #284ec9;
-  background: #ebf1ff;
+  color: var(--highlight);
+  background: var(--muted);
   padding: 4px 9px;
   border-radius: 6px;
   font-weight: 570;
@@ -199,12 +197,12 @@
   margin: 0 0 10px;
 }
 .ice-idea small {
-  border-left: 2px solid #96adf9;
+  border-left: 2px solid var(--highlight);
   padding-left: 9px;
   margin-right: 10px;
 }
 .ice-idea:hover {
-  border-color: #b7c6f3;
+  border-color: var(--input);
 }
 .ice-grid {
   display: grid;
@@ -298,7 +296,7 @@
   gap: 5px;
   flex-wrap: wrap;
   margin: 7px 0;
-  background: #f1f5fc;
+  background: var(--muted);
   padding: 5px;
   border-radius: 8px;
 }
@@ -346,7 +344,7 @@
   color: #a83214;
 }
 .ice-proposal {
-  background: #f5f8ff;
+  background: var(--sidebar);
   padding: 15px;
   border-radius: 10px;
 }
@@ -388,7 +386,7 @@
 }
 @container (max-width:480px) {
   .ice-banner {
-    background: linear-gradient(115deg, #091124, #2e4197);
+    background: var(--primary);
   }
   .ice-chain {
     top: 40%;

@@ -2,7 +2,12 @@
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
-  ChevronDown,
+  ChevronRight,
+  ArrowUpRight,
+  ListChecks,
+  Search,
+  ListFilter,
+  CheckCheck,
   Download,
   RefreshCw,
   ClipboardList,
@@ -18,6 +23,11 @@ import { example } from "@/lib/suggestions-demo";
 import { range } from "@/lib/commerce";
 import { download } from "@/lib/csv";
 import type { suggestions } from "@/lib/server/suggestions";
+import { Collapsible } from "radix-ui";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 import type { Task } from "./Plan";
 
 type Data = NonNullable<Awaited<ReturnType<typeof suggestions>>>;
@@ -33,6 +43,20 @@ const links = {
   gsc: "#gsc",
   monitor: "#monitor",
 };
+const priorityDots = ["", "bg-dot-urgent", "bg-dot-warning", "bg-dot-info"];
+
+function CoverageDot({ value }: { value: string }) {
+  const days = value.match(/(\d+)\/(\d+) 天/);
+  const partial = days && Number(days[1]) < Number(days[2]);
+  const tone =
+    /未绑定|受限/.test(value) || partial
+      ? "bg-dot-warning"
+      : /(?:^|· )0[ /]/.test(value)
+        ? "bg-dot-info"
+        : "bg-dot-success";
+  return <span aria-hidden className={cn("size-1.5 rounded-full", tone)} />;
+}
+
 const keys = Object.keys(sources) as Source[];
 const unique = (r: Item) => Array.from(new Set(r.reasons.map((f) => f.source)));
 async function request(
@@ -208,39 +232,56 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
     ]);
   }
   return (
-    <div className="rs suggestions">
-      <div className="rs-hero">
+    <div
+      data-ui=""
+      className="suggestions grid min-w-0 grid-cols-1 gap-4 text-[13px] text-foreground tabular-nums"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span>{id ? "SHOPIFYGEO · 内容中心" : "HEYICE · 模拟数据"}</span>
-          <h1>优化建议</h1>
-          <p>每页合并为一条建议，按优先级查看依据，再加入内容计划。</p>
+          {!id && (
+            <span className="text-xs font-medium text-muted-foreground">
+              HEYICE · 模拟数据
+            </span>
+          )}
+          <h1 className="text-xl font-semibold tracking-tight">优化建议</h1>
+          <p className="mt-1 text-muted-foreground">
+            每页合并为一条建议，按优先级查看依据，再加入内容计划。
+          </p>
         </div>
-        <a href={id ? "/heyice/suggestions" : "/#suggestions"}>
-          {id ? "查看 HeyIce 案例" : "进入工作台"} <ArrowRight size={15} />
+        <a
+          className="sg-link"
+          href={id ? "/heyice/suggestions" : "/#suggestions"}
+        >
+          {id ? "查看 HeyIce 案例" : "进入工作台"}{" "}
+          <ArrowRight className="size-3" />
         </a>
       </div>
-      <div role="status" className="rs-msg">
+      <div role="status" className="text-xs text-muted-foreground empty:hidden">
         {busy ? "正在核对店铺数据…" : notice}
       </div>
       {error && (
-        <div className="rs-msg" role="alert">
+        <div role="alert" className="text-sm text-destructive">
           {error}
         </div>
       )}
       {data === null ? (
-        <section>
-          <h2>请先连接 Shopify 店铺</h2>
-          <p>绑定后即可读取这家店铺已保存的分析记录。</p>
-          <a className="rs-link" href="#sources">
-            前往店铺管理 →
-          </a>
+        <section className="sg-panel flex flex-col items-center gap-2 py-10 text-center">
+          <h2 className="text-sm font-medium">请先连接 Shopify 店铺</h2>
+          <p className="text-muted-foreground">
+            绑定后即可读取这家店铺已保存的分析记录。
+          </p>
+          <Button size="sm" variant="outline" asChild>
+            <a href="#sources">
+              前往店铺管理 <ArrowRight className="size-3" />
+            </a>
+          </Button>
         </section>
       ) : (
-        <section>
-          <div className="rs-flex">
-            <h2>分析范围</h2>
-            <label>
-              近期数据　
+        <section className="sg-panel">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="mr-auto text-sm font-medium">分析范围</h2>
+            <label className="sg-label">
+              近期数据
               <select
                 disabled={busy}
                 value={days}
@@ -253,107 +294,187 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                 ))}
               </select>
             </label>
-            <button
-              className="rs-btn"
+            <Button
+              size="sm"
+              variant="outline"
               disabled={busy}
               onClick={() => refresh(days)}
             >
-              <RefreshCw size={15} />
+              <RefreshCw className="size-3.5" />
               刷新建议
-            </button>
+            </Button>
           </div>
           {data && (
             <>
-              <div className="sg-coverage">
+              <div className="my-4 grid grid-cols-[repeat(auto-fit,minmax(175px,1fr))] gap-y-3">
                 {keys.map((k) => (
-                  <div key={k}>
-                    <b>{sources[k]}</b>
-                    <small>{data.coverage[k]}</small>
+                  <div
+                    key={k}
+                    className="grid justify-items-start gap-1.5 border-l px-4 first:border-0 first:pl-0"
+                  >
+                    <span className="font-medium">{sources[k]}</span>
+                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <CoverageDot value={data.coverage[k]} />
+                      {data.coverage[k]}
+                    </span>
                     {id && (
-                      <a className="rs-link" href={links[k]}>
-                        查看{sources[k]} ↗
+                      <a className="sg-link" href={links[k]}>
+                        查看{k === "audit" ? "" : " "}
+                        {sources[k]} <ArrowUpRight className="size-3" />
                       </a>
                     )}
                   </div>
                 ))}
               </div>
-              <p>
-                GSC 和 GA4 按 {range(data.dates).start} 至 {data.dates.end}{" "}
-                统计。采样与审计截至 {data.today}。刷新只读取本地记录。
-              </p>
-              <details>
-                <summary>
-                  优先级与数据限制
-                  {data.notes.length > 0
-                    ? " · " + data.notes.length + " 项提示"
-                    : ""}
-                </summary>
-                {data.notes.map((t) => (
-                  <p key={t}>{t}</p>
-                ))}
-                <p>
-                  P1 包括高优先级技术问题，或至少两个来源分别触发 P2。P2
-                  涵盖点击下降、低点击率、同词多页、转化异常、引用变化及需核实的技术问题。P3
-                  用于排名机会和一般改进。
-                </p>
-                <p>
-                  同级先看技术紧急程度，再按会话、曝光排序。只比较同一问题、地区、平台及采样方式下的有效页面记录。多项现象同时出现，仍需逐项核实原因。
-                </p>
-                <p>
-                  同一网址只关联一个建议任务。再次分析会保留已有任务的状态和内容。
-                  {!id && "演示任务只保存在当前页面。"}
-                </p>
-              </details>
+              <Collapsible.Root className="border-t pt-3 text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p>
+                    GSC 和 GA4 按 {range(data.dates).start} 至 {data.dates.end}{" "}
+                    统计。采样与审计截至 {data.today}。刷新只读取本地记录。
+                  </p>
+                  <Collapsible.Trigger className="sg-link group">
+                    <ChevronRight className="size-3 transition-transform group-data-[state=open]:rotate-90" />
+                    优先级与数据限制
+                    {data.notes.length > 0
+                      ? " · " + data.notes.length + " 项提示"
+                      : ""}
+                  </Collapsible.Trigger>
+                </div>
+                <Collapsible.Content className="mt-3 space-y-1 rounded-md bg-muted/60 px-3 py-2 leading-5">
+                  {data.notes.map((t) => (
+                    <p key={t}>{t}</p>
+                  ))}
+                  <p>
+                    P1 包括高优先级技术问题，或至少两个来源分别触发 P2。P2
+                    涵盖点击下降、低点击率、同词多页、转化异常、引用变化及需核实的技术问题。P3
+                    用于排名机会和一般改进。
+                  </p>
+                  <p>
+                    同级先看技术紧急程度，再按会话、曝光排序。只比较同一问题、地区、平台及采样方式下的有效页面记录。多项现象同时出现，仍需逐项核实原因。
+                  </p>
+                  <p>
+                    同一网址只关联一个建议任务。再次分析会保留已有任务的状态和内容。
+                    {!id && "演示任务只保存在当前页面。"}
+                  </p>
+                </Collapsible.Content>
+              </Collapsible.Root>
             </>
           )}
         </section>
       )}
       {data && (
-        <>
-          <section aria-labelledby="sg-list">
-            <div className="rs-flex">
-              <h2 id="sg-list">
-                建议清单{" "}
-                <small>
-                  {filtered.length} / {list.length} 页
-                </small>
-              </h2>
-              <button
-                className="rs-btn"
-                disabled={!filtered.length}
-                onClick={exportCsv}
-              >
-                <Download size={15} />
-                导出 CSV
-              </button>
-            </div>
-            {data.total > list.length && (
-              <p>
-                共 {data.total} 个页面，先展示优先级最高的 {list.length}{" "}
-                页。筛选和导出仅覆盖这些页面。
-              </p>
+        <section className="sg-panel" aria-labelledby="sg-list">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2
+              id="sg-list"
+              className="mr-auto flex items-center gap-2 text-sm font-medium"
+            >
+              建议清单
+              <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                {filtered.length} / {list.length} 页
+              </span>
+            </h2>
+            {id ? (
+              <a className="sg-link" href="#plan">
+                查看内容计划 <ArrowRight className="size-3" />
+              </a>
+            ) : (
+              <small className="text-xs text-muted-foreground">
+                仅模拟，不写入店铺
+              </small>
             )}
-            <fieldset disabled={busy}>
-              <legend className="sg-hide">筛选优化建议</legend>
-              <div className="sg-levels">
-                {[0, 1, 2, 3].map((i) => (
-                  <button
-                    key={i}
-                    aria-pressed={level === i}
-                    onClick={() => {
-                      clear();
-                      byLevel(i);
-                    }}
-                  >
-                    <span>
-                      {i ? "P" + i + " · " + priorities[i - 1] : "全部建议"}
-                    </span>
-                    <b>{list.filter((r) => !i || r.priority === i).length}</b>
-                  </button>
-                ))}
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!filtered.length}
+              onClick={exportCsv}
+            >
+              <Download className="size-3.5" />
+              导出 CSV
+            </Button>
+          </div>
+          {data.total > list.length && (
+            <p>
+              共 {data.total} 个页面，先展示优先级最高的 {list.length}{" "}
+              页。筛选和导出仅覆盖这些页面。
+            </p>
+          )}
+          <Tabs
+            className="mt-3 min-w-0 gap-3"
+            value={String(level)}
+            onValueChange={(value) => {
+              clear();
+              byLevel(Number(value));
+            }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="max-w-full overflow-x-auto">
+                <TabsList aria-label="建议优先级">
+                  {[0, 1, 2, 3].map((i) => (
+                    <TabsTrigger
+                      key={i}
+                      value={String(i)}
+                      disabled={busy}
+                      onClick={level === i ? clear : undefined}
+                      className="flex-none px-2 text-xs text-muted-foreground"
+                    >
+                      {i > 0 && (
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "size-1.5 rounded-full",
+                            priorityDots[i],
+                          )}
+                        />
+                      )}
+                      {i ? "P" + i + " · " + priorities[i - 1] : "全部"}
+                      <span className="min-w-4 rounded bg-foreground/5 px-1 text-center text-[11px] leading-4 tabular-nums">
+                        {list.filter((r) => !i || r.priority === i).length}
+                      </span>
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
               </div>
-              <div className="rs-flex rs-tools">
-                <label>
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() =>
+                    pick(
+                      picked.length
+                        ? []
+                        : filtered
+                            .slice(0, limit)
+                            .filter((r) => !planned(r))
+                            .slice(0, 20)
+                            .map((r) => r.key),
+                    )
+                  }
+                >
+                  <CheckCheck className="size-3.5" />
+                  {picked.length ? "取消选择" : "选择可见未加入项"}
+                </Button>
+                <Button
+                  size="sm"
+                  className="disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+                  disabled={busy || !picked.length}
+                  onClick={() =>
+                    plan(filtered.filter((r) => picked.includes(r.key)))
+                  }
+                >
+                  <ClipboardList className="size-3.5" />
+                  {id ? "批量加入计划" : "模拟批量加入"}（{picked.length}）
+                </Button>
+              </div>
+            </div>
+            <fieldset
+              disabled={busy}
+              className="min-w-0 overflow-x-auto pb-0.5"
+            >
+              <legend className="sr-only">筛选优化建议</legend>
+              <div className="flex min-w-max items-center gap-3">
+                <label className="sg-label">
                   来源
                   <select
                     value={source}
@@ -370,7 +491,7 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                     ))}
                   </select>
                 </label>
-                <label>
+                <label className="sg-label">
                   任务
                   <select
                     value={stage}
@@ -384,165 +505,193 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                     <option value="added">已加入</option>
                   </select>
                 </label>
-                <input
-                  type="search"
-                  aria-label="搜索优化建议"
-                  placeholder="搜索页面、关键词或问题"
-                  value={text}
-                  onChange={(e) => {
-                    clear();
-                    search(e.target.value);
-                  }}
-                />
-                <button className="rs-link" onClick={reset}>
+                <div className="relative min-w-56 flex-1">
+                  <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    className="h-7 rounded-md pl-8 text-[13px]! focus-visible:ring-inset"
+                    type="search"
+                    aria-label="搜索优化建议"
+                    placeholder="搜索页面、关键词或问题"
+                    value={text}
+                    onChange={(e) => {
+                      clear();
+                      search(e.target.value);
+                    }}
+                  />
+                </div>
+                <Button variant="ghost" size="sm" onClick={reset}>
                   重置
-                </button>
+                </Button>
               </div>
             </fieldset>
-            <div className="rs-flex sg-bar">
-              <button
-                className="primary"
-                disabled={busy || !picked.length}
-                onClick={() =>
-                  plan(filtered.filter((r) => picked.includes(r.key)))
-                }
-              >
-                <ClipboardList size={16} />
-                {id ? "批量加入计划" : "模拟批量加入"}（{picked.length}）
-              </button>
-              <button
-                className="rs-link"
-                disabled={busy}
-                onClick={() =>
-                  pick(
-                    picked.length
-                      ? []
-                      : filtered
-                          .slice(0, limit)
-                          .filter((r) => !planned(r))
-                          .slice(0, 20)
-                          .map((r) => r.key),
-                  )
-                }
-              >
-                {picked.length ? "取消选择" : "选择可见未加入项"}
-              </button>
-              {id ? (
-                <a className="rs-link" href="#plan">
-                  查看内容计划 →
-                </a>
-              ) : (
-                <small>仅模拟，不写入店铺</small>
-              )}
-            </div>
-            {picked.length >= 20 && <p>每批最多 20 条。</p>}
-            {!list.length ? (
-              <div className="sg-empty">
-                <b>当前数据未生成优化建议</b>
-                <p>
-                  检查上方的数据覆盖情况。可以先同步日报，或在站点诊断完成一次技术审计。
+            <TabsContent
+              value={String(level)}
+              className="min-w-0 divide-y border-t text-[13px]"
+            >
+              {picked.length >= 20 && (
+                <p className="py-2 text-xs text-muted-foreground">
+                  每批最多 20 条。
                 </p>
-                {id && (
-                  <a className="rs-link" href="#audit">
-                    前往技术审计 →
-                  </a>
-                )}
-              </div>
-            ) : !filtered.length ? (
-              <p className="sg-empty">没有符合筛选条件的建议。</p>
-            ) : null}
-            {filtered.slice(0, limit).map((r) => (
-              <article key={r.key}>
-                <div className="sg-row">
-                  {!planned(r) && (
-                    <input
-                      type="checkbox"
-                      checked={picked.includes(r.key)}
-                      disabled={
-                        busy || (!picked.includes(r.key) && picked.length >= 20)
-                      }
-                      aria-label={"选择 " + r.title}
-                      onChange={(e) =>
-                        pick(
-                          e.target.checked
-                            ? [...picked, r.key]
-                            : picked.filter((k) => k !== r.key),
-                        )
-                      }
-                    />
-                  )}
-                  <span className={"sg-badge sg-p" + r.priority}>
-                    P{r.priority}
-                  </span>
-                  <div className="sg-main">
-                    <h3>
-                      {r.reasons[0].name} · {r.title}
-                    </h3>
-                    <small>{r.url}</small>
-                    <div className="sg-labels">
-                      {unique(r).map((k) => (
-                        <span key={k}>{sources[k]}</span>
-                      ))}
-                      <small>{r.reasons.length} 项依据</small>
-                    </div>
-                  </div>
-                  {r.task ? (
-                    <button className="rs-btn" onClick={() => edit?.(r.task!)}>
-                      {r.task.state} · 查看任务
-                    </button>
-                  ) : demo[r.url] ? (
-                    <b className="sg-ok">模拟已加入</b>
-                  ) : (
-                    <button
-                      className="rs-btn"
-                      disabled={busy}
-                      onClick={() => plan([r])}
+              )}
+              {!list.length ? (
+                <div className="flex flex-col items-center justify-center gap-2 py-9 text-center">
+                  <ListChecks
+                    className="mb-1 size-7 text-muted-foreground/60"
+                    strokeWidth={1.5}
+                  />
+                  <h3 className="text-sm font-medium">
+                    当前数据未生成优化建议
+                  </h3>
+                  <p className="text-xs leading-5 text-muted-foreground">
+                    检查上方的数据覆盖情况。可以先同步日报，或在站点诊断完成一次技术审计。
+                  </p>
+                  {id && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-2"
+                      asChild
                     >
-                      {id ? "加入内容计划" : "模拟加入计划"}
-                    </button>
+                      <a href="#audit">
+                        前往技术审计 <ArrowRight className="size-3" />
+                      </a>
+                    </Button>
                   )}
                 </div>
-                <p className="sg-next">{r.reasons[0].action}</p>
-                <details>
-                  <summary>
-                    查看依据与处理步骤 <ChevronDown size={15} />
-                  </summary>
-                  <p>{r.why}</p>
-                  {r.context.map((c) => (
-                    <small key={c}>{c}</small>
-                  ))}
-                  <ol>
-                    {r.reasons.map((reason, i) => (
-                      <li key={i}>
-                        <b>
-                          {sources[reason.source]} · {reason.name}
-                        </b>
-                        <p>{reason.proof}</p>
-                        <p>{reason.action}</p>
-                      </li>
+              ) : !filtered.length ? (
+                <p className="flex flex-col items-center gap-2 py-9 text-muted-foreground">
+                  <ListFilter className="size-5" />
+                  没有符合筛选条件的建议。
+                </p>
+              ) : null}
+              {filtered.slice(0, limit).map((r) => (
+                <article
+                  key={r.key}
+                  className="space-y-2 py-4 wrap-anywhere last:pb-0"
+                >
+                  <div className="flex flex-wrap items-start gap-3">
+                    {!planned(r) && (
+                      <input
+                        className="mt-1 size-3.5 accent-primary"
+                        type="checkbox"
+                        checked={picked.includes(r.key)}
+                        disabled={
+                          busy ||
+                          (!picked.includes(r.key) && picked.length >= 20)
+                        }
+                        aria-label={"选择 " + r.title}
+                        onChange={(e) =>
+                          pick(
+                            e.target.checked
+                              ? [...picked, r.key]
+                              : picked.filter((k) => k !== r.key),
+                          )
+                        }
+                      />
+                    )}
+                    <span className="inline-flex items-center gap-1.5 rounded bg-muted px-1.5 py-0.5 text-xs font-medium">
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "size-1.5 rounded-full",
+                          priorityDots[r.priority],
+                        )}
+                      />
+                      P{r.priority}
+                    </span>
+                    <div className="min-w-40 flex-1 space-y-1">
+                      <h3 className="font-medium">
+                        {r.reasons[0].name} · {r.title}
+                      </h3>
+                      <small className="block font-mono text-xs text-muted-foreground">
+                        {r.url}
+                      </small>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        {unique(r).map((k) => (
+                          <span key={k} className="rounded border px-1.5">
+                            {sources[k]}
+                          </span>
+                        ))}
+                        <span>{r.reasons.length} 项依据</span>
+                      </div>
+                    </div>
+                    {r.task ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => edit?.(r.task!)}
+                      >
+                        {r.task.state} · 查看任务
+                      </Button>
+                    ) : demo[r.url] ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs">
+                        <span className="size-1.5 rounded-full bg-dot-success" />
+                        模拟已加入
+                      </span>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => plan([r])}
+                      >
+                        {id ? "加入内容计划" : "模拟加入计划"}
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-muted-foreground">{r.reasons[0].action}</p>
+                  <details className="group space-y-2 text-xs leading-5 text-muted-foreground">
+                    <summary className="sg-link cursor-pointer list-none">
+                      <ChevronRight className="size-3 transition-transform group-open:rotate-90" />{" "}
+                      查看依据与处理步骤
+                    </summary>
+                    <p>{r.why}</p>
+                    {r.context.map((c) => (
+                      <small className="block text-xs" key={c}>
+                        {c}
+                      </small>
                     ))}
-                  </ol>
-                  {id && (
-                    <a
-                      href={r.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rs-link"
-                    >
-                      查看店铺页面 ↗
-                    </a>
-                  )}
-                  {demo[r.url] && <pre>{demo[r.url]}</pre>}
-                </details>
-              </article>
-            ))}
-            {filtered.length > limit && (
-              <button className="rs-btn" onClick={() => show(limit + 15)}>
-                显示更多建议
-              </button>
-            )}
-          </section>
-        </>
+                    <ol className="list-decimal space-y-2 rounded-md bg-muted/60 py-3 pr-3 pl-7">
+                      {r.reasons.map((reason, i) => (
+                        <li key={i}>
+                          <b>
+                            {sources[reason.source]} · {reason.name}
+                          </b>
+                          <p>{reason.proof}</p>
+                          <p>{reason.action}</p>
+                        </li>
+                      ))}
+                    </ol>
+                    {id && (
+                      <a
+                        href={r.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="sg-link"
+                      >
+                        查看店铺页面 <ArrowUpRight className="size-3" />
+                      </a>
+                    )}
+                    {demo[r.url] && (
+                      <pre className="overflow-x-auto rounded-md border p-3 font-mono text-xs whitespace-pre-wrap">
+                        {demo[r.url]}
+                      </pre>
+                    )}
+                  </details>
+                </article>
+              ))}
+              {filtered.length > limit && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => show(limit + 15)}
+                >
+                  显示更多建议
+                </Button>
+              )}
+            </TabsContent>
+          </Tabs>
+        </section>
       )}
     </div>
   );

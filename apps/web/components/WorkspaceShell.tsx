@@ -1,4 +1,5 @@
 "use client";
+import { Wordmark } from "./Wordmark";
 
 import { Fragment, useState, type ReactNode } from "react";
 import {
@@ -118,22 +119,13 @@ function Frame<Key extends string>({
     <>
       <Sidebar collapsible="icon" data-ui="">
         <SidebarHeader className="gap-3 px-3 pt-0 pb-2" data-ui="">
-          <div className="flex h-12 items-center gap-2 px-1">
-            <img
-              src="/icon.svg"
-              alt=""
-              width={24}
-              height={24}
-              className="shrink-0"
-            />
-            {!compact && (
-              <span
-                className="text-base font-semibold tracking-tight"
-                translate="no"
-              >
-                ShopifyGEO
-              </span>
+          <div
+            className={cn(
+              "flex h-12 items-center",
+              compact ? "justify-center" : "px-2",
             )}
+          >
+            <Wordmark compact={compact} />
           </div>
           <SidebarMenuButton
             aria-label="切换店铺"
@@ -264,13 +256,17 @@ function Frame<Key extends string>({
             <Search className="size-4" />
             搜索页面或店铺<kbd className="ml-auto text-xs">⌘ K</kbd>
           </Button>
+          <Separator
+            orientation="vertical"
+            className="data-vertical:h-4 data-vertical:self-center"
+          />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
                 aria-label="账号菜单"
-                className="rounded-full bg-muted text-[13px]"
+                className="rounded-full bg-muted text-[13px] text-foreground"
               >
                 {(name || email).slice(0, 1).toUpperCase()}
               </Button>

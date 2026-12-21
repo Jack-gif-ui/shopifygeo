@@ -3,8 +3,7 @@
   display: grid;
   place-items: center;
   max-width: none;
-  background:
-    radial-gradient(ellipse at 30% 30%, #e7ecff, transparent 70%), #f6f8fd;
+  background: var(--sidebar);
 }
 .auth-frame {
   display: grid;
@@ -29,9 +28,8 @@
 .welcome {
   color: white;
   gap: 38px;
-  background:
-    radial-gradient(ellipse at 82% 92%, #7289ff, transparent 56%),
-    linear-gradient(135deg, #192f7c, #365ae2 70%);
+  --foreground: var(--primary-foreground);
+  background: var(--primary);
   justify-content: space-between;
 }
 .welcome .brand {
@@ -39,14 +37,10 @@
   height: auto;
   font-size: 23px;
 }
-.welcome .brand img {
-  box-shadow: 0 0 0 1px #ffffff3d;
-  border-radius: 11px;
-}
 .welcome .eyebrow {
   font-size: 11px;
   letter-spacing: 0.2em;
-  color: #c6d5ff;
+  color: var(--color-zinc-300);
   font-weight: 600;
 }
 .welcome h2 {
@@ -56,7 +50,7 @@
   margin: 13px 0;
 }
 .welcome p {
-  color: #e1e8ff;
+  color: var(--color-zinc-200);
   line-height: 1.85;
 }
 .sample-art {
@@ -86,8 +80,8 @@
 }
 .login .bag,
 .onboard .bag {
-  background: #edf1ff;
-  color: #365deb;
+  background: var(--muted);
+  color: var(--highlight);
   width: 44px;
   height: 44px;
   border-radius: 13px;
@@ -178,11 +172,11 @@
 }
 .shop-filters button:hover,
 .rename-store:hover {
-  background: #f2f5fc;
+  background: var(--muted);
 }
 .shop-filters button[aria-pressed="true"] {
-  background: #eaf0ff;
-  color: #254bc3;
+  background: var(--muted);
+  color: var(--highlight);
 }
 .shop-filters span {
   font-variant-numeric: tabular-nums;
@@ -305,7 +299,7 @@
 }
 .section-pages button {
   font-weight: 550;
-  color: #50617c;
+  color: var(--muted-foreground);
   min-height: 44px;
   border-bottom: 2px solid transparent;
   padding: 0 4px;
@@ -438,10 +432,10 @@
 }
 .real :is(a, button) {
   touch-action: manipulation;
-  -webkit-tap-highlight-color: #365deb24;
+  -webkit-tap-highlight-color: var(--accent);
 }
 .real .skip:focus-visible {
-  outline: 3px solid #3156df;
+  outline: 3px solid var(--ring);
   outline-offset: 2px;
 }
 .directory .link {

@@ -72,7 +72,7 @@
   width: 116px;
 }
 .ins :focus-visible {
-  outline: 3px solid #365deb;
+  outline: 3px solid var(--ring);
   outline-offset: 3px;
 }
 .ins-cards {
@@ -88,7 +88,7 @@
   border-radius: 10px;
   padding: 12px;
   text-align: left;
-  background: #f8faff;
+  background: var(--sidebar);
   font-size: 13px;
   color: #536484;
 }
@@ -120,9 +120,9 @@
 .ins [aria-pressed="true"],
 .ins-article:hover,
 .ins-cards button:hover {
-  background: #edf3ff;
-  border-color: #91aeff;
-  color: #2049ca;
+  background: var(--muted);
+  border-color: var(--highlight);
+  color: var(--highlight);
 }
 .ins summary {
   cursor: pointer;
@@ -146,13 +146,13 @@
 .ins-bar {
   display: block;
   height: 5px;
-  background: #e3eaf6;
+  background: var(--accent);
   margin-top: 8px;
   border-radius: 5px;
 }
 .ins-bar i {
   display: block;
-  background: #4265ec;
+  background: var(--primary);
   height: 100%;
   border-radius: 5px;
 }

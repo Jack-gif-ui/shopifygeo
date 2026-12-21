@@ -5,10 +5,10 @@
   container-type: inline-size;
   overflow-wrap: anywhere;
   font-size: 14px;
-  color: #182440;
+  color: var(--foreground);
 }
 .rs :focus-visible {
-  outline: 3px solid #7494ff;
+  outline: 3px solid var(--ring);
   outline-offset: 2px;
 }
 .rs-flex,
@@ -54,15 +54,14 @@
 .rs-hero {
   justify-content: space-between;
   color: white;
-  background:
-    radial-gradient(ellipse at 90% 0%, #4265cf, transparent 68%), #101c3e;
+  background: var(--primary);
   border-radius: 18px;
   padding: 26px 32px;
 }
 .rs-hero span {
   font-size: 11px;
   letter-spacing: 2px;
-  color: #b5dcff;
+  color: var(--color-zinc-200);
   font-weight: 700;
 }
 .rs-hero h1 {
@@ -71,11 +70,11 @@
   margin: 6px 0;
 }
 .rs-hero p {
-  color: #e4ebff;
+  color: var(--color-zinc-200);
 }
 .rs-hero button {
   color: white;
-  border: 1px solid #94adee;
+  border: 1px solid var(--highlight);
   border-radius: 9px;
   padding: 8px 12px;
 }
@@ -89,13 +88,13 @@
 .rs :is(input, textarea, select),
 .rs-btn {
   max-width: 100%;
-  border: 1px solid #d3dced;
+  border: 1px solid var(--input);
   background: white;
   border-radius: 9px;
   min-height: 39px;
   padding: 8px 12px;
   font-size: 14px;
-  color: #1c2943;
+  color: var(--foreground);
 }
 .rs textarea {
   width: 100%;
@@ -115,7 +114,7 @@
 }
 .rs summary {
   cursor: pointer;
-  color: #3154c2;
+  color: var(--highlight);
   font-weight: 550;
 }
 .rs details form {
@@ -131,7 +130,7 @@
 }
 .rs-stats > div,
 .rs section {
-  border: 1px solid #e0e6f2;
+  border: 1px solid var(--border);
   background: white;
   box-shadow: 0 3px 8px #192c5704;
   border-radius: 15px;
@@ -149,11 +148,11 @@
 }
 .rs-stats strong {
   font-size: 30px;
-  color: #1a2b50;
+  color: var(--foreground);
   line-height: 1.2;
 }
 .rs-stats > div:last-child strong {
-  color: #2d55db;
+  color: var(--highlight);
 }
 .rs section {
   display: grid;
@@ -163,7 +162,7 @@
 }
 .rs-tabs {
   gap: 26px;
-  border-bottom: 1px solid #d9e1f1;
+  border-bottom: 1px solid var(--input);
 }
 .rs-tabs button {
   padding: 9px 1px 12px;
@@ -172,15 +171,15 @@
   color: #566684;
 }
 .rs-tabs button[aria-pressed="true"] {
-  color: #3158e3;
+  color: var(--highlight);
   border-color: currentColor;
 }
 .rs-msg:empty {
   display: none;
 }
 .rs-msg {
-  background: #e4ecff;
-  color: #243d90;
+  background: var(--accent);
+  color: var(--foreground);
   padding: 12px;
   border-radius: 10px;
 }
@@ -197,20 +196,20 @@
 }
 .rs-grid progress {
   display: block;
-  accent-color: #4163ec;
+  accent-color: var(--primary);
   height: 7px;
   width: 100%;
   margin-top: 7px;
 }
 .rs-link {
-  color: #244fc6;
+  color: var(--muted-foreground);
   font-weight: 570;
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: left;
 }
 .rs-link:hover {
-  text-decoration: underline;
+  color: var(--foreground);
 }
 .rs-gap {
   display: block;
@@ -229,14 +228,14 @@
 .rs-chip {
   border-radius: 8px;
   padding: 7px 10px;
-  color: #234596;
-  background: #f0f5ff;
+  color: var(--foreground);
+  background: var(--sidebar);
   text-align: left;
   font-size: 13px;
 }
 .rs-chip:hover,
 .rs-btn:hover {
-  background: #e6efff;
+  background: var(--muted);
 }
 .rs-result {
   display: grid;
@@ -244,7 +243,7 @@
   gap: 12px;
   grid-template-columns: 30px 1fr auto;
   padding: 12px 10px;
-  border-top: 1px solid #e8edf6;
+  border-top: 1px solid var(--border);
 }
 .rs-result strong {
   font-size: 18px;
@@ -263,7 +262,7 @@
 }
 .rs-mine,
 .rs-empty {
-  background: #eff5ff;
+  background: var(--muted);
   border-radius: 10px;
 }
 .rs-empty {
@@ -312,13 +311,13 @@
   }
 }
 .rs-insight {
-  background: #f3f7ff;
+  background: var(--sidebar);
   padding: 14px 18px;
   border-radius: 10px;
   line-height: 1.7;
 }
 .rs-insight span {
-  color: #2048b4;
+  color: var(--foreground);
   font-size: 13px;
 }
 .rs-insight p {

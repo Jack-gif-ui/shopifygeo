@@ -4,7 +4,7 @@
 }
 .ov-title span {
   color: #6550af;
-  background: #efeafd;
+  background: var(--muted);
   border-radius: 20px;
   padding: 6px 13px;
   font-weight: 600;
@@ -18,7 +18,6 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
   --sub: #586883;
-  --accent: #3156d6;
 }
 .ov :is(p, small) {
   color: var(--sub);
@@ -26,7 +25,7 @@
   line-height: 1.65;
 }
 .ov :is(button, a, summary):focus-visible {
-  outline: 3px solid #4265ed;
+  outline: 3px solid var(--ring);
   outline-offset: 3px;
 }
 .ov-toolbar,
@@ -83,10 +82,10 @@
   place-items: center;
 }
 .ov-toolbar button:hover {
-  background: #ebefff;
+  background: var(--muted);
 }
 .ov-toolbar [aria-pressed="true"] {
-  background: #365deb;
+  background: var(--primary);
   color: white;
 }
 .ov-panel,
@@ -107,13 +106,13 @@
 }
 .ov-setup {
   padding: 12px 18px;
-  background: #edf3ff;
-  color: #364f8f;
+  background: var(--muted);
+  color: var(--foreground);
 }
 .ov a,
 .ov summary,
 .ov [role="alert"] button {
-  color: var(--accent);
+  color: var(--primary);
   font-weight: 600;
   font-size: 13px;
   min-height: 30px;
@@ -142,7 +141,7 @@
 }
 .ov-kpi svg,
 .ov-ai svg {
-  color: var(--accent);
+  color: var(--primary);
 }
 .ov-kpi strong {
   font-size: clamp(21px, 2.6cqi, 30px);
@@ -161,15 +160,15 @@
   position: static;
 }
 .ov-kpi:hover {
-  border-color: #b5c4f4;
+  border-color: var(--input);
 }
 .ov-kpi[aria-pressed="true"] {
-  border-color: #4265ed;
-  box-shadow: inset 0 0 0 1px #4265ed;
-  background: linear-gradient(135deg, #fff, #f1f5ff);
+  border-color: var(--highlight);
+  box-shadow: inset 0 0 0 1px var(--primary);
+  background: var(--muted);
 }
 .ov-kpi[aria-pressed="true"] strong {
-  color: var(--accent);
+  color: var(--primary);
 }
 .ov-up {
   color: #087753;
@@ -280,7 +279,7 @@
   font-size: 14px;
 }
 .ov-item:hover b {
-  color: var(--accent);
+  color: var(--primary);
 }
 .ov-item small {
   display: block;
@@ -288,7 +287,7 @@
   margin-top: 3px;
 }
 .ov-level {
-  background: #edf2ff;
+  background: var(--muted);
   padding: 4px 9px;
   border-radius: 6px;
   font-size: 12px;
@@ -312,13 +311,13 @@
   display: grid;
   gap: 4px;
   padding: 13px;
-  background: #f6f8fc;
+  background: var(--sidebar);
   border-radius: 10px;
   font-weight: 400;
   color: var(--sub);
 }
 .ov-split b {
-  color: var(--accent);
+  color: var(--primary);
 }
 @container (max-width:1050px) {
   .ov-kpi small {

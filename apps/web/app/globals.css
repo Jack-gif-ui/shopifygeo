@@ -13,7 +13,7 @@
 @import "./audit.css" layer(legacy);
 @import "./gsc.css" layer(legacy);
 @import "./commerce.css" layer(legacy);
-@import "./suggestions.css" layer(legacy);
+@import "./suggestions.css" layer(components);
 @import "./overview.css" layer(legacy);
 @import "./operations.css" layer(legacy);
 @import "./insights.css" layer(legacy);
@@ -30,15 +30,15 @@
   --card-foreground: var(--foreground);
   --popover: var(--background);
   --popover-foreground: var(--foreground);
-  --highlight: #1677ff;
-  --primary: #155fc9;
+  --highlight: var(--color-zinc-700);
+  --primary: var(--color-zinc-900);
   --primary-foreground: var(--background);
   --secondary: var(--color-zinc-100);
   --secondary-foreground: var(--color-zinc-800);
   --muted: var(--color-zinc-100);
   --muted-foreground: var(--color-zinc-600);
-  --accent: color-mix(in srgb, var(--highlight) 8%, var(--background));
-  --accent-foreground: var(--primary);
+  --accent: color-mix(in srgb, var(--foreground) 7%, var(--background));
+  --accent-foreground: var(--foreground);
   --destructive: var(--color-red-700);
   --success: var(--color-emerald-700);
   --warning: var(--color-amber-800);
@@ -46,9 +46,9 @@
   --input: var(--color-zinc-300);
   --ring: var(--highlight);
   /* Explicit sRGB tokens also work in ECharts' color parser. */
-  --chart-1: var(--highlight);
-  --chart-2: #74839a;
-  --chart-3: #108576;
+  --chart-1: #3f3f46;
+  --chart-2: #a1a1aa;
+  --chart-3: #52706a;
   --sidebar: var(--color-zinc-50);
   --sidebar-foreground: var(--color-zinc-800);
   --sidebar-primary: var(--primary);
@@ -71,6 +71,22 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+  --color-dot-urgent: color-mix(
+    in oklab,
+    var(--color-red-400) 72%,
+    var(--color-zinc-400)
+  );
+  --color-dot-warning: color-mix(
+    in oklab,
+    var(--color-amber-500) 72%,
+    var(--color-zinc-400)
+  );
+  --color-dot-info: var(--color-slate-400);
+  --color-dot-success: color-mix(
+    in oklab,
+    var(--color-emerald-600) 72%,
+    var(--color-zinc-400)
+  );
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-highlight: var(--highlight);
