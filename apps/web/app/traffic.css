@@ -17,7 +17,7 @@
 .tr-toolbar {
   justify-content: space-between;
 }
-.traffic :is(select, input) {
+.traffic input {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 8px 10px;
@@ -27,9 +27,6 @@
   max-width: 100%;
   font: inherit;
   min-height: 38px;
-}
-.traffic select {
-  max-width: min(100%, 340px);
 }
 .tr-flex fieldset {
   min-width: 0;
@@ -168,10 +165,6 @@
   .tr-filter label {
     flex: 1 1 130px;
     display: grid;
-  }
-  .traffic input[type="date"] {
-    width: 100%;
-    padding: 6px;
   }
   .tr-toolbar button[aria-pressed] {
     font-size: 13px;

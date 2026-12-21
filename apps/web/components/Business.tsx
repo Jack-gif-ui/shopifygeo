@@ -1,3 +1,7 @@
+import { Input } from "./ui/input";
+import { Button } from "./ui/button";
+import { useConfirm } from "./Confirmation";
+import { FieldSelect, type Option } from "./FieldSelect";
 import { useMemo, useState } from "react";
 import { download } from "@/lib/csv";
 import {
@@ -63,7 +67,8 @@ function Costs({
                       "毛利率 (%)",
                     ][i]
                   }
-                  <input
+                  <Input
+                    className="w-auto max-w-full"
                     type="number"
                     name={k}
                     min="0"
@@ -80,7 +85,8 @@ function Costs({
             )}
             <label>
               成本币种
-              <input
+              <Input
+                className="w-auto max-w-full"
                 required
                 name="currency"
                 pattern="[A-Z]{3}"
@@ -91,7 +97,7 @@ function Costs({
                 }
               />
             </label>
-            {!actions.demo && <button className="primary">保存成本</button>}
+            {!actions.demo && <Button className="primary">保存成本</Button>}
           </div>
         </fieldset>
         <output>
@@ -118,6 +124,7 @@ export default function Business({
   data: ValueBoard & { version: string };
   actions: Actions;
 }) {
+  const ask = useConfirm();
   const [selected, pick] = useState(""),
     [target, reverse] = useState(""),
     [segment, group] = useState(-1),
@@ -238,7 +245,8 @@ export default function Business({
         <div className="ins-flex">
           <label>
             筛选文章
-            <input
+            <Input
+              className="w-auto max-w-full"
               type="search"
               value={search}
               placeholder="标题或网址"
@@ -250,25 +258,24 @@ export default function Business({
           </label>
           <label>
             按商品反查
-            <select
+            <FieldSelect
               value={target}
-              onChange={(e) => {
-                reverse(e.target.value);
+              onValueChange={(next) => {
+                reverse(next);
                 move(0);
                 group(-1);
               }}
-            >
-              <option value="">全部关联商品</option>
-              {[...products].map(([url, title]) => (
-                <option key={url} value={url}>
-                  {title}
-                </option>
-              ))}
-            </select>
+              label="按商品反查"
+              options={[
+                ["", "全部关联商品"],
+                ...[...products].map(([url, title]): Option => [url, title]),
+              ]}
+            />
           </label>
           <label>
             高流量会话数
-            <input
+            <Input
+              className="w-auto max-w-full"
               type="number"
               min="10"
               defaultValue={traffic}
@@ -284,7 +291,8 @@ export default function Business({
           </label>
           <label>
             高转化率 (%)
-            <input
+            <Input
+              className="w-auto max-w-full"
               type="number"
               min="0"
               max="100"
@@ -347,20 +355,21 @@ export default function Business({
                 }}
               />
             </label>
-            <button
+            <Button
+              variant="outline"
               className="control"
               disabled={a.busy || !file}
               onClick={async () => {
                 if (!file || file.size > 1500000)
                   return fail("文件不能超过 1.5 MB。");
                 if (
-                  !confirm(
+                  !(await ask(
                     "导入 " +
                       a.start +
                       " 至 " +
                       a.end +
                       " 的路径记录，替换本店同周期导入结果？",
-                  )
+                  ))
                 )
                   return;
                 try {
@@ -376,13 +385,13 @@ export default function Business({
               }}
             >
               导入当前周期
-            </button>
+            </Button>
             {d.imports > 0 && (
               <button
                 className="link"
                 disabled={a.busy}
-                onClick={() => {
-                  if (confirm("确认清除本店当前周期的路径汇总？"))
+                onClick={async () => {
+                  if (await ask("确认清除本店当前周期的路径汇总？"))
                     void a.save({
                       action: "clear",
                       version: d.version,

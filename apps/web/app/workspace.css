@@ -137,7 +137,7 @@
 .real .bag {
   flex: none;
 }
-.real .modal code {
+.workspace-modal .modal code {
   display: block;
   background: var(--bg);
   padding: 12px;
@@ -372,10 +372,10 @@
   background: #be354a;
   border-color: #aa2348;
 }
-.real .modal .error {
+.workspace-modal .modal .error {
   color: #b62c3d;
 }
-.real .modal .field {
+.workspace-modal .modal .field {
   margin-bottom: 15px;
 }
 @media (max-width: 760px) {
@@ -427,9 +427,6 @@
   }
 }
 
-.real dialog {
-  overscroll-behavior: contain;
-}
 .real :is(a, button) {
   touch-action: manipulation;
   -webkit-tap-highlight-color: var(--accent);
@@ -470,7 +467,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .real :is(button, a, select) {
+  .real :is(button, a) {
     transition: none;
   }
 }

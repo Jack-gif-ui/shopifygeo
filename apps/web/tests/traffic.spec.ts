@@ -108,6 +108,29 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
     ]);
     if (process.env.SG_SHOTS)
       await page.screenshot({ path: "/private/tmp/sg-traffic.png" });
+    const startField = tr.getByLabel("开始日期", { exact: true });
+    const original = await startField.inputValue();
+    await startField.press("ArrowDown");
+    const calendar = page.getByRole("dialog", { name: "开始日期日历" });
+    await expect(
+      calendar.locator('[aria-selected="true"] button'),
+    ).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Enter");
+    await expect(calendar).toBeHidden();
+    await expect(startField).not.toHaveValue(original);
+    await startField.fill("2025-02-30");
+    await expect(startField).toHaveJSProperty(
+      "validationMessage",
+      "请输入有效日期，例如 2025-01-31",
+    );
+    await startField.fill("2999-01-01");
+    await expect
+      .poll(() =>
+        startField.evaluate((el) => (el as HTMLInputElement).validationMessage),
+      )
+      .toMatch(/不能晚于/);
+    await startField.fill(original);
     await tr.getByText("查看来源", { exact: true }).click();
     await expect(tr.getByText("当前落地页")).toBeVisible();
     await expect(tr.locator("tbody")).toContainText("ChatGPT");
@@ -212,9 +235,12 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
     await impact.getByRole("button", { name: "创建优化任务" }).click();
     await expect(page.getByLabel("内容草稿")).toHaveValue(/更新尺寸对照/);
     await page.keyboard.press("Escape");
-    page.once("dialog", (d) => d.accept());
     await impact.getByRole("button", { name: "移除记录" }).click();
-    await expect(impact.getByLabel("复盘事件")).toHaveValue("publication");
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "确认" })
+      .click();
+    await expect(impact.getByLabel("复盘事件")).toContainText("发布后连续两期");
     await page.goto("/?store=" + id + "#research");
     const rs = page.locator(".rs");
     await rs.getByRole("button", { name: /summer linen/ }).click();
@@ -256,7 +282,9 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
       .filter({ hasText: "商品指南" })
       .getByRole("button", { name: "开始写作" })
       .click();
-    await expect(center.locator(".ice-product input")).toBeChecked();
+    await expect(
+      center.locator(".ice-product").getByRole("checkbox"),
+    ).toBeChecked();
     await center.getByRole("button", { name: "保存草稿" }).click();
     await expect(center.getByRole("status")).toContainText("已保存");
     await page.reload();
@@ -335,7 +363,8 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
         name: "Search Console 站点",
       });
       await expect(siteField).toBeFocused();
-      await siteField.selectOption("");
+      await siteField.click();
+      await page.getByRole("option", { name: "暂不接入", exact: true }).click();
       await page.getByRole("button", { name: "取消", exact: true }).click();
       await expect(choose).toBeFocused();
       await expect(
@@ -388,11 +417,17 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
       });
       await gsc.getByRole("combobox", { name: "回填范围" }).click();
       await page.getByRole("option", { name: "1 天", exact: true }).click();
-      page.once("dialog", (d) => d.dismiss());
       await start.click();
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "取消" })
+        .click();
       expect(attempts).toBe(0);
-      page.once("dialog", (d) => d.accept());
       await start.click();
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "确认" })
+        .click();
       await expect(gsc.getByRole("status")).toContainText("回填完成");
       expect(attempts).toBe(1);
       await page.unroute("**/api/gsc");
@@ -488,11 +523,17 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(390);
-    page.once("dialog", (d) => d.dismiss());
     await sg.getByRole("button", { name: "加入内容计划", exact: true }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "取消" })
+      .click();
     await expect(sg.getByRole("checkbox")).not.toBeChecked();
-    page.once("dialog", (d) => d.accept());
     await sg.getByRole("button", { name: "加入内容计划", exact: true }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "确认" })
+      .click();
     await sg.getByRole("button", { name: /查看任务/ }).click();
     await expect(page.getByLabel("内容草稿")).toHaveValue(/HTTP 404/);
     await expect(page.getByLabel(/关联页面/)).not.toBeEditable();
@@ -507,7 +548,10 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
     const settings = page.getByRole("navigation", { name: "店铺设置" });
     await settings.getByRole("link", { name: "预警通知" }).click();
     await page.getByLabel("上期最低点击").fill("45");
-    await page.getByLabel("关键词跌出前十").uncheck();
+    const toggle = page.getByRole("switch", { name: "关键词跌出前十" });
+    await expect(toggle).toBeChecked();
+    await toggle.press("Space");
+    await expect(toggle).not.toBeChecked();
     await settings.getByRole("link", { name: "数据核对" }).click();
     await expect(page.locator(".recon")).toBeVisible();
     await page.goBack();
@@ -528,9 +572,8 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
       });
     await page.goto("/?store=" + id + "#plan");
     await page.locator(".task").first().click();
-    await page
-      .getByRole("combobox", { name: "状态", exact: true })
-      .selectOption("已完成");
+    await page.getByRole("combobox", { name: "状态", exact: true }).click();
+    await page.getByRole("option", { name: "已完成", exact: true }).click();
     await page.getByRole("button", { name: "保存到店铺" }).click();
     await expect(page.locator(".task").first()).toContainText("已完成");
     await page.getByRole("button", { name: "效果复查" }).click();
@@ -563,9 +606,12 @@ test("traffic center, scoped dates, keyboard table, CSV, task and mobile", async
         path: "/private/tmp/sg-settings.png",
         fullPage: true,
       });
-    page.once("dialog", (dialog) => dialog.accept());
     await settings.getByRole("link", { name: "数据连接" }).click();
     await page.getByRole("button", { name: "断开 Google" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "确认" })
+      .click();
     await expect(
       page
         .getByRole("row")

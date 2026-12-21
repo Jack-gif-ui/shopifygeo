@@ -1,3 +1,4 @@
+import { Textarea } from "./ui/textarea";
 import { useRef, useState, type KeyboardEvent } from "react";
 const tools = [
   ["二级标题", "## ", ""],
@@ -67,7 +68,8 @@ export function Composer({
           </button>
         ))}
       </div>
-      <textarea
+      <Textarea
+        className="field-sizing-fixed"
         id="ice-body"
         ref={ref}
         value={value}

@@ -1,4 +1,8 @@
 "use client";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { useConfirm } from "./Confirmation";
+import { FieldSelect, type Option } from "./FieldSelect";
 import { useEffect, useRef, useState } from "react";
 import {
   Download,
@@ -87,6 +91,7 @@ async function api(
 }
 type Props = { id?: string; initial?: Board; onTask?: (task: Task) => void };
 export default function Audit({ id, initial, onTask }: Props) {
+  const ask = useConfirm();
   const [data, set] = useState(initial),
     [note, say] = useState(""),
     [busy, wait] = useState(false);
@@ -156,11 +161,11 @@ export default function Audit({ id, initial, onTask }: Props) {
     if (!id || busy) return;
     const scan = action === "scan";
     if (
-      !confirm(
+      !(await ask(
         scan
           ? "将读取 " + d.origin + " 的 robots.txt、首页及本批目录页。继续吗？"
           : "通过 Google Search Console 查询此网址的索引记录，会使用一次 API 配额。继续吗？",
-      )
+      ))
     )
       return;
     wait(true);
@@ -219,27 +224,25 @@ export default function Audit({ id, initial, onTask }: Props) {
               同步目录
             </a>
             {batches > 1 && (
-              <select
-                aria-label="选择抓取批次"
+              <FieldSelect
+                label="选择抓取批次"
                 value={batch}
-                onChange={(e) => choose(Number(e.target.value))}
+                onValueChange={(next) => choose(Number(next))}
                 disabled={busy}
-              >
-                {Array.from({ length: batches }, (_, i) => (
-                  <option key={i} value={i + 1}>
-                    第 {i + 1} / {batches} 批
-                  </option>
-                ))}
-              </select>
+                options={Array.from({ length: batches }, (_, i) => [
+                  i + 1,
+                  "第 " + (i + 1) + " / " + batches + " 批",
+                ])}
+              />
             )}
-            <button
+            <Button
               className="primary"
               onClick={() => runAction("scan")}
               disabled={!d.connected || busy}
             >
               <Globe size={16} />
               开始审计
-            </button>
+            </Button>
           </>
         )}
       </div>
@@ -270,23 +273,24 @@ export default function Audit({ id, initial, onTask }: Props) {
                 第 {run.batch} 批 · {run.robots}
               </small>
             </h2>
-            <select
-              aria-label="审计历史"
+            <FieldSelect
+              label="审计历史"
               disabled={busy}
               value={run.id}
-              onChange={(e) => {
-                selectRun(e.target.value);
+              onValueChange={(next) => {
+                selectRun(next);
                 reset();
                 say("");
               }}
-            >
-              {d.runs.map((r, i) => (
-                <option key={r.id} value={r.id}>
-                  {i === 0 ? "最新 · " : ""}
-                  {time(r.at)} · 第 {r.batch} 批
-                </option>
-              ))}
-            </select>
+              options={d.runs.map((r, i) => [
+                r.id,
+                (i === 0 ? "最新 · " : "") +
+                  time(r.at) +
+                  " · 第 " +
+                  r.batch +
+                  " 批",
+              ])}
+            />
             <button
               className="rs-btn"
               disabled={!visible.length || busy}
@@ -347,34 +351,31 @@ export default function Audit({ id, initial, onTask }: Props) {
                 </small>
               </legend>
               <div className="rs-flex">
-                <input
+                <Input
+                  className="w-auto max-w-full"
                   aria-label="搜索审计页面"
                   placeholder="按标题或 URL 搜索"
                   value={filter}
                   onChange={(e) => search(e.target.value)}
                 />
-                <select
-                  aria-label="问题分类"
+                <FieldSelect
+                  label="问题分类"
                   value={group}
-                  onChange={(e) => category(e.target.value)}
-                >
-                  <option value="">全部分类</option>
-                  {groups.map((g) => (
-                    <option key={g}>{g}</option>
-                  ))}
-                </select>
-                <select
-                  aria-label="修复优先级"
+                  onValueChange={(next) => category(next)}
+                  options={[
+                    ["", "全部分类"],
+                    ...groups.map((g): Option => [g, g]),
+                  ]}
+                />
+                <FieldSelect
+                  label="修复优先级"
                   value={level}
-                  onChange={(e) => rank(e.target.value)}
-                >
-                  <option value="">全部优先级</option>
-                  {priority.slice(1).map((n, i) => (
-                    <option key={n} value={i + 1}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(next) => rank(next)}
+                  options={[
+                    ["", "全部优先级"],
+                    ...priority.slice(1).map((n, i): Option => [i + 1, n]),
+                  ]}
+                />
                 <button className="rs-link" onClick={reset}>
                   重置筛选
                 </button>
@@ -448,7 +449,7 @@ export default function Audit({ id, initial, onTask }: Props) {
               <div className="rs-flex">
                 <h2>{p.title}</h2>
                 {id && onTask && current.issues.length > 0 && (
-                  <button
+                  <Button
                     className="primary"
                     onClick={() =>
                       onTask({
@@ -479,7 +480,7 @@ export default function Audit({ id, initial, onTask }: Props) {
                   >
                     <SquarePen size={16} />
                     创建修复任务
-                  </button>
+                  </Button>
                 )}
               </div>
               {id ? (

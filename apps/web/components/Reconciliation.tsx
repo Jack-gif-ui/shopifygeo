@@ -1,4 +1,7 @@
 "use client";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { useConfirm } from "./Confirmation";
 import { useState } from "react";
 import { Download, CalendarDays, RefreshCw } from "lucide-react";
 import { download } from "@/lib/csv";
@@ -19,6 +22,7 @@ const span = ({ from, to }: { from: string; to: string }) =>
 const group = (days: string[]) => ranges(days).map(span).join("、");
 
 export function Reconciliation({ report: r, busy, ready, run }: Props) {
+  const ask = useConfirm();
   const [kind, pick] = useState<Kind>(
     r.site || !r.property ? "overall" : "ga4",
   );
@@ -49,14 +53,15 @@ export function Reconciliation({ report: r, busy, ready, run }: Props) {
             </button>
           ))}
         </div>
-        <button
+        <Button
+          variant="outline"
           type="button"
           className="control"
           disabled={busy}
           onClick={() => run("read")}
         >
           <RefreshCw size={14} aria-hidden="true" /> 重读本地数据
-        </button>
+        </Button>
       </div>
       <div className="recon-cards" role="group" aria-label="选择核对数据源">
         {cards.map((s) => (
@@ -151,9 +156,9 @@ export function Reconciliation({ report: r, busy, ready, run }: Props) {
                       type="button"
                       disabled={busy || r.running}
                       className="link"
-                      onClick={() => {
+                      onClick={async () => {
                         if (
-                          confirm(
+                          await ask(
                             "从 Google 补齐 " +
                               sources[kind] +
                               " 的 " +
@@ -299,7 +304,8 @@ function CrossCheck({
           输入相同日期的后台数字，可只填一项。数字仅用于本页，差值为工作台减去后台。
         </p>
         <label htmlFor="recon-url">页面网址（留空核对全店）</label>
-        <input
+        <Input
+          className="w-auto max-w-full"
           id="recon-url"
           spellCheck={false}
           type="url"
@@ -327,7 +333,8 @@ function CrossCheck({
                   {m.label}
                   {money && c.currency && "（" + c.currency + "）"}
                 </label>
-                <input
+                <Input
+                  className="w-auto max-w-full"
                   id={"recon-" + name}
                   type="number"
                   name={name}
@@ -358,9 +365,9 @@ function CrossCheck({
           })}
         </div>
         <div className="tr-flex">
-          <button className="primary" type="submit">
+          <Button className="primary" type="submit">
             核对差异
-          </button>
+          </Button>
           <button
             className="link"
             type="reset"
@@ -372,10 +379,15 @@ function CrossCheck({
             清空
           </button>
           {result && (
-            <button className="control" type="button" onClick={exportCsv}>
+            <Button
+              variant="outline"
+              className="control"
+              type="button"
+              onClick={exportCsv}
+            >
               <Download size={15} />
               导出核对 CSV
-            </button>
+            </Button>
           )}
         </div>
       </fieldset>

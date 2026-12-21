@@ -15,7 +15,8 @@ test("overview, filters, channels, CSV download and dialog", async ({
   ).toBe(true);
   const number = page.locator(".metric strong").first();
   const old = await number.textContent();
-  await page.getByLabel("时间范围").selectOption("7");
+  await page.getByLabel("时间范围").click();
+  await page.getByRole("option", { name: "最近 7 天", exact: true }).click();
   await expect(number).not.toHaveText(old!);
   const download = page.waitForEvent("download");
   await page.getByText("导出报表").click();
@@ -74,7 +75,7 @@ test("mobile navigation and search", async ({ page }) => {
   await page.getByRole("link", { name: "页面分析" }).click();
   await page.getByLabel("快速搜索").click();
   await page.getByLabel("搜索店铺页面").fill("Sienna");
-  await page.locator("dialog .result").click();
+  await page.getByRole("dialog").locator(".result").click();
   await expect(page.getByRole("dialog")).toContainText("Sienna");
 });
 

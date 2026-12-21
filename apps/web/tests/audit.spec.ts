@@ -19,9 +19,11 @@ test("technical audit demo, historical runs, graph, filters, keyboard and export
       path: "/private/tmp/sg-audit.png",
       fullPage: true,
     });
-  await page.getByLabel("审计历史").selectOption("previous");
+  await page.getByLabel("审计历史").click();
+  await page.getByRole("option", { name: /^[0-9].*UTC/ }).click();
   await expect(grid).toContainText("Iced Out Chains");
-  await page.getByLabel("问题分类").selectOption("结构化数据");
+  await page.getByLabel("问题分类").click();
+  await page.getByRole("option", { name: "结构化数据", exact: true }).click();
   await expect(grid.locator("tbody tr")).toHaveCount(2);
   await page.getByLabel("搜索审计页面").fill("tennis chain");
   await expect(grid.locator("tbody tr")).toHaveCount(1);

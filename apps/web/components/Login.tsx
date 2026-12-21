@@ -1,4 +1,6 @@
 "use client";
+import { Input } from "./ui/input";
+import { Button } from "./ui/button";
 import { Wordmark } from "./Wordmark";
 import { useState, type FormEvent } from "react";
 import {
@@ -137,7 +139,7 @@ export default function Login({ expired }: { expired: boolean }) {
             {signup && (
               <>
                 <label htmlFor="name">显示名称</label>
-                <input
+                <Input
                   className="field"
                   id="name"
                   name="name"
@@ -149,7 +151,7 @@ export default function Login({ expired }: { expired: boolean }) {
               </>
             )}
             <label htmlFor="email">邮箱地址</label>
-            <input
+            <Input
               className="field"
               type="email"
               id="email"
@@ -161,7 +163,7 @@ export default function Login({ expired }: { expired: boolean }) {
             />
             <label htmlFor="password">密码</label>
             <div className="pass">
-              <input
+              <Input
                 className="field"
                 id="password"
                 type={shown ? "text" : "password"}
@@ -186,10 +188,10 @@ export default function Login({ expired }: { expired: boolean }) {
                 {error}
               </p>
             )}
-            <button className="primary full" disabled={busy}>
+            <Button className="primary full" disabled={busy}>
               {busy ? "请稍候…" : signup ? "注册并登录" : "登录"}
               <ArrowRight size={17} />
-            </button>
+            </Button>
           </form>
           <div className="switch">
             {signup ? "已有账号？" : "第一次使用？"}

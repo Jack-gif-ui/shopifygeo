@@ -1,3 +1,7 @@
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Textarea } from "./ui/textarea";
+import { FieldSelect } from "./FieldSelect";
 import { useState } from "react";
 import { Plus, ArrowRight, SquarePen } from "lucide-react";
 import type { Row } from "@/lib/metrics";
@@ -35,10 +39,10 @@ export function Plan({
           {remote ? "店铺内容任务" : "本地内容任务"}{" "}
           <small>{tasks.length}</small>
         </h2>
-        <button className="primary" onClick={() => edit(createDraft())}>
+        <Button className="primary" onClick={() => edit(createDraft())}>
           <Plus size={16} />
           新建任务
-        </button>
+        </Button>
       </header>
       <p>
         {remote
@@ -89,7 +93,7 @@ export function Editor({
     >
       <label>
         任务标题
-        <input
+        <Input
           className="field"
           autoFocus
           required
@@ -102,7 +106,7 @@ export function Editor({
         {t.suggestionUrl
           ? "关联页面（来自优化建议，固定网址）"
           : "关联页面（可选）"}
-        <input
+        <Input
           className="field"
           type="url"
           readOnly={!!t.suggestionUrl}
@@ -112,15 +116,13 @@ export function Editor({
       </label>
       <label>
         状态
-        <select
-          className="field"
+        <FieldSelect
+          className="w-full"
           value={t.state}
-          onChange={(e) => set({ ...t, state: e.target.value })}
-        >
-          {["待处理", "撰写中", "待审核", "已完成"].map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
+          onValueChange={(next) => set({ ...t, state: next })}
+          label="状态"
+          options={["待处理", "撰写中", "待审核", "已完成"].map((v) => [v, v])}
+        />
       </label>
       {remote && t.state === "已完成" && (
         <p>
@@ -130,7 +132,7 @@ export function Editor({
       )}
       <label>
         内容草稿
-        <textarea
+        <Textarea
           className="field"
           rows={8}
           value={t.body}
@@ -147,9 +149,9 @@ export function Editor({
             {confirm ? "确认删除" : "删除任务"}
           </button>
         )}
-        <button disabled={!t.title.trim()} className="primary">
+        <Button disabled={!t.title.trim()} className="primary">
           {remote ? "保存到店铺" : "保存到本机"}
-        </button>
+        </Button>
       </div>
     </form>
   );

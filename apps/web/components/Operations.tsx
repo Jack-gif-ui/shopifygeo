@@ -1,4 +1,8 @@
 "use client";
+import { Input } from "./ui/input";
+import { Button } from "./ui/button";
+import { Switch } from "./ui/switch";
+import { FieldSelect } from "./FieldSelect";
 import { useEffect, useState } from "react";
 import { Bell, CalendarRange, ArrowRight } from "lucide-react";
 import {
@@ -73,11 +77,14 @@ export function AlertSettings({ id }: { id: string }) {
   }, [dirty]);
   const toggle = (key: keyof typeof toggles) => (
     <label className="rule-toggle" key={key}>
-      <input
-        type="checkbox"
+      <Switch
         name={key}
         id={"alert-" + key}
         defaultChecked={rules?.[key]}
+        onCheckedChange={() => {
+          mark(true);
+          tell("");
+        }}
       />
       {toggles[key]}
     </label>
@@ -130,7 +137,7 @@ export function AlertSettings({ id }: { id: string }) {
                       htmlFor={"alert-" + k}
                     >
                       {title}
-                      <input
+                      <Input
                         type="number"
                         inputMode="numeric"
                         className="field"
@@ -153,9 +160,9 @@ export function AlertSettings({ id }: { id: string }) {
             <div className="rule-home">{remindersOnHome.map(toggle)}</div>
           </fieldset>
           <div className="save-rules">
-            <button className="primary" disabled={busy}>
+            <Button className="primary" disabled={busy}>
               {busy ? "正在保存…" : "保存预警设置"}
-            </button>
+            </Button>
             <span role="status" aria-live="polite">
               {notice || (dirty ? "有未保存的修改" : "仅在工作台内提醒")}
             </span>
@@ -399,18 +406,13 @@ export function Operations({ id, create }: { id?: string; create?: Create }) {
                   经营周报 {r.weekly && <span> · 截至 {d.weeks[0].end}</span>}
                 </summary>
                 <label htmlFor="op-week">选择自然周</label>
-                <select
-                  className="field"
+                <FieldSelect
+                  className="w-full"
                   id="op-week"
                   value={index}
-                  onChange={(e) => pick(Number(e.target.value))}
-                >
-                  {d.weeks.map((w, i) => (
-                    <option key={w.end} value={i}>
-                      {w.start} 至 {w.end}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(next) => pick(Number(next))}
+                  options={d.weeks.map((w, i) => [i, w.start + " 至 " + w.end])}
+                />
                 <Report key={week.end} week={week} create={create} />
               </details>
             )}
@@ -482,7 +484,8 @@ export function Reviews({ id }: { id: string }) {
           </small>
           <div className="ops-bar">
             {t.checks.map((c) => (
-              <button
+              <Button
+                variant="outline"
                 className="control"
                 disabled={busy}
                 aria-pressed={
@@ -499,7 +502,7 @@ export function Reviews({ id }: { id: string }) {
                     : c.due
                       ? "等待报表"
                       : "观察中"}
-              </button>
+              </Button>
             ))}
           </div>
           {selected === t.id && detail && (
@@ -561,13 +564,13 @@ export function Reviews({ id }: { id: string }) {
                 })}
               </div>
               {detail.check.complete && !detail.check.done && (
-                <button
+                <Button
                   className="primary"
                   disabled={busy}
                   onClick={() => inspect(t.id, detail.check.size, true)}
                 >
                   标为已复查
-                </button>
+                </Button>
               )}
             </>
           )}

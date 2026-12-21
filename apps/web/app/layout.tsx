@@ -1,3 +1,4 @@
+import { ConfirmationProvider } from "@/components/Confirmation";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -23,7 +24,9 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" className={inter.variable}>
       <body>
-        <TooltipProvider>{children}</TooltipProvider>
+        <TooltipProvider>
+          <ConfirmationProvider>{children}</ConfirmationProvider>
+        </TooltipProvider>
         <Toaster theme="light" />
       </body>
     </html>

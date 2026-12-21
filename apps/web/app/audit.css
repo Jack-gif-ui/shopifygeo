@@ -139,7 +139,7 @@
   .au .rs-grid th:first-child {
     width: 200px;
   }
-  .au .rs-flex select {
+  .au .rs-flex [data-slot="select-trigger"] {
     min-width: 0;
   }
 }

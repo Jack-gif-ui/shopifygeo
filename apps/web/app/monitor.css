@@ -172,7 +172,7 @@
   border-radius: 12px;
   background: var(--sidebar);
 }
-.watch :is(fieldset, label, select) {
+.watch :is(fieldset, label) {
   min-width: 0;
 }
 .watch .field {
@@ -188,12 +188,6 @@
 }
 .watch form .primary {
   justify-self: start;
-}
-.watch input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--primary);
-  flex-shrink: 0;
 }
 .watch-picks label {
   cursor: pointer;

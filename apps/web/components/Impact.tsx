@@ -1,4 +1,9 @@
 "use client";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { useConfirm } from "./Confirmation";
+import { DateField } from "./DateField";
+import { FieldSelect } from "./FieldSelect";
 import { Plot } from "./Charts";
 import { useState, useEffect, type ReactNode } from "react";
 import { Download, Plus, SquarePen, ExternalLink } from "lucide-react";
@@ -143,17 +148,12 @@ function Trend({ r }: { r: Comparison }) {
     <section>
       <div className="rs-flex">
         <h2>每日趋势</h2>
-        <select
-          aria-label="趋势指标"
+        <FieldSelect
+          label="趋势指标"
           value={key}
-          onChange={(e) => choose(e.target.value as typeof key)}
-        >
-          {trendKeys.map(([k, title]) => (
-            <option value={k} key={k}>
-              {title}
-            </option>
-          ))}
-        </select>
+          onValueChange={(next) => choose(next as typeof key)}
+          options={trendKeys.map(([k, title]) => [k, title])}
+        />
       </div>
       <div className="im-legend">
         {names.map((n, i) => (
@@ -299,7 +299,7 @@ function Report({
             导出复盘
           </button>
           {onTask && (
-            <button
+            <Button
               className="primary"
               onClick={() =>
                 onTask({
@@ -327,7 +327,7 @@ function Report({
             >
               <SquarePen size={16} />
               创建优化任务
-            </button>
+            </Button>
           )}
         </div>
       </section>
@@ -379,6 +379,7 @@ function Report({
 }
 
 export default function Impact({ id, onTask }: Props) {
+  const ask = useConfirm();
   const [data, set] = useState<Data>(),
     [size, period] = useState(14),
     [busy, wait] = useState(false),
@@ -489,37 +490,27 @@ export default function Impact({ id, onTask }: Props) {
               <legend>选择文章与观察周期</legend>
               <div className="im-choose">
                 {id && (
-                  <input
+                  <Input
+                    className="w-auto max-w-full"
                     aria-label="筛选文章"
                     value={term}
                     placeholder="搜索标题或网址"
                     onChange={(e) => search(e.target.value)}
                   />
                 )}
-                <select
-                  aria-label="选择文章"
+                <FieldSelect
+                  label="选择文章"
                   value={a.gid}
-                  onChange={(e) => load(e.target.value)}
-                >
-                  {options.map((v) => (
-                    <option key={v.gid} value={v.gid}>
-                      {v.title}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="每期长度"
+                  onValueChange={(next) => load(next)}
+                  className="flex-[1_1_320px]"
+                  options={options.map((v) => [v.gid, v.title])}
+                />
+                <FieldSelect
+                  label="每期长度"
                   value={size}
-                  onChange={(e) =>
-                    load(a.gid, d.eventId, Number(e.target.value))
-                  }
-                >
-                  {[7, 14, 28].map((n) => (
-                    <option key={n} value={n}>
-                      每期 {n} 天
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(next) => load(a.gid, d.eventId, Number(next))}
+                  options={[7, 14, 28].map((n) => [n, "每期 " + n + " 天"])}
+                />
               </div>
               {term && (
                 <small>筛选后保留当前文章，共 {options.length} 篇</small>
@@ -549,28 +540,27 @@ export default function Impact({ id, onTask }: Props) {
             </div>
             <div className="rs-flex">
               {events(a).length > 0 && (
-                <select
+                <FieldSelect
                   disabled={busy}
-                  aria-label="复盘事件"
+                  label="复盘事件"
                   value={d.eventId}
-                  onChange={(e) => load(a.gid, e.target.value)}
-                >
-                  {events(a).map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.day} ·{" "}
-                      {e.publication
+                  onValueChange={(next) => load(a.gid, next)}
+                  options={events(a).map((e) => [
+                    e.id,
+                    e.day +
+                      " · " +
+                      (e.publication
                         ? "发布后连续两期"
-                        : "改版前后 · " + e.note}
-                    </option>
-                  ))}
-                </select>
+                        : "改版前后 · " + e.note),
+                  ])}
+                />
               )}
               {id && r && !r.event.publication && (
                 <button
                   className="rs-link"
                   disabled={busy}
-                  onClick={() => {
-                    if (confirm("移除此改版记录？原文章和报表数据会保留。"))
+                  onClick={async () => {
+                    if (await ask("移除此改版记录？原文章和报表数据会保留。"))
                       load(a.gid, d.eventId, size, { action: "remove" });
                   }}
                 >
@@ -601,25 +591,25 @@ export default function Impact({ id, onTask }: Props) {
                     <div className="rs-flex">
                       <label>
                         改版日{" "}
-                        <input
-                          required
+                        <DateField
+                          label="改版日"
                           name="day"
-                          type="date"
                           min={a.published || "2000-01-01"}
                           max={d.today}
                         />
                       </label>
-                      <input
+                      <Input
+                        className="w-auto max-w-full"
                         required
                         name="note"
                         maxLength={160}
                         aria-label="改版说明"
                         placeholder="例如增加尺寸表和商品链接"
                       />
-                      <button className="primary">
+                      <Button className="primary">
                         <Plus size={16} />
                         保存记录
-                      </button>
+                      </Button>
                     </div>
                   </fieldset>
                 </form>

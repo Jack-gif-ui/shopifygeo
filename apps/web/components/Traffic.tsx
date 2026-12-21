@@ -1,12 +1,10 @@
 "use client";
+import { Input } from "./ui/input";
+import { useConfirm } from "./Confirmation";
+import { DateField } from "./DateField";
+import { FieldSelect, type Option } from "./FieldSelect";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowDownToLine,
-  CalendarDays,
-  RefreshCw,
-  Settings2,
-  SquarePen,
-} from "lucide-react";
+import { ArrowDownToLine, RefreshCw, Settings2, SquarePen } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card, CardHeader, CardDescription, CardAction } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
@@ -72,13 +70,14 @@ export function Traffic({
   checkData,
   shopify,
 }: Props) {
+  const ask = useConfirm();
   const [report, set] = useState<TrafficReport>(),
     [dates, change] = useState<Range>(() => recent()),
     [busy, wait] = useState(true),
     [note, tell] = useState("");
   const [choices, list] = useState<Choices>();
   const chooseButton = useRef<HTMLButtonElement>(null);
-  const resourceSelect = useRef<HTMLSelectElement>(null);
+  const resourceSelect = useRef<HTMLButtonElement>(null);
   const editing = useRef(false);
   useEffect(() => {
     if (choices) resourceSelect.current?.focus();
@@ -236,15 +235,15 @@ export function Traffic({
             hidden={checkData}
             busy={busy}
             shopify={shopify}
-            authorize={(source) => {
+            authorize={async (source) => {
               const name = source === "ga" ? "GA" : "GSC";
               if (
                 (google[source] || r.next) &&
-                !confirm(
+                !(await ask(
                   "授权后将暂停每日同步，请核对 " +
                     name +
                     " 的资源。另一项绑定会保留。继续吗？",
-                )
+                ))
               )
                 return;
               void run("connect", { source });
@@ -314,9 +313,9 @@ export function Traffic({
                       className="text-[13px] text-destructive hover:text-destructive"
                       variant="ghost"
                       disabled={busy}
-                      onClick={() => {
+                      onClick={async () => {
                         if (
-                          confirm(
+                          await ask(
                             "断开本店全部 Google 连接（GSC 和 GA4）并停止同步？日报将保留，重新关联相同资源后可见。",
                           )
                         )
@@ -371,38 +370,43 @@ export function Traffic({
                               key={key}
                             >
                               {i ? "GA4 媒体资源" : "Search Console 站点"}
-                              <select
+                              <FieldSelect
                                 className="h-8 min-w-0 rounded-md border border-input bg-background px-2 font-mono text-xs"
                                 ref={
                                   i && google.gsc ? undefined : resourceSelect
                                 }
                                 name={i ? "property" : "site"}
                                 defaultValue={(i ? r.property : r.site) ?? ""}
-                              >
-                                {(i ? r.property : r.site) &&
+                                label={
+                                  i ? "GA4 媒体资源" : "Search Console 站点"
+                                }
+                                options={[
+                                  ...((i ? r.property : r.site) &&
                                   !choices[key]?.some(
                                     (o) =>
                                       o.value === (i ? r.property : r.site),
-                                  ) && (
-                                    <option
-                                      value={(i ? r.property : r.site) ?? ""}
-                                    >
-                                      原资源不可用，请重新选择
-                                    </option>
-                                  )}
-                                <option value="">
-                                  {choices[key] === null
-                                    ? "读取失败，请检查 API 和权限"
-                                    : choices[key]?.length
-                                      ? "暂不接入"
-                                      : "无可用资源"}
-                                </option>
-                                {choices[key]?.map((o) => (
-                                  <option key={o.value} value={o.value}>
-                                    {o.label}
-                                  </option>
-                                ))}
-                              </select>
+                                  )
+                                    ? [
+                                        [
+                                          (i ? r.property : r.site) ?? "",
+                                          "原资源不可用，请重新选择",
+                                        ] as Option,
+                                      ]
+                                    : []),
+                                  [
+                                    "",
+                                    choices[key] === null
+                                      ? "读取失败，请检查 API 和权限"
+                                      : choices[key]?.length
+                                        ? "暂不接入"
+                                        : "无可用资源",
+                                  ],
+                                  ...(choices[key]?.map((o): Option => [
+                                    o.value,
+                                    o.label,
+                                  ]) ?? []),
+                                ]}
+                              />
                             </label>
                           ),
                       )}
@@ -474,21 +478,21 @@ export function Traffic({
       >
         <fieldset disabled={busy} className="tr-flex">
           <legend className="sr-only">报表日期范围，最多 31 天</legend>
-          <CalendarDays size={17} aria-hidden />
+
           {(["start", "end"] as const).map((k, i) => (
             <label key={k}>
               {i ? "至" : "从"}
-              <input
-                type="date"
-                required
-                aria-label={i ? "结束日期" : "开始日期"}
+              <DateField
+                label={i ? "结束日期" : "开始日期"}
                 value={dates[k]}
                 max={new Date().toISOString().slice(0, 10)}
-                onChange={(e) => change({ ...dates, [k]: e.target.value })}
+                onValueChange={(next) => change({ ...dates, [k]: next })}
               />
             </label>
           ))}
-          <button className="control">查看</button>
+          <Button variant="outline" className="control">
+            查看
+          </Button>
           {[7, 28].map((n) => (
             <button
               type="button"
@@ -500,7 +504,7 @@ export function Traffic({
             </button>
           ))}
         </fieldset>
-        <button
+        <Button
           type="button"
           className="primary"
           disabled={!ready || busy || r.running || changed}
@@ -508,7 +512,7 @@ export function Traffic({
         >
           <RefreshCw size={15} />
           {r.running ? "正在同步" : busy ? "处理中…" : "同步所选日期"}
-        </button>
+        </Button>
       </form>
       {changed && <p>日期尚未应用。点击「查看」更新报表。</p>}
       {note && (
@@ -754,7 +758,8 @@ function Report({
             </button>
           ))}
         </div>
-        <button
+        <Button
+          variant="outline"
           className="control"
           disabled={!entries.length}
           onClick={() =>
@@ -768,7 +773,7 @@ function Report({
         >
           <ArrowDownToLine size={15} />
           导出 CSV
-        </button>
+        </Button>
       </div>
       {landing && (
         <div className="tr-flex tr-hint">
@@ -788,7 +793,8 @@ function Report({
         </div>
       )}
       <div className="tr-flex tr-hint">
-        <input
+        <Input
+          className="w-auto max-w-full"
           type="search"
           aria-label={"筛选" + mode}
           placeholder="筛选当前报表"

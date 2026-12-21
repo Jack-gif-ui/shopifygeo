@@ -22,7 +22,10 @@ test("HeyIce weekly report and alert evidence stay offline and usable at 390px",
   await expect(ops.locator(".ops-report")).toContainText("较上周");
   if (process.env.SG_SHOTS)
     await page.screenshot({ path: "/private/tmp/sg95-week.png" });
-  await ops.getByLabel("选择自然周").selectOption("1");
+  await ops.getByLabel("选择自然周").click();
+  await page
+    .getByRole("option", { name: "2026-11-30 至 2026-12-06", exact: true })
+    .click();
   await expect(ops.locator(".ops-report")).toContainText(
     "2026-11-30 至 2026-12-06",
   );

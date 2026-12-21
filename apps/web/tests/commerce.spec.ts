@@ -17,15 +17,14 @@ test("HeyIce commerce segments and purchase performance, accessible mobile and C
   await grid.getByRole("button", { name: /Cuban Link Size Guide/ }).click();
   await expect(grid).toContainText("AI · ChatGPT");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("combobox", { name: "对比周期" }).selectOption("7");
+  await page.getByRole("combobox", { name: "对比周期" }).click();
+  await page.getByRole("option", { name: "7 天", exact: true }).click();
   await page.getByRole("button", { name: "查看报表" }).click();
   await expect(page.locator(".commerce")).toContainText("已取 7/7 天");
-  await page
-    .getByRole("combobox", { name: "页面类型" })
-    .selectOption("博客文章");
-  await page
-    .getByRole("combobox", { name: "转化信号" })
-    .selectOption("checkout");
+  await page.getByRole("combobox", { name: "页面类型" }).click();
+  await page.getByRole("option", { name: "博客文章", exact: true }).click();
+  await page.getByRole("combobox", { name: "转化信号" }).click();
+  await page.getByRole("option", { name: "有结账未购买", exact: true }).click();
   await expect(grid.locator("tbody tr")).toHaveCount(1);
   await expect(grid).toContainText("Tennis Chain Styling Guide");
   await expect(page.locator(".rs-stats strong").nth(1)).toHaveText("0.00%");
@@ -46,7 +45,8 @@ test("HeyIce commerce segments and purchase performance, accessible mobile and C
   await page.getByRole("button", { name: "导出 CSV" }).click();
   expect((await csv).suggestedFilename()).toContain("heyice-demo-commerce");
   await page.getByRole("button", { name: "重置筛选" }).click();
-  await page.getByRole("combobox", { name: "渠道" }).selectOption("AI");
+  await page.getByRole("combobox", { name: "渠道" }).click();
+  await page.getByRole("option", { name: "所有 AI 来源", exact: true }).click();
   await expect(page.locator(".commerce")).toContainText("所有 AI 来源");
   await page
     .getByRole("searchbox", { name: "搜索落地页" })

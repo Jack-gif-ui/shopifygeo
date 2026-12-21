@@ -162,12 +162,7 @@
   color: #8d5100;
   border: 0;
 }
-.library dialog {
-  width: min(675px, 94vw);
-  overflow-y: auto;
-  overflow-wrap: anywhere;
-}
-.library dialog .link {
+.library.workspace-modal .link {
   white-space: normal;
   word-break: break-word;
   text-align: left;

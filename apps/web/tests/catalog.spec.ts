@@ -78,8 +78,12 @@ test("page diagnosis, real zero vs missing data, saved report, manual evidence a
     });
     await page.getByText("保存报表").click();
     await expect(row.locator("td").nth(3)).toHaveText("0");
+    await expect(page.getByLabel("起始日期")).toHaveValue("");
     expect((await post("/api/catalog", report)).status()).toBe(409);
-    await page.getByLabel("筛选页面").selectOption("有展示无点击");
+    await page.getByLabel("筛选页面").click();
+    await page
+      .getByRole("option", { name: "有展示无点击", exact: true })
+      .click();
     await expect(row).toContainText("34");
     if (process.env.SG_SHOTS)
       await page.screenshot({ path: "/private/tmp/sg-catalog.png" });
@@ -89,7 +93,7 @@ test("page diagnosis, real zero vs missing data, saved report, manual evidence a
     ).toBe(390);
     await row.locator(".libtitle").focus();
     await page.keyboard.press("Enter");
-    const dialog = page.getByRole("dialog");
+    const dialog = page.getByRole("dialog", { name: /页面诊断/ });
     await expect(dialog).toBeVisible();
     await expect(dialog.locator(".libcomparison")).toContainText("展示 +13 次");
     await expect(dialog.locator(".libcomparison")).toContainText("点击 -3 次");
@@ -98,7 +102,18 @@ test("page diagnosis, real zero vs missing data, saved report, manual evidence a
     await row.locator(".libtitle").click();
     await page.getByText("添加核验记录").click();
     await page.getByLabel("用户提问").fill("亚麻裙怎么搭配");
-    await dialog.locator("[name=cited]").selectOption("yes");
+    await dialog.getByLabel("核验日期", { exact: true }).click();
+    await expect(page.getByRole("grid")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeVisible();
+    await expect(page.getByRole("grid")).toBeHidden();
+    expect(
+      await dialog
+        .locator(".libproof form")
+        .evaluate((el) => (el as HTMLFormElement).checkValidity()),
+    ).toBe(false);
+    await dialog.getByRole("combobox", { name: "结果" }).click();
+    await page.getByRole("option", { name: "引用本页", exact: true }).click();
     await page.getByLabel("回答摘录或分享链接").fill("核验样本 A");
     await page.getByText("保存核验").click();
     await expect(page.locator(".librecord")).toContainText("核验样本 A");

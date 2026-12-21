@@ -1,4 +1,10 @@
 "use client";
+import { Button } from "./ui/button";
+import { Textarea } from "./ui/textarea";
+import { Input } from "./ui/input";
+import { useConfirm } from "./Confirmation";
+import { Checkbox } from "./ui/checkbox";
+import { FieldSelect, type Option } from "./FieldSelect";
 import { useEffect, useState, useRef } from "react";
 import {
   ArrowRight,
@@ -78,6 +84,7 @@ function exportDraft(c: Copy, data: StudioData) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 export default function Studio({ id }: { id?: string }) {
+  const ask = useConfirm();
   const demo = !id;
   const [data, set] = useState<StudioData>(),
     [mode, tab] = useState(0),
@@ -171,8 +178,9 @@ export default function Studio({ id }: { id?: string }) {
         Number(copy.products.includes(b.p.gid)) -
         Number(copy.products.includes(a.p.gid)),
     );
-  function go(n: number, c = emptyCopy(), story?: Story) {
-    if (busy || (dirty && !confirm("离开将丢失未保存的修改，继续吗？"))) return;
+  async function go(n: number, c = emptyCopy(), story?: Story) {
+    if (busy || (dirty && !(await ask("离开将丢失未保存的修改，继续吗？"))))
+      return;
     tab(n);
     select(story?.id ?? "");
     edit(c);
@@ -216,11 +224,11 @@ export default function Studio({ id }: { id?: string }) {
         const picked = d.products.find((g) => g.gid === topic) ?? d.products[0];
         if (
           !picked ||
-          !confirm(
+          !(await ask(
             "将品牌资料和此商品摘要发送给 " +
               model +
               " 生成一个选题与大纲，可能产生费用。继续吗？",
-          )
+          ))
         )
           return;
         const result = await api(id, "generate", {
@@ -239,11 +247,11 @@ export default function Studio({ id }: { id?: string }) {
       }
       if (action === "generate" && id) {
         if (
-          !confirm(
+          !(await ask(
             "将品牌资料、当前文章和所选商品发送给 " +
               model +
               " 生成建议，可能产生费用。继续吗？",
-          )
+          ))
         )
           return;
         const result = await api(id, action, {
@@ -260,17 +268,17 @@ export default function Studio({ id }: { id?: string }) {
         action === "save" &&
         item &&
         status !== "draft" &&
-        !confirm("保存修改会撤回审核，继续吗？")
+        !(await ask("保存修改会撤回审核，继续吗？"))
       )
         return;
       if (
         action === "approve" &&
-        !confirm("我已核对标题、商品资料、相关承诺及链接，确认通过审核？")
+        !(await ask("我已核对标题、商品资料、相关承诺及链接，确认通过审核？"))
       )
         return;
       if (
         action === "send" &&
-        !confirm(
+        !(await ask(
           demo
             ? "模拟建立一篇未发布草稿？不会连接 Shopify。"
             : "在 " +
@@ -278,7 +286,7 @@ export default function Studio({ id }: { id?: string }) {
                 " 的「" +
                 blogs?.find((b) => b.id === blog)?.title +
                 "」创建未发布草稿？",
-        )
+        ))
       )
         return;
       const content = readCopy(copy);
@@ -334,20 +342,18 @@ export default function Studio({ id }: { id?: string }) {
   const modelField = (
     <label>
       写作模型
-      <select
+      <FieldSelect
         value={model}
-        onChange={(e) => choose(e.target.value)}
+        onValueChange={(next) => choose(next)}
         disabled={!d.models.length}
-      >
-        {!d.models.length && (
-          <option value="">
-            {demo ? "离线样稿" : "手动写作 · 模型未配置"}
-          </option>
-        )}
-        {d.models.map((m) => (
-          <option key={m}>{m}</option>
-        ))}
-      </select>
+        label="写作模型"
+        className="w-full h-10"
+        options={
+          d.models.length
+            ? d.models.map((m) => [m, m])
+            : [["", demo ? "离线样稿" : "手动写作 · 模型未配置"]]
+        }
+      />
     </label>
   );
   const noProducts = (
@@ -398,26 +404,35 @@ export default function Studio({ id }: { id?: string }) {
       <div className="ice-bar">
         {mode === 4 ? (
           <>
-            <button className="control" disabled={busy} onClick={() => go(1)}>
+            <Button
+              variant="outline"
+              className="control"
+              disabled={busy}
+              onClick={() => go(1)}
+            >
               <ArrowLeft size={16} />
               文章管理
-            </button>
+            </Button>
             <b>
               {stages[status]}
               {dirty ? " · 未保存" : ""}
             </b>
-            <button className="control" onClick={() => exportDraft(copy, d)}>
+            <Button
+              variant="outline"
+              className="control"
+              onClick={() => exportDraft(copy, d)}
+            >
               <Download size={15} />
               导出 HTML
-            </button>
+            </Button>
             {!locked && (
-              <button
+              <Button
                 className="primary"
                 disabled={busy || !copy.title.trim()}
                 onClick={() => run("save")}
               >
                 保存草稿
-              </button>
+              </Button>
             )}
           </>
         ) : (
@@ -437,10 +452,10 @@ export default function Studio({ id }: { id?: string }) {
                 </button>
               ))}
             </div>
-            <button className="primary" onClick={() => go(4)} disabled={busy}>
+            <Button className="primary" onClick={() => go(4)} disabled={busy}>
               <Plus size={16} />
               新建文章
-            </button>
+            </Button>
           </>
         )}
       </div>
@@ -459,25 +474,23 @@ export default function Studio({ id }: { id?: string }) {
               </h2>
               <label>
                 目标商品
-                <select
+                <FieldSelect
                   value={topic || d.products[0]?.gid}
-                  onChange={(e) => setTopic(e.target.value)}
-                >
-                  {d.products.map((p) => (
-                    <option key={p.gid} value={p.gid}>
-                      {p.title}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(next) => setTopic(next)}
+                  label="目标商品"
+                  className="w-full h-10"
+                  options={d.products.map((p) => [p.gid, p.title])}
+                />
               </label>
               {modelField}
-              <button
+              <Button
+                variant="outline"
                 className="control"
                 disabled={busy}
                 onClick={() => run("topic")}
               >
                 生成选题与大纲
-              </button>
+              </Button>
             </section>
           )}
           <div className="ice-sub">
@@ -504,10 +517,14 @@ export default function Studio({ id }: { id?: string }) {
                   </a>
                 )}
               </div>
-              <button className="control" onClick={() => start(i)}>
+              <Button
+                variant="outline"
+                className="control"
+                onClick={() => start(i)}
+              >
                 {i.example ? "打开样稿" : "开始写作"}
                 <ArrowRight size={15} />
-              </button>
+              </Button>
             </article>
           ))}
           {!d.ideas.length && (
@@ -565,7 +582,8 @@ export default function Studio({ id }: { id?: string }) {
                     "商品事实与禁用承诺",
                   ][i]
                 }
-                <textarea
+                <Textarea
+                  className="field-sizing-fixed"
                   required={i === 0}
                   maxLength={i ? 2000 : 80}
                   rows={i ? 3 : 1}
@@ -574,7 +592,7 @@ export default function Studio({ id }: { id?: string }) {
                 />
               </label>
             ))}
-            <button className="primary">保存品牌资料</button>
+            <Button className="primary">保存品牌资料</Button>
           </fieldset>
         </form>
       )}
@@ -616,7 +634,8 @@ export default function Studio({ id }: { id?: string }) {
                 <legend className="sr-only">编辑英文文章</legend>
                 <label>
                   文章标题
-                  <input
+                  <Input
+                    className="h-10"
                     value={copy.title}
                     maxLength={200}
                     onChange={(e) => setField("title", e.target.value)}
@@ -624,7 +643,8 @@ export default function Studio({ id }: { id?: string }) {
                 </label>
                 <label>
                   目标关键词
-                  <input
+                  <Input
+                    className="h-10"
                     value={copy.keyword}
                     maxLength={180}
                     onChange={(e) => setField("keyword", e.target.value)}
@@ -632,7 +652,8 @@ export default function Studio({ id }: { id?: string }) {
                 </label>
                 <label>
                   写作大纲
-                  <textarea
+                  <Textarea
+                    className="field-sizing-fixed"
                     rows={4}
                     maxLength={3000}
                     value={copy.outline}
@@ -645,7 +666,8 @@ export default function Studio({ id }: { id?: string }) {
                 />
                 <label>
                   SEO 标题 · {copy.seo.length} 字符
-                  <input
+                  <Input
+                    className="h-10"
                     maxLength={120}
                     value={copy.seo}
                     onChange={(e) => setField("seo", e.target.value)}
@@ -653,7 +675,8 @@ export default function Studio({ id }: { id?: string }) {
                 </label>
                 <label>
                   Meta 描述 · {copy.description.length} 字符
-                  <textarea
+                  <Textarea
+                    className="field-sizing-fixed"
                     maxLength={320}
                     rows={3}
                     value={copy.description}
@@ -666,7 +689,7 @@ export default function Studio({ id }: { id?: string }) {
               <div className="ice-proposal">
                 <h2>AI 建议版本</h2>
                 <Article p={proposal} d={d} />
-                <button
+                <Button
                   className="primary"
                   onClick={() => {
                     edit(proposal);
@@ -676,8 +699,9 @@ export default function Studio({ id }: { id?: string }) {
                   }}
                 >
                   采用此版本
-                </button>{" "}
-                <button
+                </Button>{" "}
+                <Button
+                  variant="outline"
                   className="control"
                   onClick={() => {
                     propose(undefined);
@@ -685,7 +709,7 @@ export default function Studio({ id }: { id?: string }) {
                   }}
                 >
                   保留原稿
-                </button>
+                </Button>
               </div>
             )}
           </section>
@@ -700,7 +724,8 @@ export default function Studio({ id }: { id?: string }) {
                 {d.models.length ? (
                   <div className="ice-buttons">
                     {["write", "rewrite", "expand", "polish"].map((op, i) => (
-                      <button
+                      <Button
+                        variant="outline"
                         key={op}
                         className="control"
                         disabled={
@@ -712,7 +737,7 @@ export default function Studio({ id }: { id?: string }) {
                         onClick={() => run("generate", op)}
                       >
                         {["生成全文", "改写", "扩写", "润色"][i]}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 ) : (
@@ -723,13 +748,14 @@ export default function Studio({ id }: { id?: string }) {
                   </p>
                 )}
                 {!copy.body && (
-                  <button
+                  <Button
+                    variant="outline"
                     className="control"
                     disabled={!copy.outline}
                     onClick={() => edit(manualDraft(copy))}
                   >
                     按大纲插入章节
-                  </button>
+                  </Button>
                 )}
               </section>
             )}
@@ -742,7 +768,8 @@ export default function Studio({ id }: { id?: string }) {
               {d.products.length > 6 && (
                 <label>
                   筛选商品
-                  <input
+                  <Input
+                    className="h-10"
                     type="search"
                     value={filter}
                     onChange={(e) => search(e.target.value)}
@@ -753,8 +780,7 @@ export default function Studio({ id }: { id?: string }) {
               {available.slice(0, 30).map(({ p, score }) => (
                 <div className="ice-product" key={p.gid}>
                   <label>
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={copy.products.includes(p.gid)}
                       disabled={
                         busy ||
@@ -762,12 +788,13 @@ export default function Studio({ id }: { id?: string }) {
                         (copy.products.length >= 6 &&
                           !copy.products.includes(p.gid))
                       }
-                      onChange={(e) =>
+                      onCheckedChange={(checked) =>
                         edit({
                           ...copy,
-                          products: e.target.checked
-                            ? [...copy.products, p.gid]
-                            : copy.products.filter((v) => v !== p.gid),
+                          products:
+                            checked === true
+                              ? [...copy.products, p.gid]
+                              : copy.products.filter((v) => v !== p.gid),
                         })
                       }
                     />
@@ -820,69 +847,69 @@ export default function Studio({ id }: { id?: string }) {
                 仅检查部分规格、风险词及本地重复稿。请人工核对商品事实、链接与品牌承诺。
               </p>
               {status === "draft" && (
-                <button
+                <Button
                   className="primary"
                   disabled={busy || dirty || !item || !!qa.errors.length}
                   onClick={() => run("review")}
                 >
                   提交审核
-                </button>
+                </Button>
               )}
               {dirty && <p>请先保存修改，再提交审核。</p>}
               {status === "review" && (
-                <button
+                <Button
                   className="primary"
                   disabled={busy || dirty || !!qa.errors.length}
                   onClick={() => run("approve")}
                 >
                   确认审核通过
-                </button>
+                </Button>
               )}
               {status === "approved" &&
                 (demo ? (
-                  <button
+                  <Button
                     className="primary"
                     disabled={dirty || busy}
                     onClick={() => run("send")}
                   >
                     模拟创建 Shopify 草稿
-                  </button>
+                  </Button>
                 ) : !d.write ? (
                   <p>
                     草稿写入未开启，请在<a href="#services">服务配置</a>
                     核对写入权限。
                   </p>
                 ) : !blogs ? (
-                  <button
+                  <Button
+                    variant="outline"
                     className="control"
                     disabled={busy || dirty}
                     onClick={() => run("blogs")}
                   >
                     读取 Shopify 博客
-                  </button>
+                  </Button>
                 ) : (
                   <>
                     <label>
                       目标博客
-                      <select
+                      <FieldSelect
                         value={blog}
-                        onChange={(e) => target(e.target.value)}
-                      >
-                        <option value="">请选择</option>
-                        {blogs.map((b) => (
-                          <option key={b.id} value={b.id}>
-                            {b.title}
-                          </option>
-                        ))}
-                      </select>
+                        onValueChange={(next) => target(next)}
+                        label="目标博客"
+                        className="w-full h-10"
+                        options={[
+                          ["", "请选择"],
+                          ...blogs.map((b): Option => [b.id, b.title]),
+                        ]}
+                      />
                     </label>
-                    <button
+                    <Button
                       className="primary"
                       disabled={!blog || dirty || busy}
                       onClick={() => run("send")}
                     >
                       创建 Shopify 草稿
-                    </button>
+                    </Button>
                   </>
                 ))}
               {item?.remoteId && <p>Shopify 草稿 · {item.remoteId}</p>}

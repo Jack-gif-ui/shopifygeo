@@ -1,4 +1,7 @@
 "use client";
+import { useConfirm } from "./Confirmation";
+import { Checkbox } from "./ui/checkbox";
+import { FieldSelect, type Option } from "./FieldSelect";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
@@ -90,6 +93,7 @@ async function request(
   return body.data;
 }
 export default function Suggestions({ id, onTasks, edit }: Props) {
+  const ask = useConfirm();
   const [data, set] = useState<Data | null>(),
     [busy, wait] = useState(true),
     [error, fail] = useState(""),
@@ -182,11 +186,11 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
       return;
     }
     if (
-      !window.confirm(
+      !(await ask(
         "将 " +
           chosen.length +
           " 条建议保存到本店内容计划？已关联的任务保留原内容，不会发布到 Shopify。",
-      )
+      ))
     )
       return;
     wait(true);
@@ -291,17 +295,14 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
             <h2 className="mr-auto text-sm font-medium">分析范围</h2>
             <label className="sg-label">
               近期数据
-              <select
+              <FieldSelect
                 disabled={busy}
                 value={days}
-                onChange={(e) => refresh(Number(e.target.value))}
-              >
-                {[7, 14, 28].map((v) => (
-                  <option key={v} value={v}>
-                    {v} 天
-                  </option>
-                ))}
-              </select>
+                onValueChange={(next) => refresh(Number(next))}
+                label="近期数据"
+                className="data-[size=default]:h-7"
+                options={[7, 14, 28].map((v) => [v, v + " 天"])}
+              />
             </label>
             <Button
               size="sm"
@@ -485,34 +486,36 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
               <div className="flex min-w-max items-center gap-3">
                 <label className="sg-label">
                   来源
-                  <select
+                  <FieldSelect
                     value={source}
-                    onChange={(e) => {
+                    onValueChange={(next) => {
                       clear();
-                      bySource(e.target.value);
+                      bySource(next);
                     }}
-                  >
-                    <option value="">全部来源</option>
-                    {keys.map((k) => (
-                      <option key={k} value={k}>
-                        {sources[k]}
-                      </option>
-                    ))}
-                  </select>
+                    label="来源"
+                    className="data-[size=default]:h-7"
+                    options={[
+                      ["", "全部来源"],
+                      ...keys.map((k): Option => [k, sources[k]]),
+                    ]}
+                  />
                 </label>
                 <label className="sg-label">
                   任务
-                  <select
+                  <FieldSelect
                     value={stage}
-                    onChange={(e) => {
+                    onValueChange={(next) => {
                       clear();
-                      byStage(e.target.value);
+                      byStage(next);
                     }}
-                  >
-                    <option value="all">全部状态</option>
-                    <option value="new">未加入</option>
-                    <option value="added">已加入</option>
-                  </select>
+                    label="任务"
+                    className="data-[size=default]:h-7"
+                    options={[
+                      ["all", "全部状态"],
+                      ["new", "未加入"],
+                      ["added", "已加入"],
+                    ]}
+                  />
                 </label>
                 <div className="relative min-w-56 flex-1">
                   <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -580,18 +583,17 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                 >
                   <div className="flex flex-wrap items-start gap-3">
                     {!planned(r) && (
-                      <input
-                        className="mt-1 size-3.5 accent-primary"
-                        type="checkbox"
+                      <Checkbox
+                        className="mt-1 size-3.5"
                         checked={picked.includes(r.key)}
                         disabled={
                           busy ||
                           (!picked.includes(r.key) && picked.length >= 20)
                         }
                         aria-label={"选择 " + r.title}
-                        onChange={(e) =>
+                        onCheckedChange={(checked) =>
                           pick(
-                            e.target.checked
+                            checked === true
                               ? [...picked, r.key]
                               : picked.filter((k) => k !== r.key),
                           )

@@ -1,7 +1,6 @@
+import { FieldSelect } from "./FieldSelect";
 import { useState } from "react";
 import {
-  ChevronDown,
-  CalendarDays,
   Sparkles,
   ArrowUpRight,
   ArrowDownRight,
@@ -257,20 +256,11 @@ export function Period({
   setDays: (d: number) => void;
 }) {
   return (
-    <label className="control select">
-      <CalendarDays className="size-4" aria-hidden />
-      最近 {days} 天<ChevronDown size={14} />
-      <select
-        aria-label="时间范围"
-        value={days}
-        onChange={(e) => setDays(+e.target.value)}
-      >
-        {[7, 28, 90].map((n) => (
-          <option key={n} value={n}>
-            最近 {n} 天
-          </option>
-        ))}
-      </select>
-    </label>
+    <FieldSelect
+      label="时间范围"
+      value={days}
+      onValueChange={(next) => setDays(+next)}
+      options={[7, 28, 90].map((n) => [n, "最近 " + n + " 天"])}
+    />
   );
 }

@@ -1,5 +1,12 @@
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Textarea } from "./ui/textarea";
+import { WorkspaceDialog } from "./WorkspaceDialog";
+import { useConfirm } from "./Confirmation";
+import { DateField } from "./DateField";
+import { FieldSelect } from "./FieldSelect";
 import { canonical } from "@/lib/monitor";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Boxes,
   BookOpen,
@@ -13,7 +20,6 @@ import {
   ScanSearch,
   ArrowUpRight,
   SquarePen,
-  X,
 } from "lucide-react";
 import {
   type Desk,
@@ -71,7 +77,6 @@ export function Library({ id, connected, connect, onTask, monitor }: Props) {
     [page, go] = useState(0);
   const [selected, pick] = useState(""),
     [order, sort] = useState("优先检查");
-  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     let mounted = true;
     request(id, "read")
@@ -88,9 +93,11 @@ export function Library({ id, connected, connect, onTask, monitor }: Props) {
       mounted = false;
     };
   }, [id]);
-  useEffect(() => {
-    if (selected) dialog.current?.showModal();
-  }, [selected]);
+
+  function closeReview() {
+    pick("");
+    fail("");
+  }
   const report = desk?.report;
   const run: Run = async (action, values = {}) => {
     if (busy) return false;
@@ -207,15 +214,16 @@ export function Library({ id, connected, connect, onTask, monitor }: Props) {
               : "尚未同步 Shopify 目录"}
         </span>
         <div className="actions">
-          <button
+          <Button
+            variant="outline"
             className="control"
             disabled={!results.length}
             onClick={exportRows}
           >
             <Download size={15} />
             导出筛选结果
-          </button>
-          <button
+          </Button>
+          <Button
             className="primary"
             disabled={!!busy}
             onClick={() => (connected ? run("sync") : connect())}
@@ -226,7 +234,7 @@ export function Library({ id, connected, connect, onTask, monitor }: Props) {
               : busy === "sync"
                 ? "正在同步…"
                 : "同步 Shopify"}
-          </button>
+          </Button>
         </div>
       </div>
       {error && !selected && (
@@ -322,7 +330,8 @@ export function Library({ id, connected, connect, onTask, monitor }: Props) {
           <div className="actions">
             <label className="control libsearch">
               <Search size={16} />
-              <input
+              <Input
+                className="h-auto w-44 border-0 p-0 focus-visible:ring-0"
                 type="search"
                 placeholder="搜索标题或网址"
                 aria-label="搜索标题或网址"
@@ -333,16 +342,14 @@ export function Library({ id, connected, connect, onTask, monitor }: Props) {
                 }}
               />
             </label>
-            <select
-              className="control"
+            <FieldSelect
               value={filter}
-              aria-label="筛选页面"
-              onChange={(e) => {
-                limit(e.target.value);
+              label="筛选页面"
+              onValueChange={(next) => {
+                limit(next);
                 go(0);
               }}
-            >
-              {[
+              options={[
                 "当前目录",
                 "有检查项",
                 "无店铺网址",
@@ -350,23 +357,19 @@ export function Library({ id, connected, connect, onTask, monitor }: Props) {
                 "有展示无点击",
                 "有引用记录",
                 "已移出目录",
-              ].map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-            <select
-              className="control"
+              ].map((v) => [v, v])}
+            />
+            <FieldSelect
               value={order}
-              aria-label="排序"
-              onChange={(e) => {
-                sort(e.target.value);
+              label="排序"
+              onValueChange={(next) => {
+                sort(next);
                 go(0);
               }}
-            >
-              {["优先检查", "最近更新", "展示次数", "点击次数"].map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
+              options={["优先检查", "最近更新", "展示次数", "点击次数"].map(
+                (v) => [v, v],
+              )}
+            />
           </div>
         </div>
         {results.length ? (
@@ -458,44 +461,33 @@ export function Library({ id, connected, connect, onTask, monitor }: Props) {
         <div className="libbar libfoot">
           <span>— 表示无匹配数据或尚未核验。系列及文章网址按路径推算。</span>
           <div className="actions">
-            <button
+            <Button
+              variant="outline"
               className="control"
               disabled={!index}
               onClick={() => go(index - 1)}
             >
               上一页
-            </button>
+            </Button>
             {index + 1} / {last + 1}
-            <button
+            <Button
+              variant="outline"
               className="control"
               disabled={index === last}
               onClick={() => go(index + 1)}
             >
               下一页
-            </button>
+            </Button>
           </div>
         </div>
       </section>
-      <dialog
-        ref={dialog}
-        aria-labelledby="review-title"
-        onClose={() => {
-          pick("");
-          fail("");
-        }}
+      <WorkspaceDialog
+        wide
+        title={review ? "页面诊断 · " + review.kind : null}
+        close={closeReview}
       >
         {review && (
-          <div className="modal">
-            <header>
-              <h2 id="review-title">页面诊断 · {review.kind}</h2>
-              <button
-                className="icon"
-                aria-label="关闭"
-                onClick={() => dialog.current?.close()}
-              >
-                <X size={18} />
-              </button>
-            </header>
+          <>
             <h3>{review.title}</h3>
             <p>
               {review.availability} · Shopify 更新于{" "}
@@ -571,10 +563,10 @@ export function Library({ id, connected, connect, onTask, monitor }: Props) {
               依据 Shopify 字段检查，长度为编辑建议，尚未验证前台 HTML 或 Google
               收录状态。
             </p>
-            <button
+            <Button
               className="primary"
               onClick={() => {
-                dialog.current?.close();
+                closeReview();
                 onTask({
                   ...createDraft(),
                   title: ("优化 " + review.title).slice(0, 200),
@@ -585,7 +577,7 @@ export function Library({ id, connected, connect, onTask, monitor }: Props) {
             >
               <SquarePen size={15} />
               创建优化任务
-            </button>
+            </Button>
             {review.active && review.url && (
               <section className="libproof">
                 <h3>监测问题中的引用</h3>
@@ -600,7 +592,7 @@ export function Library({ id, connected, connect, onTask, monitor }: Props) {
                 <button
                   className="link"
                   onClick={() => {
-                    dialog.current?.close();
+                    closeReview();
                     monitor(review.url);
                   }}
                 >
@@ -619,9 +611,9 @@ export function Library({ id, connected, connect, onTask, monitor }: Props) {
                 {error}
               </p>
             )}
-          </div>
+          </>
         )}
-      </dialog>
+      </WorkspaceDialog>
     </div>
   );
 }
@@ -669,6 +661,7 @@ function SearchImport({
   run: Run;
   disabled: boolean;
 }) {
+  const ask = useConfirm();
   const [error, fail] = useState("");
   const [api, setApi] = useState(!!desk.google.site && desk.google.configured);
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -712,9 +705,8 @@ function SearchImport({
       </div>
       {desk.report && (
         <div className="actions">
-          <select
-            className="control"
-            aria-label="报表周期"
+          <FieldSelect
+            label="报表周期"
             disabled={disabled}
             value={desk.periods.findIndex(
               (r) =>
@@ -722,19 +714,23 @@ function SearchImport({
                 r.end === desk.report?.end &&
                 r.scope === desk.report?.scope,
             )}
-            onChange={(e) => run("read", desk.periods[Number(e.target.value)])}
-          >
-            {desk.periods.map((r, i) => (
-              <option key={i} value={i}>
-                {r.start} 至 {r.end} · {scopeText(r.scope)} · {r.source}
-              </option>
-            ))}
-          </select>
+            onValueChange={(next) => run("read", desk.periods[Number(next)])}
+            options={desk.periods.map((r, i) => [
+              i,
+              r.start +
+                " 至 " +
+                r.end +
+                " · " +
+                scopeText(r.scope) +
+                " · " +
+                r.source,
+            ])}
+          />
           <button
             className="link error"
             disabled={disabled}
-            onClick={() =>
-              confirm("确定删除这期搜索报表？") && run("removeReport")
+            onClick={async () =>
+              (await ask("确定删除这期搜索报表？")) && run("removeReport")
             }
           >
             删除该期
@@ -745,42 +741,37 @@ function SearchImport({
         {desk.google.site && desk.google.configured && (
           <label>
             数据来源
-            <select
-              className="field"
+            <FieldSelect
+              className="w-full"
               value={api ? "api" : "csv"}
-              onChange={(e) => setApi(e.target.value === "api")}
-            >
-              <option value="api">Google API</option>
-              <option value="csv">CSV</option>
-            </select>
+              onValueChange={(next) => setApi(next === "api")}
+              label="数据来源"
+              options={[
+                ["api", "Google API"],
+                ["csv", "CSV"],
+              ]}
+            />
           </label>
         )}
         <label>
           搜索范围
-          <select className="field" name="scope">
-            <option value="overall">整体搜索</option>
-            <option value="generativeAi">生成式 AI 搜索</option>
-          </select>
+          <FieldSelect
+            className="w-full"
+            name="scope"
+            label="搜索范围"
+            options={[
+              ["overall", "整体搜索"],
+              ["generativeAi", "生成式 AI 搜索"],
+            ]}
+          />
         </label>
         <label>
           起始日期
-          <input
-            type="date"
-            required
-            name="start"
-            className="field"
-            max={today()}
-          />
+          <DateField label="起始日期" name="start" max={today()} />
         </label>
         <label>
           结束日期
-          <input
-            type="date"
-            required
-            name="end"
-            className="field"
-            max={today()}
-          />
+          <DateField label="结束日期" name="end" max={today()} />
         </label>
         {!api && (
           <label>
@@ -794,9 +785,9 @@ function SearchImport({
             />
           </label>
         )}
-        <button className="control" disabled={disabled}>
+        <Button variant="outline" className="control" disabled={disabled}>
           {api ? "同步 Google 报表" : "保存报表"}
-        </button>
+        </Button>
       </form>
       <p>
         {api
@@ -821,6 +812,7 @@ function Evidence({
   run: Run;
   disabled: boolean;
 }) {
+  const ask = useConfirm();
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget,
@@ -850,37 +842,41 @@ function Evidence({
             <div className="actions">
               <label>
                 平台
-                <select className="field" name="engine">
-                  {engines.map((v) => (
-                    <option key={v}>{v}</option>
-                  ))}
-                </select>
+                <FieldSelect
+                  className="w-full"
+                  name="engine"
+                  label="平台"
+                  options={engines.map((v) => [v, v])}
+                />
               </label>
               <label>
                 核验日期
-                <input
-                  className="field"
-                  type="date"
+                <DateField
+                  label="核验日期"
                   name="day"
-                  required
                   max={today()}
                   defaultValue={today()}
                 />
               </label>
               <label>
                 结果
-                <select className="field" name="cited" defaultValue="" required>
-                  <option value="" disabled>
-                    请选择
-                  </option>
-                  <option value="yes">引用本页</option>
-                  <option value="no">未引用本页</option>
-                </select>
+                <FieldSelect
+                  className="w-full"
+                  name="cited"
+                  defaultValue=""
+                  required
+                  label="结果"
+                  options={[
+                    ["", "请选择", true],
+                    ["yes", "引用本页"],
+                    ["no", "未引用本页"],
+                  ]}
+                />
               </label>
             </div>
             <label>
               用户提问
-              <input
+              <Input
                 className="field"
                 required
                 maxLength={500}
@@ -889,7 +885,7 @@ function Evidence({
             </label>
             <label>
               回答摘录或分享链接
-              <textarea
+              <Textarea
                 className="field"
                 name="proof"
                 required
@@ -897,9 +893,9 @@ function Evidence({
                 rows={2}
               />
             </label>
-            <button className="control" disabled={disabled}>
+            <Button variant="outline" className="control" disabled={disabled}>
               保存核验
-            </button>
+            </Button>
           </form>
         </details>
       )}
@@ -914,8 +910,8 @@ function Evidence({
           <button
             className="link error"
             disabled={disabled}
-            onClick={() =>
-              confirm("确定删除这条核验记录？") &&
+            onClick={async () =>
+              (await ask("确定删除这条核验记录？")) &&
               run("removeSample", { sampleId: s.id })
             }
           >

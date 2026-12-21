@@ -24,7 +24,8 @@ test("HeyIce value and competition work offline, keyboard and 390px", async ({
   await expect(panel.locator("output")).toContainText("总成本 USD 55");
   await panel.getByRole("button", { name: "反查文章" }).first().click();
   await expect(panel.locator(".ins-article")).toHaveCount(1);
-  await panel.getByLabel("按商品反查").selectOption("");
+  await panel.getByLabel("按商品反查").click();
+  await page.getByRole("option", { name: "全部关联商品", exact: true }).click();
   await panel.getByRole("button", { name: /^潜力内容/ }).click();
   await expect(panel.locator(".ins-article")).toHaveCount(1);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -35,9 +36,11 @@ test("HeyIce value and competition work offline, keyboard and 390px", async ({
   await expect(panel.getByRole("status")).toContainText("模拟任务");
   await page.goto("/heyice/competition");
   await expect(panel).toContainText("内容缺口");
-  await panel.getByLabel("平台").selectOption("ChatGPT");
+  await panel.getByLabel("平台").click();
+  await page.getByRole("option", { name: "ChatGPT", exact: true }).click();
   await expect(panel.locator(".ins-gap").first()).toContainText("ChatGPT");
-  await panel.getByLabel("平台").selectOption("");
+  await panel.getByLabel("平台").click();
+  await page.getByRole("option", { name: "全部平台", exact: true }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );

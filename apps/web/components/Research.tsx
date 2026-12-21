@@ -1,4 +1,8 @@
 "use client";
+import { Input } from "./ui/input";
+import { Button } from "./ui/button";
+import { Textarea } from "./ui/textarea";
+import { useConfirm } from "./Confirmation";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import {
   ArrowUpRight,
@@ -9,7 +13,7 @@ import {
   PenLine,
   Trash2,
 } from "lucide-react";
-import { ResearchSelect } from "./ResearchSelect";
+import { FieldSelect } from "./FieldSelect";
 import { markets, type Market } from "@/lib/monitor";
 import { download } from "@/lib/csv";
 import { demoResearch } from "@/lib/research-demo";
@@ -118,6 +122,7 @@ function demoChange(
   return { data, current };
 }
 export default function Research({ id }: { id?: string }) {
+  const ask = useConfirm();
   const [data, set] = useState<ResearchData>(),
     [note, say] = useState(""),
     [busy, wait] = useState(false);
@@ -297,9 +302,11 @@ export default function Research({ id }: { id?: string }) {
           </div>
           <button
             disabled={busy}
-            onClick={() => {
+            onClick={async () => {
               if (
-                confirm("重置本浏览器中的搜索研究示例？已保存的文章不受影响。")
+                await ask(
+                  "重置本浏览器中的搜索研究示例？已保存的文章不受影响。",
+                )
               ) {
                 localStorage.removeItem(sandbox);
                 set(demoResearch());
@@ -322,7 +329,8 @@ export default function Research({ id }: { id?: string }) {
         </div>
         <label>
           市场
-          <ResearchSelect
+          <FieldSelect
+            className="data-[size=default]:h-10"
             label="市场"
             disabled={busy}
             value={market}
@@ -335,7 +343,8 @@ export default function Research({ id }: { id?: string }) {
         </label>
         <label>
           设备
-          <ResearchSelect
+          <FieldSelect
+            className="data-[size=default]:h-10"
             label="设备"
             disabled={busy}
             value={device}
@@ -412,7 +421,8 @@ export default function Research({ id }: { id?: string }) {
               <fieldset disabled={busy}>
                 <legend>跟踪新关键词</legend>
                 <div className="rs-flex">
-                  <input
+                  <Input
+                    className="w-auto max-w-full"
                     aria-label="新关键词"
                     maxLength={180}
                     required
@@ -420,10 +430,10 @@ export default function Research({ id }: { id?: string }) {
                     onChange={(e) => type(e.target.value)}
                     placeholder="输入买家会搜索的英文词组"
                   />
-                  <button className="primary">
+                  <Button className="primary">
                     <Plus size={16} />
                     添加关键词
-                  </button>
+                  </Button>
                 </div>
               </fieldset>
             </form>
@@ -458,13 +468,15 @@ export default function Research({ id }: { id?: string }) {
                   {visible.length} / {terms.length}
                 </small>
               </h2>
-              <input
+              <Input
+                className="w-auto max-w-full"
                 aria-label="筛选关键词"
                 placeholder="筛选关键词"
                 value={filter}
                 onChange={(e) => search(e.target.value)}
               />
-              <ResearchSelect
+              <FieldSelect
+                className="data-[size=default]:h-10"
                 label="筛选意图"
                 value={mode}
                 onValueChange={classify}
@@ -539,9 +551,9 @@ export default function Research({ id }: { id?: string }) {
                           className="rs-trash"
                           disabled={busy}
                           aria-label={"移除 " + t.keyword}
-                          onClick={() => {
+                          onClick={async () => {
                             if (
-                              confirm(
+                              await ask(
                                 "移除「" + t.keyword + "」及其全部排名快照？",
                               )
                             )
@@ -582,7 +594,8 @@ export default function Research({ id }: { id?: string }) {
               <fieldset disabled={busy}>
                 <legend>跟踪竞品域名</legend>
                 <div className="rs-flex">
-                  <input
+                  <Input
+                    className="w-auto max-w-full"
                     aria-label="竞品域名"
                     maxLength={300}
                     value={domain}
@@ -590,10 +603,10 @@ export default function Research({ id }: { id?: string }) {
                     required
                     placeholder="例如 brand.com"
                   />
-                  <button className="primary">
+                  <Button className="primary">
                     <Plus size={16} />
                     添加竞品
-                  </button>
+                  </Button>
                 </div>
               </fieldset>
             </form>
@@ -708,14 +721,14 @@ export default function Research({ id }: { id?: string }) {
           <section ref={detail} tabIndex={-1}>
             <div className="rs-flex">
               <h2>{current.keyword}</h2>
-              <button
+              <Button
                 disabled={busy}
                 className="primary"
                 onClick={() => write(current)}
               >
                 <PenLine size={15} />
                 用最新结果写大纲
-              </button>
+              </Button>
             </div>
             <p>
               {current.market.toUpperCase()} ·{" "}
@@ -726,7 +739,8 @@ export default function Research({ id }: { id?: string }) {
                 : "付费查询已关闭，可手动录入"}
             </p>
             <div className="rs-flex">
-              <ResearchSelect
+              <FieldSelect
+                className="data-[size=default]:h-10"
                 label="选择关键词"
                 value={current.id}
                 disabled={busy}
@@ -736,7 +750,8 @@ export default function Research({ id }: { id?: string }) {
                 options={terms.map((t) => [t.id, t.keyword])}
               />
               {!!snap && (
-                <ResearchSelect
+                <FieldSelect
+                  className="data-[size=default]:h-10"
                   label="查看快照"
                   value={String(idx)}
                   disabled={busy}
@@ -756,9 +771,9 @@ export default function Research({ id }: { id?: string }) {
                 <button
                   className="rs-btn"
                   disabled={busy || !d.remaining}
-                  onClick={() => {
+                  onClick={async () => {
                     if (
-                      confirm(
+                      await ask(
                         "将关键词和市场、设备发送至 SerpApi 查询一次，可能产生费用。继续吗？",
                       )
                     )
@@ -780,7 +795,8 @@ export default function Research({ id }: { id?: string }) {
               >
                 <fieldset disabled={busy}>
                   <legend>按「排名,标题,网址」粘贴 1–10 行</legend>
-                  <textarea
+                  <Textarea
+                    className="field-sizing-fixed"
                     aria-label="排名数据"
                     required
                     rows={4}

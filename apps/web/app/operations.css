@@ -155,8 +155,7 @@
   font-weight: 650;
   margin-bottom: 9px;
 }
-.ops select.field {
-  display: block;
+.ops [data-slot="select-trigger"] {
   width: min(265px, 100%);
   margin-top: 6px;
   background: white;

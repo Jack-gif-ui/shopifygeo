@@ -1,4 +1,9 @@
 "use client";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { useConfirm } from "./Confirmation";
+import { DateField } from "./DateField";
+import { FieldSelect, type Option } from "./FieldSelect";
 import { Fragment, useEffect, useState, useMemo } from "react";
 import { Download, ArrowRight, RefreshCw } from "lucide-react";
 import {
@@ -41,6 +46,7 @@ async function load(
     : demoCommerce(dates);
 }
 export default function Commerce({ id, onTask }: Props) {
+  const ask = useConfirm();
   const max = id ? recent().end : endDemo;
   const [data, set] = useState<Result | null>(),
     [error, fail] = useState(""),
@@ -70,7 +76,7 @@ export default function Commerce({ id, onTask }: Props) {
     }
     if (
       sync &&
-      !window.confirm(
+      !(await ask(
         "确认只读同步 " +
           data?.property +
           " 的 GA4 日报？将查询 " +
@@ -78,7 +84,7 @@ export default function Commerce({ id, onTask }: Props) {
           " 至 " +
           d.end +
           "，并更新这两期的本地记录。",
-      )
+      ))
     )
       return;
     wait(true);
@@ -171,26 +177,25 @@ export default function Commerce({ id, onTask }: Props) {
                 <div className="rs-flex rs-tools">
                   <label>
                     截止日
-                    <input
-                      type="date"
+                    <DateField
+                      label="截止日"
                       name="end"
                       min={id ? "2000-03-01" : shift(endDemo, -76)}
                       max={max}
                       defaultValue={dates.end}
-                      required
                     />
                   </label>
                   <label>
                     对比周期
-                    <select name="days" defaultValue={dates.days}>
-                      {[7, 14, 28].map((d) => (
-                        <option value={d} key={d}>
-                          {d} 天
-                        </option>
-                      ))}
-                    </select>
+                    <FieldSelect
+                      name="days"
+                      defaultValue={dates.days}
+                      label="对比周期"
+                      className="data-[size=default]:h-10"
+                      options={[7, 14, 28].map((d) => [d, d + " 天"])}
+                    />
                   </label>
-                  <button className="primary">查看报表</button>
+                  <Button className="primary">查看报表</Button>
                   {id && (
                     <button
                       type="button"
@@ -400,52 +405,54 @@ function Report({
           <div className="rs-flex rs-tools">
             <label>
               页面类型
-              <select
+              <FieldSelect
                 value={filter.kind}
-                onChange={(e) => apply({ kind: e.target.value })}
-              >
-                <option value="">所有页面</option>
-                {[...new Set(board.rows.map((r) => r.kind))].sort().map((k) => (
-                  <option key={k}>{k}</option>
-                ))}
-              </select>
+                onValueChange={(next) => apply({ kind: next })}
+                label="页面类型"
+                className="data-[size=default]:h-10"
+                options={[
+                  ["", "所有页面"],
+                  ...[...new Set(board.rows.map((r) => r.kind))]
+                    .sort()
+                    .map((k): Option => [k, k]),
+                ]}
+              />
             </label>
             <label>
               渠道
-              <select
+              <FieldSelect
                 value={filter.group}
-                onChange={(e) => apply({ group: e.target.value })}
-              >
-                <option value="">全部来源</option>
-                <option value="AI">所有 AI 来源</option>
-                {[...new Set(board.rows.map((r) => r.group))]
-                  .sort()
-                  .map((k) => (
-                    <option key={k}>{k}</option>
-                  ))}
-              </select>
+                onValueChange={(next) => apply({ group: next })}
+                label="渠道"
+                className="data-[size=default]:h-10"
+                options={[
+                  ["", "全部来源"],
+                  ["AI", "所有 AI 来源"],
+                  ...[...new Set(board.rows.map((r) => r.group))]
+                    .sort()
+                    .map((k): Option => [k, k]),
+                ]}
+              />
             </label>
             <label>
               转化信号
-              <select
+              <FieldSelect
                 value={filter.signal}
-                onChange={(e) =>
-                  apply({ signal: e.target.value as Signal | "" })
-                }
-              >
-                <option value="">全部信号</option>
-                {(Object.keys(signals) as Signal[]).map((k) => (
-                  <option
-                    key={k}
-                    value={k}
-                    disabled={k === "decline" && !board.comparableMoney}
-                  >
-                    {signals[k]}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(next) => apply({ signal: next as Signal | "" })}
+                label="转化信号"
+                className="data-[size=default]:h-10"
+                options={[
+                  ["", "全部信号"],
+                  ...(Object.keys(signals) as Signal[]).map((k): Option => [
+                    k,
+                    signals[k],
+                    k === "decline" && !board.comparableMoney,
+                  ]),
+                ]}
+              />
             </label>
-            <input
+            <Input
+              className="w-auto max-w-full"
               type="search"
               aria-label="搜索落地页"
               placeholder="标题或 URL"
@@ -522,20 +529,20 @@ function Report({
           </h2>
           <label>
             排序　
-            <select
+            <FieldSelect
               value={sort}
-              onChange={(e) => {
-                order(e.target.value as Sort);
+              onValueChange={(next) => {
+                order(next as Sort);
                 go(0);
                 open(null);
               }}
-            >
-              {(Object.keys(sortNames) as Sort[]).map((k) => (
-                <option value={k} key={k}>
-                  {sortNames[k]} ↓
-                </option>
-              ))}
-            </select>
+              label="排序"
+              className="data-[size=default]:h-10"
+              options={(Object.keys(sortNames) as Sort[]).map((k) => [
+                k,
+                sortNames[k] + " ↓",
+              ])}
+            />
           </label>
           <button
             className="rs-btn"

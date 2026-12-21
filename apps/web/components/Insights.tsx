@@ -1,4 +1,6 @@
 "use client";
+import { Button } from "./ui/button";
+import { DateField } from "./DateField";
 import { useState, useEffect } from "react";
 import { recent, shift } from "@/lib/traffic";
 import { demoValue, demoCompetition, demoEnd } from "@/lib/insights-demo";
@@ -122,7 +124,8 @@ export default function Insights({
         </div>
         <div className="ins-flex">
           {[7, 14, 28].map((n) => (
-            <button
+            <Button
+              variant="outline"
               className="control"
               type="button"
               key={n}
@@ -131,7 +134,7 @@ export default function Insights({
               onClick={() => choose(n)}
             >
               {n} 天
-            </button>
+            </Button>
           ))}
           {!demo && (
             <form
@@ -145,19 +148,18 @@ export default function Insights({
             >
               <label>
                 截止日{" "}
-                <input
+                <DateField
+                  label="截止日"
                   disabled={busy}
                   name="end"
-                  required
-                  type="date"
                   defaultValue={end}
                   max={max}
                   min="2000-01-01"
                 />
               </label>
-              <button className="control" disabled={busy}>
+              <Button variant="outline" className="control" disabled={busy}>
                 查看
-              </button>
+              </Button>
             </form>
           )}
         </div>

@@ -85,7 +85,7 @@
   font-size: 13px;
   color: var(--muted-foreground);
 }
-.rs :is(input, textarea, select),
+.rs :is(input, textarea),
 .rs-btn {
   max-width: 100%;
   border: 1px solid var(--input);
@@ -298,7 +298,7 @@
   .rs-tools label {
     gap: 4px;
   }
-  .rs :is(select, input) {
+  .rs input {
     padding: 6px 8px;
   }
   .rs-result {

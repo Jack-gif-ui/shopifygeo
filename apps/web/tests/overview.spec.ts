@@ -45,8 +45,8 @@ test("HeyIce overview switches metrics, period and opens matching recommendation
       fullPage: true,
     });
   await home.locator(".ov-item").first().click();
-  await expect(page.getByRole("combobox", { name: /近期数据/ })).toHaveValue(
-    "28",
+  await expect(page.getByRole("combobox", { name: /近期数据/ })).toContainText(
+    "28 天",
   );
   await expect(page.getByRole("searchbox")).toHaveValue(/gold-rope-chain/);
   await expect(page.locator(".suggestions article")).toHaveCount(1);

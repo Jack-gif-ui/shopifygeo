@@ -59,7 +59,7 @@
   .commerce .rs-flex > label {
     max-width: 100%;
   }
-  .commerce .rs-flex > select {
+  .commerce .rs-flex > [data-slot="select-trigger"] {
     max-width: 70%;
   }
 }

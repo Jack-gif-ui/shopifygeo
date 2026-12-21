@@ -57,6 +57,10 @@ test("watch a catalog URL, enter citations, inspect evidence and create a task",
     await page.locator(".libtitle").click();
     await page.getByText("为此页新建监测问题").click();
     await expect(page.getByLabel("目标网址")).toHaveValue(url);
+    const address = page.getByLabel("目标网址", { exact: true });
+    await address.fill("flax");
+    await page.getByRole("option", { name: /商品长标题/ }).click();
+    await expect(address).toHaveValue(url);
     await page.getByLabel("买家会怎么问").fill(question);
     await page.getByText("保存监测问题").click();
     await expect(page.locator(".watch-list article")).toContainText(question);
@@ -82,6 +86,15 @@ test("watch a catalog URL, enter citations, inspect evidence and create a task",
       ).status(),
     ).toBe(400);
     await page.getByText("录入回答", { exact: true }).click();
+    const time = page.getByLabel("采样时间", { exact: true });
+    const initialTime = await time.inputValue();
+    await time.fill("2025-08-21 13:14");
+    await time.click();
+    await page.getByRole("combobox", { name: "分钟" }).click();
+    await page.getByRole("option", { name: "15", exact: true }).click();
+    await page.getByRole("button", { name: "完成", exact: true }).click();
+    await expect(time).toHaveValue("2025-08-21 13:15");
+    await time.fill(initialTime);
     await page.getByLabel("回答原文或摘录").fill("An excerpt from an answer");
     await page
       .getByLabel("回答引用的来源网址")

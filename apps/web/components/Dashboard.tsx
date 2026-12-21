@@ -1,6 +1,9 @@
 "use client";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { WorkspaceDialog } from "./WorkspaceDialog";
 import { Wordmark } from "./Wordmark";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   LayoutDashboard,
   ChartNoAxesCombined,
@@ -15,7 +18,6 @@ import {
   ChevronRight,
   ChevronsUpDown,
   Menu,
-  X,
   Store,
   Check,
   ArrowRight,
@@ -56,7 +58,6 @@ export default function Dashboard() {
     [storageError, notice] = useState("");
   const [catalog, store] = useState<Catalog | null>(null),
     [csv, setCsv] = useState<SearchRow[]>([]);
-  const box = useRef<HTMLDialogElement>(null);
   const now = useMemo(() => report(days), [days]),
     before = useMemo(() => report(days, days), [days]);
   const row = now.rows.find((r) => r.url === selected);
@@ -115,13 +116,7 @@ export default function Dashboard() {
       window.removeEventListener("keydown", keys);
     };
   }, []);
-  useEffect(() => {
-    if (dialog) {
-      if (!box.current?.open) box.current?.showModal();
-      box.current?.scrollTo(0, 0);
-      box.current?.querySelector<HTMLElement>("input")?.focus();
-    } else box.current?.close();
-  }, [dialog]);
+
   function exportData() {
     const first = now.period[0].date,
       last = now.period.at(-1)!.date;
@@ -317,14 +312,14 @@ export default function Dashboard() {
             {dataView && (
               <div className="actions">
                 <Period days={days} setDays={setDays} />
-                <button
+                <Button
                   className="primary"
                   onClick={exportData}
                   title="导出当前时段的全部页面数据"
                 >
                   <Download size={16} />
                   导出报表
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -390,12 +385,13 @@ export default function Dashboard() {
                         点击差额 {r.gap} · 建议在标题和开篇回应「{r.question}」
                       </p>
                     </div>
-                    <button
+                    <Button
+                      variant="outline"
                       className="control"
                       onClick={() => edit(createDraft(r))}
                     >
                       加入计划
-                    </button>
+                    </Button>
                   </div>
                 ))}
             </section>
@@ -411,108 +407,90 @@ export default function Dashboard() {
           )}
         </main>
       </div>
-      <dialog
-        ref={box}
-        onCancel={() => open(null)}
-        aria-labelledby="dialogTitle"
-      >
-        <div className="modal">
-          <header>
-            <h2 id="dialogTitle">{dialog && title[dialog]}</h2>
-            <button
-              className="icon"
-              aria-label="关闭"
-              onClick={() => open(null)}
-            >
-              <X size={19} />
-            </button>
-          </header>
-          {dialog === "search" && (
-            <>
-              <input
-                type="search"
-                className="field"
-                aria-label="搜索店铺页面"
-                value={term}
-                onChange={(e) => search(e.target.value)}
-                placeholder="搜索演示店铺的标题、URL 或问题"
-              />
-              {matches.map((r) => (
-                <button
-                  className="page-link result"
-                  key={r.path}
-                  onClick={() => details(r)}
-                >
-                  <PageIcon path={r.path} />
-                  <span className="page-title">
-                    <b>{r.title}</b>
-                    <span>{r.path}</span>
-                  </span>
-                </button>
-              ))}
-              {!matches.length && <p>暂无结果</p>}
-            </>
-          )}
-          {dialog === "detail" && row && (
-            <Detail row={row} plan={() => edit(createDraft(row))} />
-          )}
-          {dialog === "editor" && draft && (
-            <>
-              <Editor
-                initial={draft}
-                exists={tasks.some((t) => t.id === draft.id)}
-                save={(t) =>
-                  persist([t, ...tasks.filter((v) => v.id !== t.id)])
-                }
-                remove={() => persist(tasks.filter((v) => v.id !== draft.id))}
-              />
-              {storageError && <p role="alert">{storageError}</p>}
-            </>
-          )}
-          {dialog === "help" && (
-            <>
-              <h3>Google 搜索与 AI 搜索</h3>
-              <p>
-                搜索总量已包含 AI 搜索。AI 搜索指 AI Overviews 和 AI Mode
-                的合计曝光或点击，不含 Gemini 应用。
-              </p>
-              <h3>AI 引用</h3>
-              <p>
-                只有回答中出现具体 URL
-                才记作引用。品牌提及和爬虫访问不计入。此版本使用模拟采样，不能代表真实用户看到的答案。
-              </p>
-              <h3>关联销售额</h3>
-              <p>
-                以该页面为入口的会话成交额，币种为美元。不能据此确认单次 AI
-                引用带来的销售。
-              </p>
-              <h3>当前数据范围</h3>
-              <p>
-                演示店铺使用截至 2026 年 12 月 17
-                日的固定样本，导出覆盖所选周期的全部页面。演示数据与已登录账号分开。
-              </p>
-            </>
-          )}
-          {dialog === "shop" && (
-            <>
-              <div className="summary-line">
-                <span className="provider">
-                  <Globe2 size={17} />
-                  deardeer.com · 演示店铺
+      <WorkspaceDialog title={dialog && title[dialog]} close={() => open(null)}>
+        {dialog === "search" && (
+          <>
+            <Input
+              type="search"
+              className="field"
+              aria-label="搜索店铺页面"
+              value={term}
+              onChange={(e) => search(e.target.value)}
+              placeholder="搜索演示店铺的标题、URL 或问题"
+            />
+            {matches.map((r) => (
+              <button
+                className="page-link result"
+                key={r.path}
+                onClick={() => details(r)}
+              >
+                <PageIcon path={r.path} />
+                <span className="page-title">
+                  <b>{r.title}</b>
+                  <span>{r.path}</span>
                 </span>
-                <Check color="#12a288" size={18} />
-              </div>
-              <p>
-                当前工作台为本地演示环境。登录后可以预览已授权店铺的商品和文章。
-              </p>
-              <button className="primary" onClick={() => go("sources")}>
-                前往数据源连接
-                <ArrowRight size={16} />
               </button>
-            </>
-          )}
-        </div>
-      </dialog>
+            ))}
+            {!matches.length && <p>暂无结果</p>}
+          </>
+        )}
+        {dialog === "detail" && row && (
+          <Detail row={row} plan={() => edit(createDraft(row))} />
+        )}
+        {dialog === "editor" && draft && (
+          <>
+            <Editor
+              initial={draft}
+              exists={tasks.some((t) => t.id === draft.id)}
+              save={(t) => persist([t, ...tasks.filter((v) => v.id !== t.id)])}
+              remove={() => persist(tasks.filter((v) => v.id !== draft.id))}
+            />
+            {storageError && <p role="alert">{storageError}</p>}
+          </>
+        )}
+        {dialog === "help" && (
+          <>
+            <h3>Google 搜索与 AI 搜索</h3>
+            <p>
+              搜索总量已包含 AI 搜索。AI 搜索指 AI Overviews 和 AI Mode
+              的合计曝光或点击，不含 Gemini 应用。
+            </p>
+            <h3>AI 引用</h3>
+            <p>
+              只有回答中出现具体 URL
+              才记作引用。品牌提及和爬虫访问不计入。此版本使用模拟采样，不能代表真实用户看到的答案。
+            </p>
+            <h3>关联销售额</h3>
+            <p>
+              以该页面为入口的会话成交额，币种为美元。不能据此确认单次 AI
+              引用带来的销售。
+            </p>
+            <h3>当前数据范围</h3>
+            <p>
+              演示店铺使用截至 2026 年 12 月 17
+              日的固定样本，导出覆盖所选周期的全部页面。演示数据与已登录账号分开。
+            </p>
+          </>
+        )}
+        {dialog === "shop" && (
+          <>
+            <div className="summary-line">
+              <span className="provider">
+                <Globe2 size={17} />
+                deardeer.com · 演示店铺
+              </span>
+              <Check color="#12a288" size={18} />
+            </div>
+            <p>
+              当前工作台为本地演示环境。登录后可以预览已授权店铺的商品和文章。
+            </p>
+            <Button className="primary" onClick={() => go("sources")}>
+              前往数据源连接
+              <ArrowRight size={16} />
+            </Button>
+          </>
+        )}
+      </WorkspaceDialog>
     </div>
   );
 }

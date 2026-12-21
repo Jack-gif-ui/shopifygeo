@@ -1,7 +1,12 @@
 "use client";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { useConfirm } from "./Confirmation";
+import { DateField } from "./DateField";
+import { Checkbox } from "./ui/checkbox";
 import { useEffect, useRef, useState } from "react";
 import { Download, ArrowRight } from "lucide-react";
-import { ResearchSelect } from "./ResearchSelect";
+import { FieldSelect } from "./FieldSelect";
 import { demoEnd, demoReport } from "@/lib/gsc-demo";
 import {
   groupNames,
@@ -76,6 +81,7 @@ async function read(id?: string, filter?: Filter): Promise<Result> {
   };
 }
 export default function Gsc({ id, onTask }: Props) {
+  const ask = useConfirm();
   const [data, set] = useState<Result>(),
     [busy, wait] = useState(true),
     [error, fail] = useState(""),
@@ -126,7 +132,7 @@ export default function Gsc({ id, onTask }: Props) {
       skipAi = form.has("skipAi");
     const { end } = data.filter;
     if (
-      !window.confirm(
+      !(await ask(
         "确认只读查询 " +
           data.site +
           "，从 " +
@@ -135,7 +141,7 @@ export default function Gsc({ id, onTask }: Props) {
           end +
           "？将使用 Google API 配额。" +
           (force ? "会覆盖已保存的对应明细。" : ""),
-      )
+      ))
     )
       return;
     stop.current = false;
@@ -235,10 +241,9 @@ export default function Gsc({ id, onTask }: Props) {
                 <div className="rs-flex rs-tools">
                   <label>
                     截止日
-                    <input
-                      required
+                    <DateField
+                      label="截止日"
                       name="end"
-                      type="date"
                       min={shift(data.min, 13)}
                       max={data.max}
                       defaultValue={f.end}
@@ -246,7 +251,8 @@ export default function Gsc({ id, onTask }: Props) {
                   </label>
                   <label>
                     对比周期
-                    <ResearchSelect
+                    <FieldSelect
+                      className="data-[size=default]:h-10"
                       label="对比周期"
                       name="size"
                       defaultValue={String(f.size)}
@@ -256,7 +262,8 @@ export default function Gsc({ id, onTask }: Props) {
                   </label>
                   <label>
                     国家或地区
-                    <ResearchSelect
+                    <FieldSelect
+                      className="data-[size=default]:h-10"
                       label="国家或地区"
                       name="country"
                       defaultValue={f.country}
@@ -274,7 +281,8 @@ export default function Gsc({ id, onTask }: Props) {
                   </label>
                   <label>
                     设备
-                    <ResearchSelect
+                    <FieldSelect
+                      className="data-[size=default]:h-10"
                       label="设备"
                       name="device"
                       defaultValue={f.device}
@@ -287,7 +295,7 @@ export default function Gsc({ id, onTask }: Props) {
                       ]}
                     />
                   </label>
-                  <button className="primary">应用筛选</button>
+                  <Button className="primary">应用筛选</Button>
                 </div>
               </fieldset>
             </form>
@@ -311,7 +319,8 @@ export default function Gsc({ id, onTask }: Props) {
                       <div className="rs-flex rs-tools">
                         <label>
                           回填范围
-                          <ResearchSelect
+                          <FieldSelect
+                            className="data-[size=default]:h-10"
                             key={f.size}
                             label="回填范围"
                             name="days"
@@ -327,14 +336,14 @@ export default function Gsc({ id, onTask }: Props) {
                           />
                         </label>
                         <label>
-                          <input type="checkbox" name="skipAi" />
+                          <Checkbox name="skipAi" />
                           暂不查询 AI 搜索
                         </label>
                         <label>
-                          <input type="checkbox" name="force" />
+                          <Checkbox name="force" />
                           重新获取已有日期
                         </label>
-                        <button className="primary">开始回填</button>
+                        <Button className="primary">开始回填</Button>
                       </div>
                     </fieldset>
                     <p>
@@ -565,7 +574,8 @@ function Report({ data, onTask }: { data: Result; onTask?: Props["onTask"] }) {
           ))}
         </div>
         <div className="rs-flex">
-          <input
+          <Input
+            className="w-auto max-w-full"
             type="search"
             aria-label="搜索明细"
             value={q}

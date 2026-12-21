@@ -21,10 +21,13 @@ test("article impact demo, delayed reporting, keyboard comparison and export", a
   const csv = page.waitForEvent("download");
   await page.getByRole("button", { name: "导出复盘" }).click();
   expect((await csv).suggestedFilename()).toContain("heyice-demo");
-  await page.getByLabel("复盘事件").selectOption("publication");
+  await page.getByLabel("复盘事件").click();
+  await page.getByRole("option", { name: /发布后连续两期/ }).click();
   await expect(page.locator(".im-periods")).toContainText("2026-09-13");
-  await page.getByLabel("趋势指标").selectOption("sessions");
-  await page.getByLabel("每期长度").selectOption("28");
+  await page.getByLabel("趋势指标").click();
+  await page.getByRole("option", { name: "落地会话", exact: true }).click();
+  await page.getByLabel("每期长度").click();
+  await page.getByRole("option", { name: "每期 28 天", exact: true }).click();
   await page.getByText(/每日数值表 ·/).click();
   await expect(
     page.getByRole("region", { name: "每日数值" }).locator("tbody tr"),
@@ -39,7 +42,10 @@ test("article impact demo, delayed reporting, keyboard comparison and export", a
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );
-  await page.getByLabel("选择文章").selectOption("2");
+  await page.getByLabel("选择文章").click();
+  await page
+    .getByRole("option", { name: /What to Check Before Ordering/ })
+    .click();
   await expect(page.locator(".im-tip")).toContainText("观察期尚未结束");
   await expect(page.locator(".im-metrics strong").first()).toHaveText("—");
   if (process.env.SG_SHOTS)

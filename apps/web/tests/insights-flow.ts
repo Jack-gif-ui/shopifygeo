@@ -85,8 +85,11 @@ export async function checkInsights(page: Page, db: Client, baseURL: string) {
     mimeType: "text/csv",
     buffer: Buffer.from([header.join(","), row.join(",")].join("\n")),
   });
-  page.once("dialog", (d) => d.accept());
   await panel.getByText("导入当前周期").click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "确认" })
+    .click();
   await expect(panel).toContainText("直接收入 USD 99.95");
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(

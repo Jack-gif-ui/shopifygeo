@@ -1,3 +1,5 @@
+import { Input } from "./ui/input";
+import { Button } from "./ui/button";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -90,7 +92,8 @@ export function Pages({
         ) : (
           <label className="searchbox">
             <Search size={16} />
-            <input
+            <Input
+              className="h-auto w-44 border-0 p-0 focus-visible:ring-0"
               type="search"
               aria-label="筛选页面"
               placeholder="搜索标题、URL 或问题"
@@ -230,9 +233,9 @@ export function Detail({ row, plan }: { row: Row; plan: () => void }) {
         AI 搜索曝光与点击来自模拟的 GSC
         汇总。各渠道的采样引用单独统计，收入按落地页会话关联。
       </p>
-      <button className="primary full" onClick={plan}>
+      <Button className="primary full" onClick={plan}>
         为此页面创建优化任务
-      </button>
+      </Button>
     </>
   );
 }

@@ -160,31 +160,6 @@
   cursor: pointer;
   min-height: 36px;
 }
-.rule-toggle input {
-  appearance: none;
-  display: grid;
-  align-items: center;
-  flex: none;
-  cursor: pointer;
-  border-radius: 20px;
-  width: 34px;
-  height: 20px;
-  background: var(--color-neutral-400);
-  padding: 3px;
-}
-.rule-toggle input::before {
-  content: "";
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: white;
-}
-.rule-toggle input:checked {
-  background: var(--primary);
-}
-.rule-toggle input:checked::before {
-  justify-self: end;
-}
 .rule-toggle:hover {
   color: var(--highlight);
 }
@@ -212,11 +187,11 @@
   color: var(--muted-foreground);
 }
 @media (forced-colors: active) {
-  .rule-toggle input {
-    appearance: auto;
+  .rule-toggle [role="switch"] {
+    border-color: ButtonText;
   }
-  .rule-toggle input::before {
-    display: none;
+  .rule-toggle [data-slot="switch-thumb"] {
+    background: ButtonText;
   }
 }
 @container (max-width:810px) {

@@ -13,10 +13,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 /* Do not style Radix portals, shell or migrated screens with legacy element selectors. */
-@scope (body) to ([data-ui], [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="dropdown-menu-content"], [data-slot="popover-content"], [data-slot="select-content"]) {
+@scope (body) to ([data-ui], [data-slot="dialog-content"]:not(.workspace-modal), [data-slot="sheet-content"], [data-slot="dropdown-menu-content"], [data-slot="popover-content"], [data-slot="select-content"]) {
 button,
-a,
-select {
+a {
   cursor: pointer;
   transition:
     background-color 0.16s,
@@ -24,7 +23,6 @@ select {
     border-color 0.16s;
 }
 :focus-visible,
-.select:focus-within,
 .upload:focus-within {
   outline: 3px solid var(--ring);
   outline-offset: 2px;
@@ -379,12 +377,10 @@ p {
 .primary:hover {
   background: var(--highlight);
 }
-.select,
 .upload {
   position: relative;
   cursor: pointer;
 }
-.select select,
 .upload input {
   position: absolute;
   inset: 0;
@@ -837,23 +833,6 @@ textarea {
 }
 .import-table th:last-child {
   width: 80px;
-}
-body:has(dialog[open]) {
-  overflow: hidden;
-}
-dialog {
-  width: min(540px, 94vw);
-  border: 0;
-  color: inherit;
-  border-radius: 16px;
-  margin: auto;
-  max-height: 88dvh;
-  overscroll-behavior: contain;
-  box-shadow: 0 25px 95px #00000033;
-}
-dialog::backdrop {
-  background: #0000004d;
-  backdrop-filter: blur(3px);
 }
 .modal {
   padding: 22px;

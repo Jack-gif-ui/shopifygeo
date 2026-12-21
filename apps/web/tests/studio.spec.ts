@@ -7,7 +7,6 @@ test("HeyIce offline guide, format keys, independent review and draft simulation
     if (r.method() === "POST" || r.url().includes("myshopify"))
       requests.push(r.url());
   });
-  page.on("dialog", (d) => d.accept());
   await page.goto("/heyice");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
@@ -32,7 +31,15 @@ test("HeyIce offline guide, format keys, independent review and draft simulation
   await button("保存草稿").click();
   await button("提交审核").click();
   await button("确认审核通过").click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "确认" })
+    .click();
   await button("模拟创建 Shopify 草稿").click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "确认" })
+    .click();
   await expect(page.getByRole("status")).toContainText("没有写入");
   await page.reload();
   await page.setViewportSize({ width: 390, height: 844 });

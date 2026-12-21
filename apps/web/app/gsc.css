@@ -10,11 +10,6 @@
 :is(.gsc, .commerce) .rs-hero a:hover {
   background: #ffffff18;
 }
-:is(.gsc, .commerce) .rs-tools input[type="checkbox"] {
-  width: 17px;
-  min-height: 17px;
-  accent-color: var(--primary);
-}
 :is(.gsc, .commerce) fieldset label {
   min-width: 0;
   max-width: 100%;
@@ -146,7 +141,7 @@
     justify-content: space-between;
     width: 100%;
   }
-  :is(.gsc, .commerce) .rs-tools select,
+  :is(.gsc, .commerce) .rs-tools [data-slot="select-trigger"],
   :is(.gsc, .commerce) .rs-tools input {
     max-width: 65%;
   }

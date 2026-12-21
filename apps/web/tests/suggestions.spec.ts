@@ -45,7 +45,8 @@ test("HeyIce suggestions group signals, filter, work with keyboard, simulate pla
   await expect(batch).toBeEnabled();
   await all.click();
   await expect(batch).toBeDisabled();
-  await page.getByRole("combobox", { name: "来源" }).selectOption("monitor");
+  await page.getByRole("combobox", { name: "来源" }).click();
+  await page.getByRole("option", { name: "AI 引用", exact: true }).click();
   const card = panel.locator("article");
   await expect(card).toHaveCount(1);
   await expect(card).toContainText("Tennis Chain Styling Guide");
@@ -66,9 +67,8 @@ test("HeyIce suggestions group signals, filter, work with keyboard, simulate pla
   await page.getByRole("button", { name: /模拟批量加入/ }).click();
   await expect(card.getByText("模拟已加入")).toBeVisible();
   await page.getByRole("button", { name: "重置", exact: true }).click();
-  await page
-    .getByRole("combobox", { name: "任务", exact: true })
-    .selectOption("added");
+  await page.getByRole("combobox", { name: "任务", exact: true }).click();
+  await page.getByRole("option", { name: "已加入", exact: true }).click();
   await expect(card).toHaveCount(1);
   const csv = page.waitForEvent("download");
   await page.getByRole("button", { name: "导出 CSV" }).click();

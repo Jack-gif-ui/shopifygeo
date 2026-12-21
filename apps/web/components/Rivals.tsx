@@ -1,3 +1,5 @@
+import { Button } from "./ui/button";
+import { FieldSelect, type Option } from "./FieldSelect";
 import { useMemo, useState } from "react";
 import { compare, type Competition } from "@/lib/competition";
 import type { Actions } from "./Insights";
@@ -31,45 +33,62 @@ export default function Rivals({
         <div className="ins-flex">
           <label>
             平台
-            <select value={channel} onChange={(e) => pick(e.target.value)}>
-              <option value="">全部平台</option>
-              {[...new Set(d.samples.map((s) => s.channel))].map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
+            <FieldSelect
+              value={channel}
+              onValueChange={(next) => pick(next)}
+              label="平台"
+              options={[
+                ["", "全部平台"],
+                ...[...new Set(d.samples.map((s) => s.channel))].map(
+                  (c): Option => [c, c],
+                ),
+              ]}
+            />
           </label>
           <label>
             市场
-            <select value={market} onChange={(e) => area(e.target.value)}>
-              <option value="">全部市场</option>
-              {[...new Set(d.samples.map((s) => s.market))].map((c) => (
-                <option key={c} value={c}>
-                  {c.toUpperCase()}
-                </option>
-              ))}
-            </select>
+            <FieldSelect
+              value={market}
+              onValueChange={(next) => area(next)}
+              label="市场"
+              options={[
+                ["", "全部市场"],
+                ...[...new Set(d.samples.map((s) => s.market))].map(
+                  (c): Option => [c, c.toUpperCase()],
+                ),
+              ]}
+            />
           </label>
           <label>
             来源
-            <select value={source} onChange={(e) => setSource(e.target.value)}>
-              <option value="">全部采样</option>
-              <option value="manual">手动</option>
-              <option value="api">自动</option>
-            </select>
+            <FieldSelect
+              value={source}
+              onValueChange={(next) => setSource(next)}
+              label="来源"
+              options={[
+                ["", "全部采样"],
+                ["manual", "手动"],
+                ["api", "自动"],
+              ]}
+            />
           </label>
           <label>
             对比网站
-            <select value={domain} onChange={(e) => focus(e.target.value)}>
-              <option value="">全部已关注竞品</option>
-              {all.domains.map((x) => (
-                <option value={x.host} key={x.host}>
-                  {x.host}
-                  {x.tracked ? " · 已关注" : ""}
-                </option>
-              ))}
-            </select>
+            <FieldSelect
+              value={domain}
+              onValueChange={(next) => focus(next)}
+              label="对比网站"
+              options={[
+                ["", "全部已关注竞品"],
+                ...all.domains.map((x): Option => [
+                  x.host,
+                  x.host + (x.tracked ? " · 已关注" : ""),
+                ]),
+              ]}
+            />
           </label>
-          <button
+          <Button
+            variant="outline"
             disabled={!result.evidence.length}
             className="control"
             onClick={() =>
@@ -100,7 +119,7 @@ export default function Rivals({
             }
           >
             导出引用证据
-          </button>
+          </Button>
         </div>
         <div className="ins-cards">
           {[
@@ -265,9 +284,13 @@ export default function Rivals({
         result.domains.length,
         result.gaps.length,
       ) > limit && (
-        <button className="control" onClick={() => more(limit + 25)}>
+        <Button
+          variant="outline"
+          className="control"
+          onClick={() => more(limit + 25)}
+        >
           显示更多记录
-        </button>
+        </Button>
       )}
     </>
   );

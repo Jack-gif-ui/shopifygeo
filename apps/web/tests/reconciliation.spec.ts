@@ -132,8 +132,11 @@ test("Google daily coverage, scoped URL comparison, keyboard, CSV and mobile", a
     ).toBe(390);
     const fill = panel.getByRole("button", { name: "补齐此段" });
     if (await fill.count()) {
-      page.once("dialog", (dialog) => dialog.dismiss());
       await fill.click();
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "取消" })
+        .click();
     }
     expect(writes).toEqual([]);
   } finally {

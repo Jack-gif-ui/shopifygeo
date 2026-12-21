@@ -1,3 +1,5 @@
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
 import { useState } from "react";
 import { Upload, RefreshCw, Store, Download, Files } from "lucide-react";
 import { download, parseGsc, type SearchRow } from "@/lib/csv";
@@ -188,7 +190,8 @@ export function Sources({
             <small>{filtered.length}</small>
           </h2>
           {rows.length > 0 && (
-            <button
+            <Button
+              variant="outline"
               className="control"
               onClick={() =>
                 download("shopifygeo-gsc", [
@@ -204,7 +207,7 @@ export function Sources({
             >
               <Download size={16} aria-hidden="true" />
               导出匹配结果
-            </button>
+            </Button>
           )}
         </header>
         {list.length ? (
@@ -212,7 +215,7 @@ export function Sources({
             <p>
               当前数据仅在此页预览，与演示指标分开。未匹配或没有公开链接的项目显示为「—」。
             </p>
-            <input
+            <Input
               className="field"
               type="search"
               aria-label="筛选预览"

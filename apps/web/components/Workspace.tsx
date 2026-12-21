@@ -1,4 +1,6 @@
 "use client";
+import { Input } from "./ui/input";
+import { WorkspaceDialog } from "./WorkspaceDialog";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import {
   LayoutDashboard,
@@ -13,7 +15,6 @@ import {
   ShieldCheck,
   Store,
   Trash2,
-  X,
   ScanSearch,
   Radio,
   BookOpenText,
@@ -211,7 +212,6 @@ export default function Workspace({
   const [draft, edit] = useState<Task | null>(null),
     [catalog, store] = useState<Catalog | null>(null),
     [rows, setRows] = useState<SearchRow[]>([]);
-  const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const applyHash = () => {
       const filter = new URLSearchParams(location.search).get("shopify");
@@ -241,12 +241,7 @@ export default function Workspace({
       window.removeEventListener("popstate", applyHash);
     };
   }, [active, result]);
-  useEffect(() => {
-    if (modal) {
-      ref.current?.showModal();
-      ref.current?.querySelector("input")?.focus();
-    } else ref.current?.close();
-  }, [modal]);
+
   function show(m: keyof typeof titles | null, shop = active) {
     select(shop);
     fail("");
@@ -461,10 +456,10 @@ export default function Workspace({
                 </p>
               </div>
               {managing && (
-                <button className="primary" onClick={() => show("add")}>
+                <Button className="primary" onClick={() => show("add")}>
                   <Plus aria-hidden="true" size={16} />
                   添加店铺
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -544,10 +539,10 @@ export default function Workspace({
                       <br />
                       完成授权后，可以读取商品与博客文章。
                     </p>
-                    <button className="primary" onClick={() => show("add")}>
+                    <Button className="primary" onClick={() => show("add")}>
                       开始添加
                       <ArrowRight aria-hidden="true" size={16} />
-                    </button>
+                    </Button>
                   </div>
                 ) : !visibleShops.length ? (
                   <div className="store-empty">
@@ -836,171 +831,147 @@ export default function Workspace({
           )}
         </main>
       </WorkspaceShell>
-      <dialog
-        ref={ref}
-        onCancel={() => show(null)}
-        aria-labelledby="manage-title"
-      >
-        <div className="modal">
-          <header>
-            <h2 id="manage-title">{modal && titles[modal]}</h2>
-            <button
-              className="icon"
-              aria-label="关闭"
-              onClick={() => show(null)}
-            >
-              <X size={19} />
-            </button>
-          </header>
-          {modal === "switch" && (
-            <>
-              {shops.map((s) => (
-                <a
-                  key={s.id}
-                  className="summary-line store-link"
-                  href={link(s.id)}
-                >
-                  <Store size={18} />
-                  <div>
-                    {s.name}
-                    <small translate="no">{s.domain}</small>
-                  </div>
-                  {s.id === storeId && <Check size={18} />}
-                </a>
-              ))}
-              <button className="primary full" onClick={() => show("add")}>
-                添加店铺
-              </button>
-            </>
-          )}
-          {(modal === "add" || modal === "rename") && (
-            <form onSubmit={submit}>
-              <label htmlFor="shopName">店铺名称</label>
-              <input
-                className="field"
-                id="shopName"
-                name="name"
-                autoComplete="off"
-                placeholder="例如 HeyIce Australia…"
-                required
-                maxLength={80}
-                defaultValue={modal === "rename" ? target?.name : ""}
-              />
-              {modal === "add" && (
-                <>
-                  <label htmlFor="domain">Shopify 永久域名</label>
-                  <input
-                    className="field"
-                    name="domain"
-                    id="domain"
-                    placeholder="例如 heyice.myshopify.com…"
-                    spellCheck={false}
-                    autoComplete="off"
-                    autoCapitalize="none"
-                    required
-                  />
-                  <p>
-                    在 Shopify 后台的设置 → 域名中查看。请输入 myshopify.com
-                    地址，稍后可继续授权。
-                  </p>
-                </>
-              )}
-              <button
-                className="primary full"
-                disabled={busy}
-                aria-live="polite"
-              >
-                {busy
-                  ? "正在保存…"
-                  : modal === "add"
-                    ? "保存并切换"
-                    : "保存名称"}
-              </button>
-            </form>
-          )}
-          {modal === "setup" && (
-            <>
-              <div className="summary-line">
-                <Globe size={16} />
-                {configured ? "应用凭证已配置" : "应用凭证未配置"}
-              </div>
-              <p>
-                在 Shopify Dev Dashboard
-                配置独立应用，将以下完整地址加入允许的重定向网址。
-              </p>
-              <code>{callback}</code>
-              {callback.startsWith("http://") && (
-                <p>
-                  当前为本机地址。联调时请将 BETTER_AUTH_URL 设为你控制的 HTTPS
-                  地址，重启服务后从同一地址登录。
-                </p>
-              )}
-              <p>卸载通知地址（app/uninstalled）</p>
-              <code>{new URL("/api/shopify/uninstalled", callback).href}</code>
-              <p>
-                默认申请 read_products 和 read_content。开启草稿写入的店铺改用
-                write_content。在服务端配置
-                SHOPIFY_CLIENT_ID、SHOPIFY_CLIENT_SECRET，重启服务后再授权。请勿在此输入密钥。
-              </p>
+      <WorkspaceDialog title={modal && titles[modal]} close={() => show(null)}>
+        {modal === "switch" && (
+          <>
+            {shops.map((s) => (
               <a
-                className="primary"
-                href="https://dev.shopify.com/dashboard"
-                target="_blank"
-                rel="noreferrer"
+                key={s.id}
+                className="summary-line store-link"
+                href={link(s.id)}
               >
-                打开 Shopify 开发者后台
-                <ExternalLink size={15} />
+                <Store size={18} />
+                <div>
+                  {s.name}
+                  <small translate="no">{s.domain}</small>
+                </div>
+                {s.id === storeId && <Check size={18} />}
               </a>
-            </>
-          )}
-          {modal === "task" && draft && (
-            <Editor
-              remote
-              initial={draft}
-              exists={tasks.some((t) => t.id === draft.id)}
-              save={(task) => run("saveTask", { task }, active)}
-              remove={() => run("deleteTask", { taskId: draft.id }, active)}
+            ))}
+            <Button className="primary full" onClick={() => show("add")}>
+              添加店铺
+            </Button>
+          </>
+        )}
+        {(modal === "add" || modal === "rename") && (
+          <form onSubmit={submit}>
+            <label htmlFor="shopName">店铺名称</label>
+            <Input
+              className="field"
+              id="shopName"
+              name="name"
+              autoComplete="off"
+              placeholder="例如 HeyIce Australia…"
+              required
+              maxLength={80}
+              defaultValue={modal === "rename" ? target?.name : ""}
             />
-          )}
-          {modal === "disconnect" && (
-            <form onSubmit={submit}>
-              <p>
-                这会从本系统清除 {target?.domain} 的 Shopify 和 Google
-                令牌。自动采样会暂停，本地页面、报表、历史采样与任务保留。如要彻底撤销授权，请在
-                Shopify 后台卸载应用。
-              </p>
-              <button className="primary danger" disabled={busy}>
-                确认断开
-              </button>
-            </form>
-          )}
-          {modal === "remove" && (
-            <form onSubmit={submit}>
-              <p>
-                将永久删除本系统中的店铺及其全部页面、报表、监测计划、采样和草稿。Shopify
-                上的原始内容不受影响。
-              </p>
-              <label htmlFor="confirm">请完整输入 {target?.domain}</label>
-              <input
-                id="confirm"
-                spellCheck={false}
-                name="confirm"
-                className="field"
-                required
-                autoComplete="off"
-              />
-              <button className="primary danger" disabled={busy}>
-                确认移除
-              </button>
-            </form>
-          )}
-          {modal && error && (
-            <p className="error" role="alert">
-              {error}
+            {modal === "add" && (
+              <>
+                <label htmlFor="domain">Shopify 永久域名</label>
+                <Input
+                  className="field"
+                  name="domain"
+                  id="domain"
+                  placeholder="例如 heyice.myshopify.com…"
+                  spellCheck={false}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  required
+                />
+                <p>
+                  在 Shopify 后台的设置 → 域名中查看。请输入 myshopify.com
+                  地址，稍后可继续授权。
+                </p>
+              </>
+            )}
+            <Button className="primary full" disabled={busy} aria-live="polite">
+              {busy ? "正在保存…" : modal === "add" ? "保存并切换" : "保存名称"}
+            </Button>
+          </form>
+        )}
+        {modal === "setup" && (
+          <>
+            <div className="summary-line">
+              <Globe size={16} />
+              {configured ? "应用凭证已配置" : "应用凭证未配置"}
+            </div>
+            <p>
+              在 Shopify Dev Dashboard
+              配置独立应用，将以下完整地址加入允许的重定向网址。
             </p>
-          )}
-        </div>
-      </dialog>
+            <code>{callback}</code>
+            {callback.startsWith("http://") && (
+              <p>
+                当前为本机地址。联调时请将 BETTER_AUTH_URL 设为你控制的 HTTPS
+                地址，重启服务后从同一地址登录。
+              </p>
+            )}
+            <p>卸载通知地址（app/uninstalled）</p>
+            <code>{new URL("/api/shopify/uninstalled", callback).href}</code>
+            <p>
+              默认申请 read_products 和 read_content。开启草稿写入的店铺改用
+              write_content。在服务端配置
+              SHOPIFY_CLIENT_ID、SHOPIFY_CLIENT_SECRET，重启服务后再授权。请勿在此输入密钥。
+            </p>
+            <a
+              className="primary"
+              href="https://dev.shopify.com/dashboard"
+              target="_blank"
+              rel="noreferrer"
+            >
+              打开 Shopify 开发者后台
+              <ExternalLink size={15} />
+            </a>
+          </>
+        )}
+        {modal === "task" && draft && (
+          <Editor
+            remote
+            initial={draft}
+            exists={tasks.some((t) => t.id === draft.id)}
+            save={(task) => run("saveTask", { task }, active)}
+            remove={() => run("deleteTask", { taskId: draft.id }, active)}
+          />
+        )}
+        {modal === "disconnect" && (
+          <form onSubmit={submit}>
+            <p>
+              这会从本系统清除 {target?.domain} 的 Shopify 和 Google
+              令牌。自动采样会暂停，本地页面、报表、历史采样与任务保留。如要彻底撤销授权，请在
+              Shopify 后台卸载应用。
+            </p>
+            <button className="primary danger" disabled={busy}>
+              确认断开
+            </button>
+          </form>
+        )}
+        {modal === "remove" && (
+          <form onSubmit={submit}>
+            <p>
+              将永久删除本系统中的店铺及其全部页面、报表、监测计划、采样和草稿。Shopify
+              上的原始内容不受影响。
+            </p>
+            <label htmlFor="confirm">请完整输入 {target?.domain}</label>
+            <Input
+              id="confirm"
+              spellCheck={false}
+              name="confirm"
+              className="field"
+              required
+              autoComplete="off"
+            />
+            <button className="primary danger" disabled={busy}>
+              确认移除
+            </button>
+          </form>
+        )}
+        {modal && error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+      </WorkspaceDialog>
     </div>
   );
 }

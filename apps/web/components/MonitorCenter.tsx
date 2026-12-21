@@ -1,3 +1,11 @@
+import { Textarea } from "./ui/textarea";
+import { Command, CommandInput, CommandList, CommandItem } from "./ui/command";
+import { Input } from "./ui/input";
+import { Button } from "./ui/button";
+import { useConfirm } from "./Confirmation";
+import { DateField } from "./DateField";
+import { Checkbox } from "./ui/checkbox";
+import { FieldSelect, type Option } from "./FieldSelect";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import {
   Plus,
@@ -49,6 +57,93 @@ function Logo({ name }: { name: string }) {
     />
   );
 }
+function AddressInput({
+  pages,
+  value,
+  change,
+  host,
+}: {
+  pages: Board["pages"];
+  value: string;
+  change: (next: string) => void;
+  host: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const needle = value.trim().toLowerCase();
+  const options = open
+    ? pages
+        .filter(
+          (p) =>
+            p.url.toLowerCase().includes(needle) ||
+            p.title.toLowerCase().includes(needle),
+        )
+        .slice(0, 20)
+    : [];
+  return (
+    <div className="relative">
+      <label htmlFor="watch-target">目标网址</label>
+      <Command
+        shouldFilter={false}
+        label="目标网址"
+        className="mt-1 h-auto p-0"
+      >
+        <CommandInput
+          asChild
+          required
+          placeholder={host + "/products/…"}
+          value={value}
+          onValueChange={(next) => {
+            change(next);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              setOpen(false);
+              e.stopPropagation();
+            }
+            if (e.key === "Enter" && !options.length) e.stopPropagation();
+          }}
+        >
+          <Input
+            id="watch-target"
+            type="url"
+            aria-label="目标网址"
+            aria-expanded={options.length > 0}
+          />
+        </CommandInput>
+        <CommandList
+          className={
+            options.length
+              ? "absolute inset-x-0 top-full z-10 mt-1 rounded-md border bg-popover p-1 shadow-md"
+              : "hidden"
+          }
+        >
+          {options.map((p) => (
+            <CommandItem
+              key={p.url}
+              value={p.url}
+              onMouseDown={(e) => e.preventDefault()}
+              onSelect={() => {
+                change(p.url);
+                setOpen(false);
+              }}
+            >
+              <span className="min-w-0">
+                <span className="block truncate">{p.title}</span>
+                <span className="block truncate font-mono text-xs text-muted-foreground">
+                  {p.url}
+                </span>
+              </span>
+            </CommandItem>
+          ))}
+        </CommandList>
+      </Command>
+    </div>
+  );
+}
+
 function NewQuestion({
   initialTarget,
   data,
@@ -80,7 +175,7 @@ function NewQuestion({
       <h2>新建监测问题</h2>
       <label>
         买家会怎么问？
-        <textarea
+        <Textarea
           className="field"
           autoFocus
           name="question"
@@ -93,62 +188,48 @@ function NewQuestion({
       <div className="watch-pair">
         <label>
           目标市场
-          <select className="field" name="market">
-            {Object.entries(markets).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v} · EN
-              </option>
-            ))}
-          </select>
+          <FieldSelect
+            className="w-full"
+            name="market"
+            label="目标市场"
+            options={Object.entries(markets).map(([k, v]) => [k, v + " · EN"])}
+          />
         </label>
         <label>
           引用判定
-          <select
-            className="field"
+          <FieldSelect
+            className="w-full"
             value={single ? "page" : "domain"}
-            onChange={(e) => scope(e.target.value === "page")}
-          >
-            <option value="domain">本站任一页面</option>
-            <option value="page">指定网址</option>
-          </select>
+            onValueChange={(next) => scope(next === "page")}
+            label="引用判定"
+            options={[
+              ["domain", "本站任一页面"],
+              ["page", "指定网址"],
+            ]}
+          />
         </label>
       </div>
       {single ? (
         <>
-          <label>
-            目标网址
-            <input
-              className="field"
-              required
-              type="url"
-              list="watch-pages"
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-              placeholder={data.host + "/products/…"}
-            />
-          </label>
-          <datalist id="watch-pages">
-            {data.pages.map((p) => (
-              <option key={p.url} value={p.url}>
-                {p.title}
-              </option>
-            ))}
-          </datalist>
+          <AddressInput
+            pages={data.pages}
+            value={target}
+            change={setTarget}
+            host={data.host}
+          />
           {data.pages.length > 0 && (
             <label>
               从已同步目录选择
-              <select
-                className="field"
+              <FieldSelect
+                className="w-full"
                 value={data.pages.some((p) => p.url === target) ? target : ""}
-                onChange={(e) => setTarget(e.target.value)}
-              >
-                <option value="">选择已有网址</option>
-                {data.pages.map((p) => (
-                  <option key={p.url} value={p.url}>
-                    {p.title}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(next) => setTarget(next)}
+                label="从已同步目录选择"
+                options={[
+                  ["", "选择已有网址"],
+                  ...data.pages.map((p): Option => [p.url, p.title]),
+                ]}
+              />
             </label>
           )}
         </>
@@ -160,12 +241,11 @@ function NewQuestion({
         <div className="watch-picks">
           {channels.map((n) => (
             <label key={n}>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={selected.includes(n)}
-                onChange={(e) =>
+                onCheckedChange={(checked) =>
                   pick(
-                    e.target.checked
+                    checked === true
                       ? [...selected, n]
                       : selected.filter((s) => s !== n),
                   )
@@ -181,9 +261,9 @@ function NewQuestion({
         Gemini
         使用服务默认地区。保存问题不会发起外部请求。请勿在提问中填写客户信息或密钥。
       </p>
-      <button className="primary" disabled={busy || !selected.length}>
+      <Button className="primary" disabled={busy || !selected.length}>
         保存监测问题
-      </button>
+      </Button>
     </form>
   );
 }
@@ -220,19 +300,19 @@ function RecordForm({
       <div className="watch-pair">
         <label>
           回答平台
-          <select className="field" name="channel">
-            {watch.channels.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <FieldSelect
+            className="w-full"
+            name="channel"
+            label="回答平台"
+            options={watch.channels.map((c) => [c, c])}
+          />
         </label>
         <label>
           采样时间
-          <input
-            className="field"
+          <DateField
+            label="采样时间"
             name="time"
-            required
-            type="datetime-local"
+            withTime
             defaultValue={localTime()}
             max={localTime()}
           />
@@ -240,7 +320,7 @@ function RecordForm({
       </div>
       <label>
         回答原文或摘录
-        <textarea
+        <Textarea
           name="answer"
           className="field"
           rows={3}
@@ -250,7 +330,7 @@ function RecordForm({
       </label>
       <label>
         回答引用的来源网址
-        <textarea
+        <Textarea
           name="links"
           className="field"
           rows={3}
@@ -260,16 +340,15 @@ function RecordForm({
         />
       </label>
       <label className="watch-check">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={empty}
-          onChange={(e) => noLinks(e.target.checked)}
+          onCheckedChange={(checked) => noLinks(checked === true)}
         />
         已核实回答没有来源链接
       </label>
-      <button className="primary" disabled={busy}>
+      <Button className="primary" disabled={busy}>
         保存并匹配引用
-      </button>
+      </Button>
     </form>
   );
 }
@@ -284,6 +363,7 @@ function History({
   run: Run;
   busy: boolean;
 }) {
+  const ask = useConfirm();
   const rows = watch.samples.filter((s) => s.source === source);
   if (!rows.length)
     return (
@@ -333,8 +413,8 @@ function History({
               <button
                 className="link error"
                 disabled={busy}
-                onClick={() =>
-                  confirm("删除这次人工录入的回答与来源？") &&
+                onClick={async () =>
+                  (await ask("删除这次人工录入的回答与来源？")) &&
                   run("deleteManual", { watchId: watch.id, sampleId: s.id })
                 }
               >
@@ -398,6 +478,7 @@ export function MonitorCenter({
   id: string;
   onTask: (task: Task) => void;
 }) {
+  const ask = useConfirm();
   const [data, set] = useState<Board | null>(null),
     [busy, wait] = useState("read"),
     [error, fail] = useState(""),
@@ -518,23 +599,25 @@ export function MonitorCenter({
           ))}
         </div>
         <div className="actions">
-          <button
+          <Button
+            variant="outline"
             className="control"
             onClick={() => run("read")}
             disabled={!!busy}
           >
             <RefreshCw size={15} />
             刷新
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             className="control"
             onClick={exportData}
             disabled={!rows.length}
           >
             <Download size={15} />
             导出
-          </button>
-          <button
+          </Button>
+          <Button
             className="primary"
             disabled={!data || !!busy}
             onClick={() => {
@@ -546,7 +629,7 @@ export function MonitorCenter({
           >
             {!adding && <Plus size={16} />}
             {adding ? "取消新建" : "新建问题"}
-          </button>
+          </Button>
         </div>
       </div>
       {error && (
@@ -615,7 +698,7 @@ export function MonitorCenter({
               <h2>
                 监测问题 <small>{filtered.length}</small>
               </h2>
-              <input
+              <Input
                 type="search"
                 className="control"
                 placeholder="搜索提问或网址"
@@ -640,9 +723,13 @@ export function MonitorCenter({
                     : "跟踪回答是否引用本站或指定页面，并保留每次回答的来源。"}
                 </p>
                 {!term && !adding && (
-                  <button className="control" onClick={() => add(true)}>
+                  <Button
+                    variant="outline"
+                    className="control"
+                    onClick={() => add(true)}
+                  >
                     创建第一个监测问题
-                  </button>
+                  </Button>
                 )}
               </div>
             ) : (
@@ -652,7 +739,7 @@ export function MonitorCenter({
                   w.channels.every((c) => data.available.includes(c)) &&
                   new URL(w.target).host === new URL(data.host).host;
                 const confirmRun = (daily: boolean) =>
-                  confirm(
+                  ask(
                     (daily ? "从 24 小时后开始，每天" : "本次") +
                       "将问题发送至 " +
                       [...new Set(w.channels.map(provider))].join("、") +
@@ -668,8 +755,8 @@ export function MonitorCenter({
                         className="icon error"
                         disabled={!!busy || w.running}
                         aria-label="删除监测问题"
-                        onClick={() =>
-                          confirm("删除此问题及全部历史采样？") &&
+                        onClick={async () =>
+                          (await ask("删除此问题及全部历史采样？")) &&
                           run("remove", { watchId: w.id })
                         }
                       >
@@ -683,7 +770,8 @@ export function MonitorCenter({
                     </div>
                     <p className="watch-muted">{w.channels.join("　·　")}</p>
                     <div className="actions">
-                      <button
+                      <Button
+                        variant="outline"
                         className="control"
                         disabled={!!busy}
                         onClick={() => {
@@ -694,8 +782,9 @@ export function MonitorCenter({
                       >
                         <Plus size={15} />
                         {manual === w.id ? "取消录入" : "录入回答"}
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
                         className="control"
                         disabled={
                           !ready ||
@@ -703,23 +792,24 @@ export function MonitorCenter({
                           w.running ||
                           data.remaining < w.channels.length
                         }
-                        onClick={() =>
-                          confirmRun(false) &&
+                        onClick={async () =>
+                          (await confirmRun(false)) &&
                           run("run", { watchId: w.id, confirm: true })
                         }
                       >
                         <Play size={14} />
                         {w.running ? "采样中" : "立即采样"}
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
                         className="control"
                         disabled={
                           !!busy ||
                           (!w.nextRun &&
                             (!ready || data.limit < w.channels.length))
                         }
-                        onClick={() => {
-                          if (w.nextRun || confirmRun(true))
+                        onClick={async () => {
+                          if (w.nextRun || (await confirmRun(true)))
                             void run("schedule", {
                               watchId: w.id,
                               on: !w.nextRun,
@@ -729,7 +819,7 @@ export function MonitorCenter({
                       >
                         <Clock size={14} />
                         {w.nextRun ? "暂停计划" : "每日采样"}
-                      </button>
+                      </Button>
                       <button
                         className="link"
                         onClick={() => onTask(task(w, source))}
