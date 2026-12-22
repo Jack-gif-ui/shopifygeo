@@ -1,0 +1,56 @@
+name: shopifygeo
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: shopifygeo
+      POSTGRES_DB: shopifygeo
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?missing DB_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopifygeo -d shopifygeo"]
+      interval: 4s
+      timeout: 4s
+      retries: 20
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: shopifygeo-web:local
+    env_file: ./app.env
+    environment:
+      DATABASE_URL: postgresql://shopifygeo:${DB_PASSWORD}@db:5432/shopifygeo
+      BETTER_AUTH_URL: https://${SITE_HOST:?missing SITE_HOST}
+      SG_DISABLE_SIGNUP: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3210/').then(async r=>{if(!r.ok||!(await r.text()).includes('ShopifyGEO'))process.exit(1)})"]
+      interval: 15s
+      start_period: 10s
+      timeout: 6s
+      retries: 6
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      SITE_HOST: ${SITE_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  database:
+  certificates:
+  config:

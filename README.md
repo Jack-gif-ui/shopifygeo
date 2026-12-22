@@ -41,6 +41,10 @@ npm run dev
 
 演示草稿只保存在当前浏览器。案例不会写入你的 Shopify 店铺，也不会计入正式报表。
 
+## 服务器部署
+
+[Lightsail 部署说明](deploy/README.md)介绍独立运行、账号管理和旧站替换。仅替换原 GEOFlow26 单站时才使用 `replace`，确认后会永久删除旧站数据。
+
 ## 接入店铺
 
 1. 在「店铺管理」添加店铺的永久域名，如 `your-store.myshopify.com`。按 [Shopify 接入指南](docs/SHOPIFY.md) 配置应用，在「管理连接」完成授权，再到「站点诊断 → 页面诊断」同步商品与文章。

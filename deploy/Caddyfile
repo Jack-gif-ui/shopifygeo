@@ -1,0 +1,6 @@
+{$SITE_HOST} {
+    reverse_proxy web:3210 {
+        header_up -Forwarded
+        header_up -X-Forwarded-Prefix
+    }
+}

@@ -1,0 +1,17 @@
+**
+!package.json
+!package-lock.json
+!apps/
+!apps/web/
+!apps/web/**
+**/node_modules
+**/.next
+**/generated
+**/.env*
+**/*.tsbuildinfo
+**/test-results
+**/playwright-report
+**/*.pem
+**/*.key
+**/*.log
+**/.DS_Store

@@ -13,7 +13,13 @@ export default async function Home({
 }) {
   const user = (await sessionFor(await headers()))?.user;
   const params = await searchParams;
-  if (!user) return <Login expired={Boolean(params.oauth)} />;
+  if (!user)
+    return (
+      <Login
+        expired={Boolean(params.oauth)}
+        registrationOpen={process.env.SG_DISABLE_SIGNUP !== "1"}
+      />
+    );
   const shops = await shopList(user.id);
   const active = shops.find((s) => s.id === params.store) ?? shops[0];
   const tasks = active

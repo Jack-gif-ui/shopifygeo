@@ -12,7 +12,13 @@ import {
   ChartNoAxesCombined,
   ChevronRight,
 } from "lucide-react";
-export default function Login({ expired }: { expired: boolean }) {
+export default function Login({
+  expired,
+  registrationOpen,
+}: {
+  expired: boolean;
+  registrationOpen: boolean;
+}) {
   const [signup, mode] = useState(false),
     [error, fail] = useState(
       expired ? "授权期间会话失效，请登录后重新发起授权。" : "",
@@ -193,20 +199,22 @@ export default function Login({ expired }: { expired: boolean }) {
               <ArrowRight size={17} />
             </Button>
           </form>
-          <div className="switch">
-            {signup ? "已有账号？" : "第一次使用？"}
-            <button
-              className="link"
-              disabled={busy}
-              onClick={() => {
-                mode(!signup);
-                fail("");
-                reveal(false);
-              }}
-            >
-              {signup ? "返回登录" : "创建账号"}
-            </button>
-          </div>
+          {registrationOpen && (
+            <div className="switch">
+              {signup ? "已有账号？" : "第一次使用？"}
+              <button
+                className="link"
+                disabled={busy}
+                onClick={() => {
+                  mode(!signup);
+                  fail("");
+                  reveal(false);
+                }}
+              >
+                {signup ? "返回登录" : "创建账号"}
+              </button>
+            </div>
+          )}
           <p className="muted">
             <LockKeyhole size={13} />
             Shopify 授权在登录后单独完成
