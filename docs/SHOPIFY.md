@@ -16,15 +16,15 @@
 
 这台 Mac 已设置用户级 SSL 信任，证书只含 localhost，非 CA，证书和私钥保存在 Git 忽略目录 `.local/tls/`。不要提交或分发私钥。证书到期日可用 `openssl x509 -in .local/tls/localhost.crt -noout -enddate` 检查。证书失效后需要换发并重新信任。
 
-已有生产构建时，在仓库根目录运行下列命令。若首次构建或修改了应用代码，在启动前执行 `pnpm build`。
+已有生产构建时，在仓库根目录运行下列命令。若首次构建或修改了应用代码，在启动前执行 `npm run build`。
 
 ```sh
-pnpm db:start
-pnpm shopify:check:https
-pnpm start:https
+npm run db:start
+npm run shopify:check:https
+npm run start:https
 ```
 
-HTTPS 启动脚本仅监听 127.0.0.1，进程内将 BETTER_AUTH_URL 设为 `https://localhost:3458`，不会改动 .env.local。普通 `pnpm start` 仍按环境文件配置启动。使用 HTTPS 联调请在同一台 Mac 的同一浏览器完成注册、登录、授权和回调。可在另一个终端用 `pnpm test:https` 测试已启动的 HTTPS 服务。测试不会访问真实店铺。
+HTTPS 启动脚本仅监听 127.0.0.1，进程内将 BETTER_AUTH_URL 设为 `https://localhost:3458`，不会改动 .env.local。普通 `npm start` 仍按环境文件配置启动。使用 HTTPS 联调请在同一台 Mac 的同一浏览器完成注册、登录、授权和回调。可在另一个终端用 `npm run test:https` 测试已启动的 HTTPS 服务。测试不会访问真实店铺。
 
 在开发应用版本里配置下列值，确认保存的版本生效。
 
@@ -42,7 +42,7 @@ HTTPS 启动脚本仅监听 127.0.0.1，进程内将 BETTER_AUTH_URL 设为 `htt
 
 在本机测试登录可保留默认地址。完整联调应使用你控制的 HTTPS 域名，将其反向代理到本机 127.0.0.1 的 3210 端口，或使用独立的 HTTPS 测试环境。保护测试环境访问，避免公开开放注册的开发实例。仅在本机访问无法接收 Shopify 服务器发出的卸载通知。
 
-将 `BETTER_AUTH_URL` 设置为该 HTTPS 地址，不带路径。以下以 `https://app.example.com` 为例，请换成实际地址。环境变量更新后重启 Web 服务，从同一个地址重新登录。运行 `pnpm shopify:check` 核对地址与配置是否齐全。命令不联网、不输出密钥，也无法验证商家授权。
+将 `BETTER_AUTH_URL` 设置为该 HTTPS 地址，不带路径。以下以 `https://app.example.com` 为例，请换成实际地址。环境变量更新后重启 Web 服务，从同一个地址重新登录。运行 `npm run shopify:check` 核对地址与配置是否齐全。命令不联网、不输出密钥，也无法验证商家授权。
 
 | Dev Dashboard 中的配置 | 示例值 |
 |---|---|

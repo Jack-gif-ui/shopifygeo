@@ -1,3 +1,9 @@
+# 0.9.9 使用 npm 启动工作台
+
+- 根目录使用 npm workspaces 和 package-lock.json。首次安装执行 npm ci 与 npm run setup。日常运行 npm run dev，可自动启动此前初始化的本机 PostgreSQL。外部数据库和未初始化的目录跳过自动启动。
+- 更新开发、构建、Prisma、HTTPS 和 Playwright 命令。保留应用直接依赖版本，代理沿用本机环境，未在仓库中设置个人代理。
+- 隔离副本通过 npm ci、npm run setup、类型检查、生产构建、1 项启动测试、53 项业务测试与 21 项 Chrome 回归。原项目从已停止的本机数据库启动，首页和演示页均返回 HTTP 200。
+
 # 0.9.9 仓库首页与贡献指南
 
 - README 增加 HeyIce 模拟数据截图和从关键词研究到文章复盘的演示步骤，按运营问题整理功能指南，区分本机演示与真实店铺接入。

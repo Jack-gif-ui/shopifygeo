@@ -12,17 +12,19 @@
 
 ## 本地启动
 
-当前版本 **0.9.9**。以下步骤适用于 macOS，使用 Node.js 26 和 pnpm 12.3.4。
+当前版本 **0.9.9**。以下步骤适用于 macOS，使用 Node.js 26 和 npm 11.21.3。
 
 ```sh
 git clone https://github.com/Jack-gif-ui/shopifygeo.git
 cd shopifygeo
-pnpm install --frozen-lockfile
-pnpm run setup
-pnpm dev
+npm ci
+npm run setup
+npm run dev
 ```
 
 打开 [http://127.0.0.1:3210](http://127.0.0.1:3210)。首次运行 `setup` 会下载并启动 PostgreSQL 17，创建 `apps/web/.env.local`，生成 Prisma Client 并执行数据库迁移。
+
+日常开发只需在仓库根目录运行 `npm run dev`。该命令会启动已经初始化的本机数据库。使用外部数据库时请按[贡献指南](CONTRIBUTING.md#准备开发环境)配置。用 Ctrl+C 停止前端，`npm run db:stop` 可单独关闭本机数据库。
 
 - **先看演示**　访问 `/demo` 或下方 HeyIce 案例，无需登录或配置外部服务。
 - **使用自己的店铺**　在首页注册本地工作台账号，密码至少 10 个字符。账号、店铺和任务保存在本机数据库。

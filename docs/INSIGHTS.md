@@ -47,8 +47,8 @@ day,article,product,session,clicks,cart,order,revenue,currency,credit
 
 ## 开发与核对
 
-本地数据库运行后执行 `pnpm db:generate` 和 `pnpm db:migrate`。用 `pnpm --filter web check:store geoflow-test.myshopify.com` 对唯一已连接的开发店核对主域名、实时与缓存目录数量以及本地报告能否读取。此命令使用现有连接，只读 Shopify，不访问 Google，不输出凭证。数量一致仍需抽查单页内容。
+本地数据库运行后执行 `npm run db:generate` 和 `npm run db:migrate`。用 `npm run check:store --workspace web -- geoflow-test.myshopify.com` 对唯一已连接的开发店核对主域名、实时与缓存目录数量以及本地报告能否读取。此命令使用现有连接，只读 Shopify，不访问 Google，不输出凭证。数量一致仍需抽查单页内容。
 
-运行 `pnpm --filter web exec tsx scripts/bench-insights.ts` 在内存中生成两组合成数据，各执行五次并取中位数。本轮本机 5,000 条含大量重复网址的采样从 58 ms 降至 7 ms，10,000 篇文章与 280,000 条会话汇总行耗时 56 ms。结果不含数据库、网络或渲染时间，真实数据的重复率会影响表现。
+运行 `npm exec --workspace web -- tsx scripts/bench-insights.ts` 在内存中生成两组合成数据，各执行五次并取中位数。本轮本机 5,000 条含大量重复网址的采样从 58 ms 降至 7 ms，10,000 篇文章与 280,000 条会话汇总行耗时 56 ms。结果不含数据库、网络或渲染时间，真实数据的重复率会影响表现。
 
 真实验收时选择有已发布文章、真实访问和购买记录的同一家店。至少抽查一篇有成交和一篇无成交的文章，保留原平台的日期、时区、币种和筛选条件。比对正文链接、GA4 落地页报告、GSC 单页数据与匿名归因结果，最后检查切换店铺后的数据隔离。

@@ -6,6 +6,7 @@ import {
   appendFileSync,
   unlinkSync,
 } from "node:fs";
+import { parseEnv } from "node:util";
 import { randomBytes } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -17,8 +18,17 @@ const platform = "@embedded-postgres/" + process.platform + "-" + process.arch;
 const bin = dir + "/node_modules/" + platform + "/native/bin/";
 const secret = () => randomBytes(32).toString("hex");
 const action = process.argv[2] || "start";
-if (!["start", "stop", "status"].includes(action))
-  throw Error("Expected start, stop or status.");
+if (!["start", "stop", "status", "ensure"].includes(action))
+  throw Error("Expected start, stop, status or ensure.");
+// npm run dev can resume an existing local cluster, but never initialize one.
+if (action === "ensure") {
+  if (!existsSync(data + "/PG_VERSION") || !existsSync(envFile))
+    process.exit(0);
+  const url =
+    process.env.DATABASE_URL ??
+    parseEnv(readFileSync(envFile, "utf8")).DATABASE_URL;
+  if (URL.parse(url)?.host !== "127.0.0.1:55432") process.exit(0);
+}
 mkdirSync(dir, { recursive: true, mode: 0o700 });
 if (!existsSync(bin + "initdb")) {
   if (!existsSync(dir + "/package.json"))
@@ -76,7 +86,7 @@ if (!existsSync(data + "/PG_VERSION")) {
   )?.[1];
   if (!pwd)
     throw Error(
-      "Local init expects generated DATABASE_URL. For external PostgreSQL use pnpm db:migrate directly.",
+      "Local init expects generated DATABASE_URL. For external PostgreSQL use npm run db:migrate directly.",
     );
   const temp = dir + "/init-" + secret();
   writeFileSync(temp, pwd + "\n", { mode: 0o600, flag: "wx" });

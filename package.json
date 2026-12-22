@@ -2,22 +2,32 @@
   "name": "shopifygeo",
   "private": true,
   "version": "0.9.9",
-  "packageManager": "pnpm@12.3.4",
+  "packageManager": "npm@11.21.3",
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
-    "dev": "pnpm --filter web dev",
-    "build": "pnpm --filter web build",
-    "start": "pnpm --filter web start",
-    "check": "pnpm --filter web check",
-    "test": "pnpm --filter web test",
-    "test:browser": "pnpm --filter web test:browser",
+    "predev": "node scripts/local-db.mjs ensure",
+    "dev": "npm run dev --workspace web",
+    "build": "npm run build --workspace web",
+    "start": "npm run start --workspace web",
+    "check": "npm run check --workspace web",
+    "test": "node --test scripts/local-db.test.mjs && npm run test --workspace web",
+    "test:browser": "npm run test:browser --workspace web",
     "db:start": "node scripts/local-db.mjs start",
     "db:stop": "node scripts/local-db.mjs stop",
-    "db:generate": "pnpm --filter web exec prisma generate",
-    "db:migrate": "pnpm --filter web exec prisma migrate deploy",
-    "setup": "pnpm db:start && pnpm db:generate && pnpm db:migrate",
+    "db:generate": "npm exec --workspace web -- prisma generate",
+    "db:migrate": "npm exec --workspace web -- prisma migrate deploy",
+    "setup": "npm run db:start && npm run db:generate && npm run db:migrate",
     "shopify:check": "node scripts/shopify-check.mjs",
     "start:https": "node apps/web/scripts/https.mjs",
     "shopify:check:https": "node apps/web/scripts/https.mjs --check",
-    "test:https": "NODE_EXTRA_CA_CERTS=\"$PWD/.local/tls/localhost.crt\" SG_LOCAL_HTTPS=1 pnpm test:browser"
+    "test:https": "NODE_EXTRA_CA_CERTS=\"$PWD/.local/tls/localhost.crt\" SG_LOCAL_HTTPS=1 npm run test:browser"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true,
+    "fsevents": false
   }
 }

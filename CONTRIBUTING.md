@@ -16,19 +16,19 @@
 
 | 场景 | 操作 |
 | --- | --- |
-| 日常开发 | 在仓库根目录依次运行 `pnpm db:start` 和 `pnpm dev` |
-| 拉取了新依赖或迁移 | 重新运行 `pnpm install --frozen-lockfile` 和 `pnpm run setup` |
-| 预览生产构建 | 停止开发服务后运行 `pnpm build` 和 `pnpm start`。两种服务共用端口 3210 |
-| 本机 HTTPS 授权 | 按 [Shopify 接入指南](docs/SHOPIFY.md) 设置凭证与本机证书，启动数据库并构建后运行 `pnpm shopify:check:https` 和 `pnpm start:https`，访问 `https://localhost:3458` |
-| 停止服务 | 用 Ctrl+C 停止前端，运行 `pnpm db:stop` 关闭数据库，已有数据保留 |
+| 日常开发 | 在仓库根目录运行 `npm run dev`，已有的本机开发数据库会自动启动 |
+| 拉取了新依赖或迁移 | 重新运行 `npm ci` 和 `npm run setup` |
+| 预览生产构建 | 停止开发服务后运行 `npm run build` 和 `npm start`。两种服务共用端口 3210 |
+| 本机 HTTPS 授权 | 按 [Shopify 接入指南](docs/SHOPIFY.md) 设置凭证与本机证书，启动数据库并构建后运行 `npm run shopify:check:https` 和 `npm run start:https`，访问 `https://localhost:3458` |
+| 停止服务 | 用 Ctrl+C 停止前端，运行 `npm run db:stop` 关闭数据库，已有数据保留 |
 
 本地 PostgreSQL 监听 `127.0.0.1:55432`，数据目录为 `.local/postgres`。请分别备份数据库和密钥。项目目前用于本机开发，注册开放，尚未配置邮件验证、密码找回和生产备份。
 
-使用外部 PostgreSQL 时，按[环境变量模板](apps/web/.env.example) 准备独立的 `apps/web/.env.local`。确认连接到开发数据库，再运行 `pnpm db:generate` 与 `pnpm db:migrate`，跳过本地数据库脚本和 `pnpm run setup`。
+使用外部 PostgreSQL 时，按[环境变量模板](apps/web/.env.example) 准备独立的 `apps/web/.env.local`。确认连接到开发数据库，再运行 `npm run db:generate` 与 `npm run db:migrate`，跳过本地数据库脚本和 `npm run setup`。
 
 ## 修改与验证
 
-- 在独立分支完成一项改动。使用 pnpm 和严格 TypeScript，组件放在 `apps/web/components`，纯计算逻辑放在 `apps/web/lib`。新依赖固定版本并提交锁文件。
+- 在独立分支完成一项改动。使用 npm 和严格 TypeScript，组件放在 `apps/web/components`，纯计算逻辑放在 `apps/web/lib`。新依赖固定版本并提交锁文件。
 - 使用模拟数据或测试店铺。自动化测试不得发布文章或写入真实店铺。凭证仅在服务端读取。
 - 保持店铺之间、演示与正式数据之间的隔离。区分未接入、采样失败和真实零值。GSC 的 AI 搜索数据与主动采样分别统计。
 - 行为变化请补充回归测试。界面改动请检查键盘操作、窄窗口和中文长标题。多店铺改动请在一家创建任务，切换到另一家，再切回刷新，确认任务只出现在原店铺。
@@ -36,11 +36,11 @@
 行为改动提交前，在根目录启动本机数据库并运行以下检查。浏览器测试需要 Chrome。Playwright 会复用端口 3210 上的服务，建议先停止旧服务，让测试使用刚生成的构建。
 
 ```sh
-pnpm db:start
-pnpm check
-pnpm test
-pnpm build
-pnpm test:browser
+npm run db:start
+npm run check
+npm test
+npm run build
+npm run test:browser
 ```
 
 仅修改文档时，请检查 Markdown 链接、图片和命令是否与仓库一致，并运行 `git diff --check`。

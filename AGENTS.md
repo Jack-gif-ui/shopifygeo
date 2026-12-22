@@ -2,9 +2,9 @@
 
 优先阅读 README.md 和 docs/PROGRESS.md。此项目与 GEOFlow 独立，勿复制该项目源码或修改其部署。
 
-- 使用 pnpm workspace 和严格 TypeScript。React 组件放在 apps/web/components，纯计算放在 lib。凭证只在服务端读取。
+- 使用 npm workspaces 和严格 TypeScript。React 组件放在 apps/web/components，纯计算放在 lib。凭证只在服务端读取。
 - 不把演示与商家数据合计。未接入、采样失败和真实零值分别表达。GSC 的 AI 搜索维度和四个平台主动采样分开。
 - 开发默认使用模拟数据与测试店铺。不得在自动化测试中发布文章或写入真实商家数据。
-- 行为改变时增加回归测试，执行 pnpm check、pnpm test、pnpm build、pnpm test:browser。修改后更新 docs/PROGRESS.md。新依赖固定版本并纳入锁文件。
+- 行为改变时增加回归测试，执行 npm run check、npm test、npm run build、npm run test:browser。修改后更新 docs/PROGRESS.md。新依赖固定版本并纳入锁文件。
 - 前端测试覆盖键盘、窄屏和中文长标题。保持切换店铺的边界清晰。增加正式连接前必须实现租户授权。
 
