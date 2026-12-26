@@ -1,6 +1,3 @@
-.commerce .rs-hero {
-  background: var(--primary);
-}
 .commerce .rs-stats strong {
   font-size: clamp(20px, 2.6cqi, 30px);
   grid-column: 1/-1;

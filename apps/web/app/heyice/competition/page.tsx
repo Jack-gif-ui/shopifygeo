@@ -1,10 +1,11 @@
+import { Wordmark } from "@/components/Wordmark";
 import Insights from "@/components/Insights";
 export default function Page() {
   return (
     <main className="ice-shell">
       <div className="ice-top">
         <a className="ice-logo" href="/">
-          Shopify<span>GEO</span>
+          <Wordmark />
         </a>
         <a className="rs-link" href="/heyice/overview">
           HeyIce 经营总览

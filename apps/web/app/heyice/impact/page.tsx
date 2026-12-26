@@ -1,10 +1,11 @@
+import { Wordmark } from "@/components/Wordmark";
 import Impact from "@/components/Impact";
 export default function Page() {
   return (
     <main className="ice-shell">
       <div className="ice-top">
         <a href="/" className="ice-logo">
-          Shopify<span>GEO</span>
+          <Wordmark />
         </a>
         <span>效果复盘</span>
         <a className="rs-link" href="/heyice/audit">

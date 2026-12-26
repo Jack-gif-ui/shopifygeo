@@ -5,16 +5,16 @@
   --op-grey: var(--muted-foreground);
 }
 .ops-box {
-  padding: 18px 22px;
+  padding: var(--space-5) var(--panel-pad);
   border: 1px solid var(--stroke);
-  border-radius: 15px;
-  background: white;
+  border-radius: var(--radius);
+  background: var(--card);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .ice-shell > .ops-box {
-  margin-bottom: 16px;
+  margin-bottom: var(--grid-gap);
 }
 .ops-bar,
 .ops h2,
@@ -98,7 +98,7 @@
 .ops-evidence {
   padding: 12px 15px;
   margin: 7px 0 10px;
-  background: white;
+  background: var(--card);
   border: 1px solid var(--stroke);
   border-radius: 10px;
 }
@@ -130,7 +130,7 @@
 }
 .ops-metrics div {
   padding: 12px;
-  background: white;
+  background: var(--card);
   border: 1px solid var(--stroke);
   border-radius: 10px;
   display: grid;
@@ -158,7 +158,7 @@
 .ops [data-slot="select-trigger"] {
   width: min(265px, 100%);
   margin-top: 6px;
-  background: white;
+  background: var(--card);
 }
 .ops [role="alert"] {
   color: #b32d2d;

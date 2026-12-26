@@ -78,8 +78,8 @@ export function WorkspaceShell<Key extends string>(props: ShellProps<Key>) {
       className="bg-background text-foreground"
       style={
         {
-          "--sidebar-width": "13.5rem",
-          "--sidebar-width-icon": "3.5rem",
+          "--sidebar-width": "var(--rail-width)",
+          "--sidebar-width-icon": "var(--rail-collapsed)",
         } as React.CSSProperties
       }
     >
@@ -121,7 +121,7 @@ function Frame<Key extends string>({
         <SidebarHeader className="gap-3 px-3 pt-0 pb-2" data-ui="">
           <div
             className={cn(
-              "flex h-12 items-center",
+              "flex h-header items-center",
               compact ? "justify-center" : "px-2",
             )}
           >
@@ -210,7 +210,7 @@ function Frame<Key extends string>({
       <div className="min-w-0 flex-1 bg-background">
         <header
           data-ui=""
-          className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b bg-background px-5"
+          className="sticky top-0 z-20 flex h-header items-center gap-3 border-b bg-background px-5"
         >
           <SidebarTrigger
             aria-label={

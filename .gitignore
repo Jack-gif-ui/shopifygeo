@@ -13,3 +13,4 @@ next-env.d.ts
 .local/
 apps/web/generated/
 deploy/app.env
+design-artifacts/

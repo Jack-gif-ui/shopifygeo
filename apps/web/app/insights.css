@@ -18,9 +18,9 @@
 .ins-line {
   justify-content: space-between;
 }
-.ins h2 {
-  font-size: 21px;
-  font-weight: 680;
+.ins-head :is(h1, h2) {
+  font-size: var(--text-page);
+  font-weight: 600;
 }
 .ins h3 {
   font-size: 16px;

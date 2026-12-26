@@ -9,17 +9,17 @@
 }
 .real main {
   background: var(--background);
-  padding: 24px 32px 48px;
-  gap: 18px;
-  max-width: 1600px;
+  padding: var(--space-6) var(--page-x) var(--space-9);
+  gap: var(--grid-gap);
+  max-width: var(--data-width);
 }
 .real h1:not([data-ui] *) {
-  font-size: 21px;
+  font-size: var(--text-page);
   letter-spacing: -0.35px;
-  font-weight: 620;
+  font-weight: 600;
 }
 .real h2:not([data-ui] *) {
-  font-size: 15px;
+  font-size: var(--text-section);
   font-weight: 600;
 }
 .real .heading p {
@@ -50,7 +50,7 @@
     .rule-settings fieldset,
     .tr-kpis > div
   ) {
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   box-shadow: none;
   border-color: var(--stroke);
 }
@@ -66,11 +66,11 @@
     .group-btn,
     .rule-settings input[type="number"]
   ) {
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   box-shadow: none;
 }
 .real :is(.primary, .control) {
-  height: 33px;
+  height: var(--control-size);
   font-weight: 500;
   padding-inline: 12px;
   gap: 6px;
@@ -110,7 +110,7 @@
 }
 .real .ov {
   --sub: var(--legacy-muted);
-  gap: 14px;
+  gap: var(--grid-gap);
 }
 .real .ov-cards {
   gap: 1px;
@@ -140,9 +140,6 @@
   font-size: 13px;
   font-weight: 500;
 }
-.real .ov-kpi small {
-  top: 13px;
-}
 .real .ov-panel {
   padding: 16px 18px;
 }
@@ -150,7 +147,7 @@
   background: var(--primary);
 }
 .real .ov-columns {
-  gap: 14px;
+  gap: var(--grid-gap);
 }
 .real .ov-toolbar button {
   font-weight: 500;
@@ -171,9 +168,6 @@
   }
   .real .ov-kpi strong {
     font-size: 19px;
-  }
-  .real .ov-kpi small {
-    position: static;
   }
   .real .ov-panel {
     padding: 12px;
@@ -217,7 +211,7 @@
   box-shadow: inset 0 -2px var(--primary);
 }
 .real .connection-badges {
-  gap: 14px;
+  gap: var(--grid-gap);
 }
 .real .connection-badges .badge {
   border: 0;
@@ -231,7 +225,7 @@
 .real .ops-box {
   padding: 12px 16px;
   gap: 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 .real .ops-list details {
   background: var(--bg);
@@ -310,6 +304,6 @@
     .libcomparison,
     .preview-results .empty
   ) {
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   box-shadow: none;
 }

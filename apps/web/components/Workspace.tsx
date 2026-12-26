@@ -387,7 +387,7 @@ export default function Workspace({
           className={cn(
             "w-full min-w-0 focus:outline-none",
             tab === "sources" &&
-              "mx-auto flex max-w-[1440px] flex-col gap-5 px-8 pt-6 pb-12",
+              "mx-auto flex max-w-[1440px] flex-col gap-grid px-page pt-6 pb-12",
           )}
           ref={main}
           tabIndex={-1}
@@ -403,7 +403,7 @@ export default function Workspace({
                   <h1
                     id="settings-heading"
                     title={settings.name}
-                    className="truncate text-xl font-semibold tracking-tight"
+                    className="wrap-anywhere text-page font-semibold tracking-tight"
                   >
                     {settings.name}
                   </h1>

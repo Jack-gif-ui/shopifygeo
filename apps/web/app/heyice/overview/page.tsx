@@ -1,3 +1,4 @@
+import { Wordmark } from "@/components/Wordmark";
 import { Operations } from "@/components/Operations";
 import Overview from "@/components/StoreOverview";
 export default function Page() {
@@ -5,7 +6,7 @@ export default function Page() {
     <main className="ice-shell">
       <div className="ice-top">
         <a className="ice-logo" href="/">
-          Shopify<span>GEO</span>
+          <Wordmark />
         </a>
         <a className="rs-link" href="/heyice">
           HeyIce 内容中心

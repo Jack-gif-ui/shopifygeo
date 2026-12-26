@@ -1,7 +1,7 @@
 .ice-shell {
-  max-width: 1150px;
+  max-width: var(--example-width);
   margin: auto;
-  padding: 0 28px 60px;
+  padding: 0 var(--page-x) var(--space-9);
   gap: 0;
 }
 .ice-top,
@@ -21,8 +21,12 @@
   flex-wrap: wrap;
 }
 .ice-top {
-  padding: 22px 0;
-  font-size: 14px;
+  min-height: var(--header-size);
+  padding-block: var(--space-3);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--border);
+  gap: var(--space-5);
+  font-size: var(--text-body);
   color: var(--muted-foreground);
 }
 .ice-top > a:last-child,
@@ -32,15 +36,11 @@
   font-weight: 550;
 }
 .ice-logo {
-  font-size: 21px;
-  letter-spacing: -1px;
-  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
   color: var(--ink);
   border-right: 1px solid var(--input);
-  padding-right: 16px;
-}
-.ice-logo span {
-  color: var(--primary);
+  padding-right: var(--space-5);
 }
 .ice {
   display: grid;

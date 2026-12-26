@@ -483,7 +483,7 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
               className="min-w-0 overflow-x-auto pb-0.5"
             >
               <legend className="sr-only">筛选优化建议</legend>
-              <div className="flex min-w-max items-center gap-3">
+              <div className="sg-filters flex flex-wrap items-center gap-3">
                 <label className="sg-label">
                   来源
                   <FieldSelect

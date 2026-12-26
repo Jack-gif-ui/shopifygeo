@@ -39,6 +39,7 @@ export default function Insights({
   mode: "competition" | "value";
   onTask?: (t: Task) => void;
 }) {
+  const Heading = id ? "h2" : "h1";
   const demo = !id,
     value = mode === "value";
   const max = demo
@@ -116,7 +117,7 @@ export default function Insights({
     <section className="ins" aria-label={value ? "商业价值" : "引用竞争"}>
       <header className="ins-head">
         <div>
-          <h2>{value ? "内容商业价值" : "AI 引用竞争"}</h2>
+          <Heading>{value ? "内容商业价值" : "AI 引用竞争"}</Heading>
           <p>
             {demo ? "HeyIce · 模拟数据 · " : ""}
             {start} 至 {end} · {value ? "按报告日" : "按 UTC 采样日"}

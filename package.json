@@ -22,7 +22,11 @@
     "shopify:check": "node scripts/shopify-check.mjs",
     "start:https": "node apps/web/scripts/https.mjs",
     "shopify:check:https": "node apps/web/scripts/https.mjs --check",
-    "test:https": "NODE_EXTRA_CA_CERTS=\"$PWD/.local/tls/localhost.crt\" SG_LOCAL_HTTPS=1 npm run test:browser"
+    "test:https": "NODE_EXTRA_CA_CERTS=\"$PWD/.local/tls/localhost.crt\" SG_LOCAL_HTTPS=1 npm run test:browser",
+    "design:read": "node -e \"for(const file of ['DESIGN.md','.agents/skills/shopifygeo-design/SKILL.md','apps/web/app/tokens.css']) console.log(require('node:fs').readFileSync(file,'utf8'))\"",
+    "design:review": "node scripts/design-review.mjs",
+    "design:public": "playwright test --config apps/web/playwright.visual.config.ts",
+    "design:verify": "npm run check && npm run build && npm run design:review"
   },
   "allowScripts": {
     "@prisma/engines@7.10.1": true,

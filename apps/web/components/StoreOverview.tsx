@@ -300,13 +300,15 @@ export default function Overview({ id }: { id?: string }) {
                   onClick={() => choose(k)}
                   className="ov-kpi"
                 >
-                  <span>{metricNames[k]}</span>
+                  <span>
+                    {metricNames[k]}
+                    <small className={partial ? "ov-partial" : undefined}>
+                      {k === "clicks" ? "GSC" : "GA4"}
+                      {partial ? " · 数据不全" : ""}
+                    </small>
+                  </span>
                   <strong>{value(k, d.current[k], d)}</strong>
                   <Change metric={k} data={d} />
-                  <small className={partial ? "ov-partial" : undefined}>
-                    {k === "clicks" ? "GSC" : "GA4"}
-                    {partial ? " · 数据不全" : ""}
-                  </small>
                 </button>
               );
             })}

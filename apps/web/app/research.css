@@ -1,6 +1,6 @@
 .rs {
   display: grid;
-  gap: 16px;
+  gap: var(--grid-gap);
   grid-template-columns: minmax(0, 1fr);
   container-type: inline-size;
   overflow-wrap: anywhere;
@@ -32,8 +32,8 @@
 .rs h2,
 .rs legend,
 .rs-tools strong {
-  font-size: 17px;
-  font-weight: 680;
+  font-size: var(--text-section);
+  font-weight: 600;
   line-height: 1.45;
 }
 .rs h2 small {
@@ -53,30 +53,36 @@
 }
 .rs-hero {
   justify-content: space-between;
-  color: white;
-  background: var(--primary);
-  border-radius: 18px;
-  padding: 26px 32px;
+  color: var(--foreground);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border);
 }
 .rs-hero span {
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: var(--border);
-  font-weight: 700;
+  font-size: var(--text-caption);
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+  font-weight: 500;
 }
 .rs-hero h1 {
-  font-size: clamp(23px, 3.2cqi, 34px);
-  font-weight: 720;
-  margin: 6px 0;
+  font-size: var(--text-page);
+  font-weight: 600;
+  margin: var(--space-2) 0;
 }
-.rs-hero p {
-  color: var(--border);
+.rs-hero :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-size);
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-body);
+  font-weight: 500;
 }
-.rs-hero button {
-  color: white;
-  border: 1px solid var(--highlight);
-  border-radius: 9px;
-  padding: 8px 12px;
+.rs-hero :is(button, a):hover {
+  background: var(--muted);
 }
 .rs-tools {
   padding: 4px 0;
@@ -131,14 +137,14 @@
 .rs-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: var(--grid-gap);
 }
 .rs-stats > div,
 .rs section {
   border: 1px solid var(--border);
   background: var(--card);
-  border-radius: 15px;
-  padding: 20px 22px;
+  border-radius: var(--radius);
+  padding: var(--panel-pad);
 }
 .rs-stats > div {
   display: grid;
@@ -151,7 +157,7 @@
   grid-column: 1/-1;
 }
 .rs-stats strong {
-  font-size: 30px;
+  font-size: var(--metric-size);
   color: var(--foreground);
   line-height: 1.2;
 }
@@ -160,7 +166,7 @@
 }
 .rs section {
   display: grid;
-  gap: 14px;
+  gap: var(--grid-gap);
   grid-template-columns: minmax(0, 1fr);
   scroll-margin-top: 78px;
 }
@@ -220,13 +226,19 @@
   max-width: 230px;
   padding: 3px 0;
 }
+/* The shared 42px drill-down column cannot fit both outline and remove. */
+.rs-grid td:has(> .rs-trash) {
+  width: 7.5rem;
+  min-width: 7.5rem;
+  white-space: nowrap;
+}
 .rs-trash {
   padding: 8px;
   color: var(--muted-foreground);
   vertical-align: middle;
 }
 .rs-trash:hover {
-  color: #bb3153;
+  color: var(--destructive);
 }
 .rs-chip {
   border-radius: 8px;
@@ -293,7 +305,7 @@
     width: 100%;
   }
   .rs-tabs {
-    gap: 16px;
+    gap: var(--grid-gap);
   }
   .rs-tools label {
     gap: 4px;

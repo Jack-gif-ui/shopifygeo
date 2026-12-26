@@ -1,10 +1,11 @@
+import { Wordmark } from "@/components/Wordmark";
 import Studio from "@/components/Studio";
 export default function HeyIcePage() {
   return (
     <main className="ice-shell">
       <div className="ice-top">
         <a href="/" className="ice-logo">
-          Shopify<span>GEO</span>
+          <Wordmark />
         </a>
         <a className="rs-link" href="/heyice/overview">
           经营总览
