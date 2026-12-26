@@ -2,10 +2,6 @@
 
 项目由 [@Jack-gif-ui](https://github.com/Jack-gif-ui) 维护。感谢每一位复现问题、核对报表、补充文档和提交代码的贡献者。代码提交可在 [GitHub 贡献者记录](https://github.com/Jack-gif-ui/shopifygeo/graphs/contributors) 查看。
 
-## 桌面界面开发
-
-修改前运行 `npm run design:read`，查看[设计规范](DESIGN.md)与[项目 Skill](.agents/skills/shopifygeo-design/SKILL.md)。修改后在独立本机环境运行 `npm run design:verify`，使用 1440 × 960 的 Chrome 检查正式工作台和演示页。查看 `design-artifacts/results` 内截图，修复后重新运行。请勿提交测试账号数据或本机报告。
-
 ## 报告问题
 
 优先用 [README 中的 HeyIce 案例](README.md#用-heyice-试一次内容优化) 或测试店铺复现。在 [Issues](https://github.com/Jack-gif-ui/shopifygeo/issues) 写明发生问题的页面、复现步骤、预期结果和实际结果。
