@@ -4,9 +4,9 @@
 
 ## 已部署的 ShopifyGEO 日常更新
 
-`main` 用于开发，`production` 只指向通过验收、准备上线的提交。两条分支共用代码。推送 `main` 不会更新线上站点。本机 `npm run dev` 默认保留演示。Lightsail 的 Docker 构建固定设置 `NEXT_PUBLIC_SG_DISABLE_DEMO=1`，同时从构建上下文排除 `/demo` 和 `/heyice` 路由目录。只修改容器运行时的环境变量不会重新生成前端资源。
+开发使用 `main`，生产使用 `production`。生产分支已移除演示页面和模拟操作。测试样本仅在 `apps/web/tests/fixtures` 内使用，Docker 构建排除整个测试目录。
 
-1. 开发机上确认 `main` 的版本已通过验收，再执行 `git push origin main:production`。如果被拒绝，先检查分支差异，不要强推。
+1. 要发布新功能，在开发机上执行 `git fetch origin && git switch production && git merge --ff-only origin/production`，再用 `git cherry-pick <已验收的提交号>` 逐个引入业务改动。核对差异，在独立测试库上运行 `npm run check && npm test && npm run build && npm run test:browser`。通过后执行 `git push origin production`，再用 `git switch main` 回到开发分支。不要用 `main` 覆盖生产分支。
 2. 在 Lightsail 上执行以下单行命令。它只适用于没有数据库迁移和基础设施改动的 Web 更新。已有服务复用 `deploy/.env`、`deploy/app.env` 和原数据卷。首次替换命令不适用于日常更新。
 
 ```sh
@@ -37,6 +37,20 @@ sudo bash /opt/shopifygeo/deploy/lightsail.sh status
 sudo bash /opt/shopifygeo/deploy/lightsail.sh start
 sudo bash /opt/shopifygeo/deploy/lightsail.sh account
 ```
+
+## 为新商家开通工作台
+
+可直接把[商家接入指南](../docs/merchant/README.md)发给客户。以下步骤由服务方完成。
+
+1. **先确认店铺能安装应用。** 收集客户的工作台邮箱、原始 `myshopify.com` 域名和官网地址。在 Shopify Dev Dashboard 核对生产应用的分发范围。根据 [Shopify 分发规则](https://shopify.dev/docs/apps/launch/distribution)，自定义分发通常覆盖单店或同一 Plus 组织的多家店。面向多家互不关联的商家，需按公开分发要求完成审核。当前服务共用一组 Shopify 应用凭证，新增账号不会扩大安装范围。不要用新客户的密钥覆盖现有配置。
+2. **核对授权配置。** 按下方「连接店铺」核对生产域名、回调和权限。默认只读。客户要接 Google 时，按需启用 Search Console API、Google Analytics Admin API 和 Google Analytics Data API。若 Google OAuth 仍为 [Testing](https://support.google.com/cloud/answer/15549945?hl=en)，请确认实际授权的 Google 账号已列为测试用户，正式交付前检查发布状态及验证要求。
+3. **创建独立账号。** 已部署的 Lightsail 实例上执行下方命令并按提示输入客户邮箱和独立密码（12–128 个字符）。无需重新部署，也无需开放公开注册。
+
+   ```sh
+   sudo bash /opt/shopifygeo/deploy/lightsail.sh account
+   ```
+
+4. **交付并验收。** 通过私密渠道交付工作台网址和登录信息。请客户在自己的工作台账号下自行添加店铺、授权并同步，确认一件商品的标题和网址。选接 Google 的客户再核对一段 7 天报表。不要在管理员个人工作区代建客户店铺，店铺数据归创建它的工作台账号。
 
 ## 连接店铺
 
