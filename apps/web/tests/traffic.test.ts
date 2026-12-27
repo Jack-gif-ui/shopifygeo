@@ -74,10 +74,31 @@ test("Google authorization, scoped daily refresh, partial failure, CSV fallback 
         domain: userId + ".myshopify.com",
         name: "TEST",
         storefront,
-        connectedAt: new Date(),
       },
     });
     const where = { id, userId };
+    for (const source of ["gsc", "ga"] as const) {
+      await assert.rejects(startGoogle(id, userId, sid, source));
+    }
+    await db.shop.update({ where, data: { connectedAt: new Date() } });
+    for (const source of ["gsc", "ga"] as const) {
+      const params = new URL(await startGoogle(id, userId, sid, source))
+        .searchParams;
+      assert.equal(
+        new URL(params.get("redirect_uri")!).pathname,
+        "/api/google/callback",
+      );
+      assert.equal(params.get("access_type"), "offline");
+      const scopes = params.get("scope")!.split(" ");
+      assert.equal(
+        scopes.includes("https://www.googleapis.com/auth/webmasters.readonly"),
+        source === "gsc",
+      );
+      assert.equal(
+        scopes.includes("https://www.googleapis.com/auth/analytics.readonly"),
+        source === "ga",
+      );
+    }
     let fail = false,
       called = 0;
     const consent = new URL(await startGoogle(id, userId, sid, "both"));

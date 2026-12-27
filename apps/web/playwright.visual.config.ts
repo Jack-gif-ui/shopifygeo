@@ -14,7 +14,9 @@ if (database) {
   ) {
     throw new Error("仅允许本机临时视觉测试库");
   }
+  process.env.DATABASE_URL = database;
 }
+process.env.BETTER_AUTH_SECRET ||= randomBytes(32).toString("hex");
 
 export default defineConfig({
   testDir: "./visual",
@@ -34,9 +36,10 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       BETTER_AUTH_URL: baseURL,
-      BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
+      BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
       DATABASE_URL: database || "postgresql://127.0.0.1:1/unavailable",
-      SG_DISABLE_SIGNUP: database ? "0" : "1",
+      GOOGLE_LOGIN_CLIENT_ID: "qa.apps.googleusercontent.com",
+      GOOGLE_LOGIN_CLIENT_SECRET: "local-fake-google",
       GOOGLE_CLIENT_ID: "",
       GOOGLE_CLIENT_SECRET: "",
       AI_MONITOR_SHOPS: "",

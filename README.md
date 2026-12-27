@@ -1,6 +1,6 @@
 # ShopifyGEO
 
-**Shopify 商家第一次使用？** [查看商家接入指南](docs/merchant/README.md)，准备账号、授权店铺并完成第一次同步。已开通的商家无需在本地安装项目。
+**[商家接入指南](docs/merchant/README.md)** · 用 Google 账号登录，首次自动注册。一个账号可管理多家 Shopify 店铺。每家店授权 Shopify 后，再按需连接 GSC 或 GA4。使用在线工作台无需本地安装。
 
 面向 Shopify 独立站运营和内容团队的中文 SEO 与生成式引擎优化（GEO）工作台。
 
@@ -24,7 +24,7 @@ npm run dev
 
 日常开发只需在仓库根目录运行 `npm run dev`。该命令会启动已经初始化的本机数据库。使用外部数据库时请按[贡献指南](CONTRIBUTING.md#准备开发环境)配置。用 Ctrl+C 停止前端，`npm run db:stop` 可单独关闭本机数据库。
 
-在首页注册本地工作台账号，密码至少 10 个字符。账号、店铺和任务保存在本机数据库。
+在 `apps/web/.env.local` 配置 [Google 登录](deploy/README.md#google-登录与旧账号)，登记 `http://127.0.0.1:3210/api/auth/callback/google`，重启后点「使用 Google 账号继续」。账号、店铺和任务保存在本机数据库。
 
 ## 服务器部署
 

@@ -1,6 +1,8 @@
 # 0.6 接口
 
-Better Auth 处理 /api/auth/* 下的邮箱注册、登录、退出与会话。店铺 POST 接口同时检查 Origin、登录会话和当前用户的店铺归属。来源错误返回 403，未登录返回 401，无权访问的店铺返回 404。
+工作台仅接受 Google 登录。向 `POST /api/auth/sign-in/social` 发送 `{"provider":"google"}`，由 `GET /api/auth/callback/google` 完成身份验证和首次注册，`POST /api/auth/sign-out` 退出。密码注册和登录路由均返回 404。登录不申请报表权限。店铺完成 Shopify 授权后，用户可单独发起 GSC 或 GA4 只读授权，回调为 `/api/google/callback`。
+
+店铺 POST 接口同时检查 Origin、登录会话和当前用户的店铺归属。来源错误返回 403，未登录返回 401，无权访问的店铺返回 404。
 
 | 请求 | 参数与行为 |
 |---|---|

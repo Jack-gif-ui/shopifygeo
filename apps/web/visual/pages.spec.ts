@@ -1,3 +1,4 @@
+import { googleSession } from "../tests/google-session";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
@@ -109,14 +110,11 @@ test("login", async ({ page }, info) => {
 });
 
 if (process.env.SG_VISUAL_DATABASE_URL) {
-  test("workspace", async ({ page }, info) => {
+  test("workspace", async ({ page, baseURL }, info) => {
     const email = randomUUID() + "@example.test";
     await page.goto("/");
-    await page.getByText("创建账号").click();
-    await page.getByLabel("显示名称").fill("视觉验收");
-    await page.getByLabel("邮箱地址").fill(email);
-    await page.locator("#password").fill(randomUUID());
-    await page.getByText("注册并登录").click();
+    await googleSession(page.context(), email, baseURL!);
+    await page.goto("/");
     await expect(page.getByText("开始添加")).toBeVisible();
     await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: "开始添加" }).click();

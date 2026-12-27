@@ -1,3 +1,4 @@
+import { googleSession } from "./google-session";
 import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { config } from "dotenv";
@@ -32,8 +33,7 @@ test("registration, store isolation, session and draft lifecycle", async ({
 }) => {
   const id = randomUUID(),
     email = id + "@example.test",
-    otherEmail = "other-" + email,
-    password = randomUUID();
+    otherEmail = "other-" + email;
   const base = baseURL!;
   const other = await browser.newContext({ baseURL: base });
   const db = new Client({ connectionString: process.env.DATABASE_URL });
@@ -47,11 +47,38 @@ test("registration, store isolation, session and draft lifecycle", async ({
     await expect(
       page.getByRole("heading", { name: "登录工作台" }),
     ).toBeVisible();
-    await page.getByText("创建账号").click();
-    await page.getByLabel("显示名称").fill("My Studio");
-    await page.getByLabel("邮箱地址").fill(email);
-    await page.locator("#password").fill(password);
-    await page.getByText("注册并登录").click();
+    const google = page.getByRole("button", { name: "使用 Google 账号继续" });
+    await expect(google).toBeEnabled();
+    await expect(
+      page.locator("input[type=email],input[type=password]"),
+    ).toHaveCount(0);
+    for (const path of [
+      "sign-up/email",
+      "sign-in/email",
+      "request-password-reset",
+      "link-social",
+    ]) {
+      const response = await page.request.post("/api/auth/" + path, {
+        headers: { Origin: base },
+        data: { email },
+      });
+      expect(response.status()).toBe(404);
+    }
+    await page.route("https://accounts.google.com/**", (route) =>
+      route.fulfill({ body: "Google" }),
+    );
+    await google.click();
+    await page.waitForURL("https://accounts.google.com/**");
+    await page.unroute("https://accounts.google.com/**");
+    const params = new URL(page.url()).searchParams;
+    expect(params.get("scope")?.split(" ").sort()).toEqual([
+      "email",
+      "openid",
+      "profile",
+    ]);
+    expect(params.get("redirect_uri")).toBe(base + "/api/auth/callback/google");
+    await googleSession(page.context(), email, base);
+    await page.goto("/");
     await expect(page.getByText("开始添加")).toBeVisible();
     async function add(name: string, domain: string) {
       await page.getByRole("button", { name: "添加店铺", exact: true }).click();
@@ -103,8 +130,7 @@ test("registration, store isolation, session and draft lifecycle", async ({
       name: "按 Shopify 授权状态筛选",
     });
     const authorized = filters.getByRole("button", { name: /已授权/ });
-    await authorized.focus();
-    await page.keyboard.press("Enter");
+    await authorized.press("Enter");
     await expect(authorized).toHaveAttribute("aria-pressed", "true");
     await expect(page).toHaveURL(/shopify=connected#stores$/);
     await page.reload();
@@ -241,12 +267,7 @@ test("registration, store isolation, session and draft lifecycle", async ({
         await post("/api/shops", { action: "rename", id: first, name: "Other" })
       ).status(),
     ).toBe(401);
-    const created = await post("/api/auth/sign-up/email", {
-      email: otherEmail,
-      password,
-      name: "Another Studio",
-    });
-    expect(created.ok()).toBe(true);
+    await googleSession(other, otherEmail, base);
     expect(
       (
         await post("/api/shops", { action: "rename", id: first, name: "Other" })
@@ -375,10 +396,9 @@ test("registration, store isolation, session and draft lifecycle", async ({
     expect(await otherPage.content()).not.toContain("Hidden draft");
     await page.getByRole("button", { name: "账号菜单" }).click();
     await page.getByRole("menuitem", { name: "退出", exact: true }).click();
-    await expect(page.locator("#password")).toBeVisible();
-    await page.getByLabel("邮箱地址").fill(email);
-    await page.locator("#password").fill(password);
-    await page.getByRole("button", { name: "登录", exact: true }).click();
+    await expect(google).toBeVisible();
+    await googleSession(page.context(), email, base);
+    await page.goto("/");
     await expect(page.locator(".shopname")).toContainText("Summer AU");
     await page.goto("/");
     await expect(page.locator(".ov")).toContainText("请先连接 Shopify 店铺");
@@ -388,6 +408,15 @@ test("registration, store isolation, session and draft lifecycle", async ({
     );
     await page.locator(".ov").getByText("管理连接").click();
     await expect(page).toHaveURL(/#sources$/);
+    // Both stores belong to the same ordinary account, even after signing in again.
+    await page.getByRole("button", { name: "切换店铺" }).click();
+    const switcher = page.getByRole("dialog");
+    await expect(switcher.getByRole("link")).toHaveCount(2);
+    await switcher.getByRole("link", { name: /Canada/ }).click();
+    await expect(page.locator(".shopname")).toContainText("Canada");
+    await page.getByRole("button", { name: "切换店铺" }).click();
+    await switcher.getByRole("link", { name: /Summer AU/ }).click();
+    await expect(page.locator(".shopname")).toContainText("Summer AU");
     await rail.getByText("店铺管理").click();
     await page.getByLabel("移除 Canada").click();
     await page.locator("#confirm").fill("sg-demo-ca.myshopify.com");
@@ -399,6 +428,46 @@ test("registration, store isolation, session and draft lifecycle", async ({
     await db.query('DELETE FROM "User" WHERE email = ANY($1::text[])', [
       [email, otherEmail],
     ]);
+    await db.end();
+  }
+});
+
+test("Google identity verification and controlled legacy account linking", async ({
+  page,
+  baseURL,
+}) => {
+  const email = randomUUID() + "@example.test",
+    id = randomUUID();
+  const db = new Client({ connectionString: process.env.DATABASE_URL });
+  await db.connect();
+  try {
+    await googleSession(page.context(), email, baseURL!, "unverified");
+    expect(
+      (await db.query('SELECT id FROM "User" WHERE email=$1', [email]))
+        .rowCount,
+    ).toBe(0);
+    await db.query(
+      'INSERT INTO "User" (id,name,email,"updatedAt") VALUES ($1,$2,$3,NOW())',
+      [id, "Old", email],
+    );
+    await db.query(
+      'INSERT INTO "Account" (id,"userId","providerId","accountId","updatedAt") VALUES ($1,$2,$3,$2,NOW())',
+      [randomUUID(), id, "credential"],
+    );
+    await googleSession(page.context(), email, baseURL!, "legacy");
+    await db.query('UPDATE "User" SET "emailVerified"=true WHERE id=$1', [id]);
+    await googleSession(page.context(), email, baseURL!);
+    await googleSession(page.context(), email, baseURL!, "different");
+    expect(
+      (
+        await db.query(
+          'SELECT "userId" FROM "Account" WHERE "providerId"=$1 AND "userId"=$2',
+          ["google", id],
+        )
+      ).rows,
+    ).toEqual([{ userId: id }]);
+  } finally {
+    await db.query('DELETE FROM "User" WHERE email=$1', [email]);
     await db.end();
   }
 });
