@@ -1,34 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseGsc } from "../lib/csv";
-import { report, dates, ratio } from "../lib/metrics";
+import { ratio } from "../lib/metrics";
 import { readCatalog, shopEndpoint } from "../lib/shopify";
 import { POST } from "../app/api/shopify/route";
-test("URLs, days and platforms reconcile", () => {
-  for (const n of dates) {
-    const { period, rows, total, sources } = report(n);
-    assert.equal(period.length, n);
-    assert.equal(report(n, n).period.length, n);
-    assert.ok(report(n, n).period.at(-1)!.date < period[0].date);
-    assert.equal(
-      sources.reduce((a, b) => a + b),
-      total.cites,
-    );
-    assert.equal(
-      rows.reduce((sum, r) => sum + r.clicks, 0),
-      total.clicks,
-    );
-    for (const day of period)
-      for (const row of day.rows) {
-        assert.ok(
-          row.aiClicks <= row.clicks && row.aiImpressions <= row.impressions,
-        );
-        assert.equal(
-          row.cites,
-          row.sources.reduce((a, b) => a + b),
-        );
-      }
-  }
+test("ratios distinguish missing baseline from a measured value", () => {
+  assert.equal(ratio(1, 2), "50.00%");
   assert.equal(ratio(1, 0), "—");
 });
 test("accepts English + Chinese, rejects duplicates, bad data, non-web links", () => {

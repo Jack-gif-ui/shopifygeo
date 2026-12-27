@@ -12,7 +12,7 @@ import {
   valueBoard,
 } from "../lib/value";
 import { compare } from "../lib/competition";
-import { demoValue } from "../lib/insights-demo";
+import { valueFixture } from "./fixtures/insights";
 import { recent, period } from "../lib/traffic";
 config({ path: ".env.local", quiet: true });
 const origin = "https://heyice.example",
@@ -190,7 +190,7 @@ test("Income never adds paths to landing revenue, mix of currencies or missing r
   );
   assert.equal(valueBoard(origin, items, [], 7, [], null).rows[0].clicks, null);
   assert.deepEqual(
-    demoValue(28).rows.map((x) => tier(x, 100, 1)),
+    valueFixture(28).rows.map((x) => tier(x, 100, 1)),
     [0, 1, 2, 3],
   );
 });

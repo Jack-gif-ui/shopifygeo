@@ -1,5 +1,4 @@
 "use client";
-import { demosEnabled } from "@/lib/demos";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
@@ -17,28 +16,24 @@ import {
 import { FieldSelect } from "./FieldSelect";
 import { markets, type Market } from "@/lib/monitor";
 import { download } from "@/lib/csv";
-import { demoResearch } from "@/lib/research-demo";
 import {
   breakdown,
   resultKind,
   clean,
   compare,
-  domainsAfter,
   draftSeed,
   hostOf,
   intent,
-  manual,
   matches,
   movement,
-  newTerm,
   place,
   seedKey,
   type ResearchData,
   type Term,
   type Snap,
 } from "@/lib/research";
-const names = { demo: "模拟", manual: "手动", google: "SerpApi" };
-const sandbox = "shopifygeo.heyice.research.v07";
+const names = { manual: "手动", google: "SerpApi" };
+
 const day = (s: Snap) => s.at.slice(0, 19).replace("T", " ") + " UTC";
 function Grid({
   name,
@@ -80,49 +75,7 @@ async function call(
   if (!res.ok) throw Error(result.error || "请重新登录工作台。");
   return result;
 }
-function demoChange(
-  d: ResearchData,
-  action: string,
-  p: Record<string, string>,
-) {
-  const data = { ...d };
-  let current = "";
-  if (action === "add") {
-    current = crypto.randomUUID();
-    const t = newTerm(p.keyword, p.market, p.device, d.terms);
-    data.terms = [{ ...t, id: current, history: [] }, ...d.terms];
-  } else if (action === "drop")
-    data.terms = d.terms.filter((t) => t.id !== p.termId);
-  else if (action === "import") {
-    current = p.termId;
-    const snap: Snap = {
-      ...manual(p.csv),
-      source: "manual",
-      at: new Date().toISOString(),
-    };
-    data.terms = d.terms.map((t) =>
-      t.id !== current
-        ? t
-        : {
-            ...t,
-            history: [
-              snap,
-              ...t.history.filter((s) => s.source === "manual").slice(0, 5),
-              ...t.history.filter((s) => s.source === "demo"),
-            ],
-          },
-    );
-  } else if (action === "follow" || action === "unfollow")
-    data.domains = domainsAfter(
-      d.host,
-      d.domains,
-      p.domain,
-      action === "unfollow",
-    );
-  localStorage.setItem(sandbox, JSON.stringify(data));
-  return { data, current };
-}
-export default function Research({ id }: { id?: string }) {
+export default function Research({ id }: { id: string }) {
   const ask = useConfirm();
   const [data, set] = useState<ResearchData>(),
     [note, say] = useState(""),
@@ -142,13 +95,8 @@ export default function Research({ id }: { id?: string }) {
     let live = true;
     (async () => {
       try {
-        if (id) {
-          const result = await call(id, "read");
-          if (live) set(result.data);
-        } else {
-          const saved = localStorage.getItem(sandbox);
-          set(saved ? JSON.parse(saved) : demoResearch());
-        }
+        const result = await call(id, "read");
+        if (live) set(result.data);
       } catch {
         if (live) say("无法读取搜索研究，请刷新重试。");
       }
@@ -205,9 +153,10 @@ export default function Research({ id }: { id?: string }) {
     wait(true);
     say("");
     try {
-      const { data, current: next } = id
-        ? await call(id, action, { ...params, confirm: action === "sample" })
-        : demoChange(d, action, params);
+      const { data, current: next } = await call(id, action, {
+        ...params,
+        confirm: action === "sample",
+      });
       set(data);
       if (next) {
         pick(next);
@@ -232,7 +181,7 @@ export default function Research({ id }: { id?: string }) {
       }
     } catch (e) {
       say(e instanceof Error ? e.message : "操作失败，请重试。");
-      if (id && action === "sample")
+      if (action === "sample")
         try {
           set((await call(id, "read")).data);
         } catch {}
@@ -246,14 +195,13 @@ export default function Research({ id }: { id?: string }) {
   function write(t: Term) {
     try {
       sessionStorage.setItem(seedKey(id), JSON.stringify(draftSeed(t)));
-      if (id) location.hash = "studio";
-      else location.assign("/heyice#studio");
+      location.hash = "studio";
     } catch {
       say("浏览器存储不可用，请允许本网站使用会话存储。");
     }
   }
   function exportWords() {
-    download((id ? "research" : "heyice-demo") + "-" + market + "-" + device, [
+    download("research-" + market + "-" + device, [
       [
         "关键词",
         "市场",
@@ -294,35 +242,6 @@ export default function Research({ id }: { id?: string }) {
   }
   return (
     <div className="rs">
-      {!id && (
-        <header className="rs-hero">
-          <div>
-            <span>HEYICE　 /　 SEARCH RESEARCH</span>
-            <h1>嘻哈首饰搜索研究</h1>
-            <p>排名、查询数据与竞品均为模拟示例。更改仅存在此浏览器。</p>
-          </div>
-          <button
-            disabled={busy}
-            onClick={async () => {
-              if (
-                await ask(
-                  "重置本浏览器中的搜索研究示例？已保存的文章不受影响。",
-                )
-              ) {
-                localStorage.removeItem(sandbox);
-                set(demoResearch());
-                region("us");
-                platform("desktop");
-                type("");
-                enter("");
-                reset();
-              }
-            }}
-          >
-            重置案例
-          </button>
-        </header>
-      )}
       <div className="rs-flex rs-tools">
         <div>
           <strong>{d.host}</strong>
@@ -359,16 +278,6 @@ export default function Research({ id }: { id?: string }) {
             }}
           />
         </label>
-        {demosEnabled && id && (
-          <a
-            className="rs-link"
-            href="/heyice/research"
-            target="_blank"
-            rel="noreferrer"
-          >
-            HeyIce 示例 ↗
-          </a>
-        )}
       </div>
       <div className="rs-stats">
         {[
@@ -768,23 +677,21 @@ export default function Research({ id }: { id?: string }) {
                   ])}
                 />
               )}
-              {id && (
-                <button
-                  className="rs-btn"
-                  disabled={busy || !d.remaining}
-                  onClick={async () => {
-                    if (
-                      await ask(
-                        "将关键词和市场、设备发送至 SerpApi 查询一次，可能产生费用。继续吗？",
-                      )
+              <button
+                className="rs-btn"
+                disabled={busy || !d.remaining}
+                onClick={async () => {
+                  if (
+                    await ask(
+                      "将关键词和市场、设备发送至 SerpApi 查询一次，可能产生费用。继续吗？",
                     )
-                      run("sample", { termId: current.id });
-                  }}
-                >
-                  <Search size={15} />
-                  {busy ? "处理中…" : "查询 Google"}
-                </button>
-              )}
+                  )
+                    run("sample", { termId: current.id });
+                }}
+              >
+                <Search size={15} />
+                {busy ? "处理中…" : "查询 Google"}
+              </button>
             </div>
             <details key={current.id}>
               <summary>手动录入排名 CSV</summary>
@@ -852,18 +759,14 @@ export default function Research({ id }: { id?: string }) {
                           {host} · {resultKind(r.url)}
                           {own ? " · 本店" : follow ? " · 竞品" : ""}
                         </small>
-                        {snap.source === "demo" ? (
-                          <b>{r.title}</b>
-                        ) : (
-                          <a
-                            className="rs-link"
-                            href={r.url}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {r.title} <ArrowUpRight size={14} />
-                          </a>
-                        )}
+                        <a
+                          className="rs-link"
+                          href={r.url}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {r.title} <ArrowUpRight size={14} />
+                        </a>
                         {r.snippet && <p>{r.snippet}</p>}
                       </div>
                       {!own && !follow && (

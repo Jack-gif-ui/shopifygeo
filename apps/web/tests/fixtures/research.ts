@@ -1,7 +1,12 @@
-import { heyice } from "./heyice";
-import { hostOf, type ResearchData, type Snap, type Term } from "./research";
-export function demoResearch(): ResearchData {
-  const { products, ideas, domain } = heyice();
+import { catalogFixture } from "./catalog";
+import {
+  hostOf,
+  type ResearchData,
+  type Snap,
+  type Term,
+} from "../../lib/research";
+export function researchFixture(): ResearchData {
+  const { products, ideas, domain } = catalogFixture();
   const host = hostOf(domain),
     domains = ["vaultlinks.example", "iceclub.example"];
   const sites = [
@@ -65,7 +70,7 @@ export function demoResearch(): ResearchData {
       ];
       return {
         at: "2026-12-" + day + "T09:30:00.000Z",
-        source: "demo",
+        source: "google",
         questions: [q1, q2],
         related: [a, b],
         rows: list.slice(0, 10).map((site, j) => ({
@@ -94,7 +99,7 @@ export function demoResearch(): ResearchData {
       };
     };
     return {
-      id: "demo-" + i,
+      id: "term-" + i,
       keyword: topic.toLowerCase(),
       market: "us",
       device: "desktop",

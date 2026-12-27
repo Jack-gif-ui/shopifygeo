@@ -15,7 +15,7 @@ export type Payload = {
 };
 export type Snap = Payload & {
   at: string;
-  source: "manual" | "google" | "demo";
+  source: "manual" | "google";
 };
 export type Term = {
   id: string;
@@ -236,5 +236,4 @@ export function draftSeed(t: Term) {
     ].join("\n"),
   };
 }
-export const seedKey = (id?: string) =>
-  "shopifygeo.research.v07." + (id || "heyice");
+export const seedKey = (id: string) => "shopifygeo.research.v07." + id;

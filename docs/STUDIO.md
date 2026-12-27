@@ -1,12 +1,6 @@
-# 内容中心与 HeyIce 案例
+# 内容中心
 
-## 先体验
-
-打开 [HeyIce 嘻哈首饰工作室](https://localhost:3458/heyice)，无需登录。选择「打开对比指南」，核对商品链接，试着加入未提供依据的 solid gold 表述查看拦截提示。删除这段文字，保存草稿、提交审核、确认通过，最后点击「模拟创建 Shopify 草稿」。文章管理显示模拟交付记录。
-
-案例使用公开的 [12mm 古巴链](https://www.heyice.com/products/12mm-iced-out-cuban-link-chain)、[3mm 网球链](https://www.heyice.com/products/3mm-iced-out-tennis-chain)和[定制字母吊坠](https://www.heyice.com/products/custom-initial-letter-name-pendant)。三个英文选题及文案为编辑示例，品牌规则为本地设定。没有导入销售或搜索数据。不要根据案例判断现价、库存、材质或配送时效。示例草稿只保存在当前浏览器及当前来源的 localStorage 中，不会传至工作台账号。共享浏览器不要在此填写保密资料。
-
-## 真实店铺
+## 使用店铺数据
 
 进入[内容中心](https://localhost:3458/#studio)，先在品牌知识库填写英文署名、目标市场、品牌口吻及禁止使用的宣传承诺。核对本店目录，只有当前主域名下有 HTTPS 链接的在线商品可加入稿件。店铺目录数据未实时更新，请在写稿前同步。
 

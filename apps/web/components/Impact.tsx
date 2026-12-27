@@ -1,5 +1,4 @@
 "use client";
-import { demosEnabled } from "@/lib/demos";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useConfirm } from "./Confirmation";
@@ -9,7 +8,6 @@ import { Plot } from "./Charts";
 import { useState, useEffect, type ReactNode } from "react";
 import { Download, Plus, SquarePen, ExternalLink } from "lucide-react";
 import { download } from "@/lib/csv";
-import { example } from "@/lib/impact-demo";
 import {
   delta,
   events,
@@ -33,7 +31,7 @@ type Data = {
   eventId?: string;
   report: Comparison | null;
 };
-type Props = { id?: string; onTask?: (task: Task) => void };
+type Props = { id: string; onTask: (task: Task) => void };
 async function fetchImpact(id: string, b: object): Promise<Data> {
   const res = await fetch("/api/impact", {
     method: "POST",
@@ -52,9 +50,9 @@ const trendKeys = [
   ["sessions", "落地会话"],
   ["aiSessions", "AI 来源会话"],
 ] as const;
-function exportReport(a: Article, r: Comparison, demo: boolean) {
+function exportReport(a: Article, r: Comparison) {
   const [first, last] = group(r);
-  download((demo ? "heyice-demo-" : "impact-") + r.event.day, [
+  download("impact-" + r.event.day, [
     ["文章", a.title],
     ["网址", a.url],
     ["事件", r.event.day, r.event.note],
@@ -255,13 +253,12 @@ function Proof({ s, name }: { s: Stats; name: string }) {
 function Report({
   r,
   a,
-  demo,
   onTask,
 }: {
   r: Comparison;
   a: Article;
-  demo: boolean;
-  onTask?: Props["onTask"];
+
+  onTask: Props["onTask"];
 }) {
   const names = group(r),
     periods = [r.before, r.after];
@@ -295,41 +292,39 @@ function Report({
           <p>{suggestion(r)}</p>
         </div>
         <div className="rs-flex">
-          <button className="rs-btn" onClick={() => exportReport(a, r, demo)}>
+          <button className="rs-btn" onClick={() => exportReport(a, r)}>
             <Download size={16} />
             导出复盘
           </button>
-          {onTask && (
-            <Button
-              className="primary"
-              onClick={() =>
-                onTask({
-                  ...createDraft(),
-                  title: ("复盘 " + a.title).slice(0, 200),
-                  url: a.url,
-                  body: [
-                    r.event.day + " " + r.event.note,
-                    ...periods.map(
-                      (s, i) =>
-                        names[i] +
-                        " " +
-                        range(s) +
-                        " · 搜索点击 " +
-                        format(s, "clicks") +
-                        " · 可识别 AI 会话 " +
-                        format(s, "aiSessions") +
-                        " · 购买收入 " +
-                        format(s, "revenue"),
-                    ),
-                    suggestion(r),
-                  ].join("\n"),
-                })
-              }
-            >
-              <SquarePen size={16} />
-              创建优化任务
-            </Button>
-          )}
+          <Button
+            className="primary"
+            onClick={() =>
+              onTask({
+                ...createDraft(),
+                title: ("复盘 " + a.title).slice(0, 200),
+                url: a.url,
+                body: [
+                  r.event.day + " " + r.event.note,
+                  ...periods.map(
+                    (s, i) =>
+                      names[i] +
+                      " " +
+                      range(s) +
+                      " · 搜索点击 " +
+                      format(s, "clicks") +
+                      " · 可识别 AI 会话 " +
+                      format(s, "aiSessions") +
+                      " · 购买收入 " +
+                      format(s, "revenue"),
+                  ),
+                  suggestion(r),
+                ].join("\n"),
+              })
+            }
+          >
+            <SquarePen size={16} />
+            创建优化任务
+          </Button>
         </div>
       </section>
       <Trend r={r} />
@@ -388,15 +383,13 @@ export default function Impact({ id, onTask }: Props) {
     [term, search] = useState("");
   useEffect(() => {
     let live = true;
-    if (id)
-      fetchImpact(id, {})
-        .then((d) => {
-          if (live) set(d);
-        })
-        .catch(() => {
-          if (live) warn("暂时无法读取文章，请刷新。");
-        });
-    else set(example());
+    fetchImpact(id, {})
+      .then((d) => {
+        if (live) set(d);
+      })
+      .catch(() => {
+        if (live) warn("暂时无法读取文章，请刷新。");
+      });
     return () => {
       live = false;
     };
@@ -420,11 +413,7 @@ export default function Impact({ id, onTask }: Props) {
     wait(true);
     warn("");
     try {
-      set(
-        id
-          ? await fetchImpact(id, { gid, eventId, size: days, ...params })
-          : example(gid, eventId, days),
-      );
+      set(await fetchImpact(id, { gid, eventId, size: days, ...params }));
       period(days);
       return true;
     } catch (e) {
@@ -436,42 +425,18 @@ export default function Impact({ id, onTask }: Props) {
   }
   return (
     <div className="rs im" aria-busy={busy}>
-      {!id && (
-        <header className="rs-hero">
-          <div>
-            <span>HEYICE　 /　 ARTICLE PERFORMANCE</span>
-            <h1>文章效果复盘</h1>
-            <p>三篇嘻哈首饰文章 · 网址、改版、流量和引用均为模拟数据</p>
-          </div>
-          <a href="/#impact">正式工作台 ↗</a>
-        </header>
-      )}
-      {id && (
-        <div className="rs-flex">
-          <h2>
-            已发布文章 · {d.articles.length}
-            {d.catalogAt && (
-              <small>目录更新于 {d.catalogAt.slice(0, 10)}</small>
-            )}
-          </h2>
-          <a className="rs-link" href="#catalog">
-            同步目录
-          </a>
-          <a className="rs-link" href="#traffic">
-            流量归因
-          </a>
-          {demosEnabled && (
-            <a
-              className="rs-link"
-              href="/heyice/impact"
-              target="_blank"
-              rel="noreferrer"
-            >
-              HeyIce 示例 ↗
-            </a>
-          )}
-        </div>
-      )}
+      <div className="rs-flex">
+        <h2>
+          已发布文章 · {d.articles.length}
+          {d.catalogAt && <small>目录更新于 {d.catalogAt.slice(0, 10)}</small>}
+        </h2>
+        <a className="rs-link" href="#catalog">
+          同步目录
+        </a>
+        <a className="rs-link" href="#traffic">
+          流量归因
+        </a>
+      </div>
       {d.errors.length > 0 && (
         <p className="rs-msg">
           最近一次同步有失败项（{d.errors.join("、")}
@@ -492,7 +457,7 @@ export default function Impact({ id, onTask }: Props) {
             <fieldset disabled={busy}>
               <legend>选择文章与观察周期</legend>
               <div className="im-choose">
-                {id && (
+                {
                   <Input
                     className="w-auto max-w-full"
                     aria-label="筛选文章"
@@ -500,7 +465,7 @@ export default function Impact({ id, onTask }: Props) {
                     placeholder="搜索标题或网址"
                     onChange={(e) => search(e.target.value)}
                   />
-                )}
+                }
                 <FieldSelect
                   label="选择文章"
                   value={a.gid}
@@ -521,24 +486,20 @@ export default function Impact({ id, onTask }: Props) {
             </fieldset>
             <div>
               <h2>{a.title}</h2>
-              {id ? (
-                <a
-                  className="rs-link"
-                  href={a.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {a.url} <ExternalLink size={14} />
-                </a>
-              ) : (
-                <small>{a.url}</small>
-              )}
+              <a
+                className="rs-link"
+                href={a.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {a.url} <ExternalLink size={14} />
+              </a>
               <p>
                 {a.fromStudio ? "内容中心交付" : "Shopify 目录"} ·{" "}
                 {a.published
                   ? "发布于 " + a.published
                   : "缺少发布日期，请重新同步目录"}
-                {id ? " · 网址按 Shopify 路径推算" : ""}
+                {" · 网址按 Shopify 路径推算"}
               </p>
             </div>
             <div className="rs-flex">
@@ -558,7 +519,7 @@ export default function Impact({ id, onTask }: Props) {
                   ])}
                 />
               )}
-              {id && r && !r.event.publication && (
+              {r && !r.event.publication && (
                 <button
                   className="rs-link"
                   disabled={busy}
@@ -571,53 +532,51 @@ export default function Impact({ id, onTask }: Props) {
                 </button>
               )}
             </div>
-            {id && (
-              <details key={a.gid}>
-                <summary>记录改版日期</summary>
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const form = e.currentTarget;
-                    if (
-                      await load(a.gid, undefined, size, {
-                        ...Object.fromEntries(new FormData(form)),
-                        action: "mark",
-                      })
-                    ) {
-                      form.reset();
-                      form.closest("details")?.removeAttribute("open");
-                    }
-                  }}
-                >
-                  <fieldset disabled={busy}>
-                    <legend>按实际修改日期登记，仅用于复盘</legend>
-                    <div className="rs-flex">
-                      <label>
-                        改版日{" "}
-                        <DateField
-                          label="改版日"
-                          name="day"
-                          min={a.published || "2000-01-01"}
-                          max={d.today}
-                        />
-                      </label>
-                      <Input
-                        className="w-auto max-w-full"
-                        required
-                        name="note"
-                        maxLength={160}
-                        aria-label="改版说明"
-                        placeholder="例如增加尺寸表和商品链接"
+            <details key={a.gid}>
+              <summary>记录改版日期</summary>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const form = e.currentTarget;
+                  if (
+                    await load(a.gid, undefined, size, {
+                      ...Object.fromEntries(new FormData(form)),
+                      action: "mark",
+                    })
+                  ) {
+                    form.reset();
+                    form.closest("details")?.removeAttribute("open");
+                  }
+                }}
+              >
+                <fieldset disabled={busy}>
+                  <legend>按实际修改日期登记，仅用于复盘</legend>
+                  <div className="rs-flex">
+                    <label>
+                      改版日{" "}
+                      <DateField
+                        label="改版日"
+                        name="day"
+                        min={a.published || "2000-01-01"}
+                        max={d.today}
                       />
-                      <Button className="primary">
-                        <Plus size={16} />
-                        保存记录
-                      </Button>
-                    </div>
-                  </fieldset>
-                </form>
-              </details>
-            )}
+                    </label>
+                    <Input
+                      className="w-auto max-w-full"
+                      required
+                      name="note"
+                      maxLength={160}
+                      aria-label="改版说明"
+                      placeholder="例如增加尺寸表和商品链接"
+                    />
+                    <Button className="primary">
+                      <Plus size={16} />
+                      保存记录
+                    </Button>
+                  </div>
+                </fieldset>
+              </form>
+            </details>
             {error && (
               <div className="rs-msg" role="alert">
                 {error}
@@ -625,7 +584,7 @@ export default function Impact({ id, onTask }: Props) {
             )}
           </section>
           {r ? (
-            <Report r={r} a={a} demo={!id} onTask={onTask} />
+            <Report r={r} a={a} onTask={onTask} />
           ) : (
             <p>请重新同步发布日期或记录改版日期。</p>
           )}

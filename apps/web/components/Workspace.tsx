@@ -821,7 +821,6 @@ export default function Workspace({
           )}
           {tab === "plan" && active && (
             <Plan
-              remote
               tasks={tasks}
               edit={(t) => {
                 edit(t);
@@ -861,7 +860,7 @@ export default function Workspace({
               id="shopName"
               name="name"
               autoComplete="off"
-              placeholder="例如 HeyIce Australia…"
+              placeholder="例如 My Store…"
               required
               maxLength={80}
               defaultValue={modal === "rename" ? target?.name : ""}
@@ -873,7 +872,7 @@ export default function Workspace({
                   className="field"
                   name="domain"
                   id="domain"
-                  placeholder="例如 heyice.myshopify.com…"
+                  placeholder="例如 my-store.myshopify.com…"
                   spellCheck={false}
                   autoComplete="off"
                   autoCapitalize="none"
@@ -927,7 +926,6 @@ export default function Workspace({
         )}
         {modal === "task" && draft && (
           <Editor
-            remote
             initial={draft}
             exists={tasks.some((t) => t.id === draft.id)}
             save={(task) => run("saveTask", { task }, active)}

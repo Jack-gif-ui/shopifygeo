@@ -9,13 +9,13 @@ import {
   defaults,
   validateRules,
 } from "../lib/operations";
-import { demoInputs } from "../lib/suggestions-demo";
+import { inputFixture } from "./fixtures/suggestions";
 import { shift, recent, type Day } from "../lib/traffic";
 import { compare, snapshot } from "../lib/follow-up";
 import type { Term } from "../lib/research";
 config({ path: ".env.local", quiet: true });
 test("alerts deduplicate, retain unconfirmed problems and resolve only with evidence", async () => {
-  const data = await demoInputs(7);
+  const data = await inputFixture(7);
   const rows = check(data, defaults, []);
   assert.ok(rows.some((a) => a.rule === "audit"));
   assert.ok(rows.some((a) => a.rule === "conversion"));
@@ -44,7 +44,7 @@ test("alerts deduplicate, retain unconfirmed problems and resolve only with evid
   );
 });
 test("drop thresholds, failed probes, incomplete rank samples and Google interruptions", async () => {
-  const data = await demoInputs(7);
+  const data = await inputFixture(7);
   const p = data.search.pages;
   p.previousSummary!.clicks = 100;
   p.summary!.clicks = 70;
@@ -107,7 +107,7 @@ test("drop thresholds, failed probes, incomplete rank samples and Google interru
 });
 test("calendar weeks separate new cited URLs from repeats and unavailable samples", async () => {
   assert.equal(weekEnd("2027-01-01"), "2026-12-27");
-  const d = await demoInputs(7, "2026-12-13");
+  const d = await inputFixture(7, "2026-12-13");
   const s = d.samples[1];
   d.samples = [
     { ...s, at: "2026-12-12" },

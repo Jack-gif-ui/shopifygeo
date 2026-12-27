@@ -24,7 +24,7 @@ async function review(page: Page, info: TestInfo, name: string) {
     const visible = (el: Element) =>
       el.getClientRects().length && el.checkVisibility();
     const targets =
-      "h1,h2,.ov-kpi strong,.rs-stats strong,.ice-top a,.suggestions [role=tab],.suggestions fieldset input,.rs-tools input[placeholder^=YYYY],header[data-ui] button";
+      "h1,h2,.ov-kpi strong,.rs-stats strong,.suggestions [role=tab],.suggestions fieldset input,.rs-tools input[placeholder^=YYYY],header[data-ui] button";
     for (const el of document.querySelectorAll<HTMLElement>(targets)) {
       if (!visible(el)) continue;
       const rect = el.getBoundingClientRect();
@@ -68,7 +68,7 @@ async function review(page: Page, info: TestInfo, name: string) {
         problems.push("搜索研究末列操作被裁切");
     }
     for (const group of document.querySelectorAll(
-      ".ice-top,.ov-kpi,.ov-kpi > span:first-child,.sg-filters,.ov-cards,.rs-stats,header[data-ui]",
+      ".ov-kpi,.ov-kpi > span:first-child,.sg-filters,.ov-cards,.rs-stats,header[data-ui]",
     )) {
       const boxes = [...group.children]
         .filter(visible)
@@ -102,52 +102,11 @@ test.beforeEach(async ({ page, baseURL }) => {
   );
 });
 
-const routes = [
-  "/",
-  "/demo",
-  "/heyice",
-  ...[
-    "overview",
-    "research",
-    "suggestions",
-    "audit",
-    "commerce",
-    "gsc",
-    "impact",
-    "competition",
-    "value",
-  ].map((key) => "/heyice/" + key),
-];
-
-for (const path of routes) {
-  const name = path.split("/").pop() || "login";
-  test(name, async ({ page }, info) => {
-    const response = await page.goto(path);
-    expect(response?.ok()).toBeTruthy();
-    await expect(page.locator("h1:visible").first()).toBeVisible();
-    if (name === "gsc" || name === "commerce")
-      await expect(
-        page.locator(".rs-tools input[placeholder^=YYYY]").first(),
-      ).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
-    if (name === "research")
-      await expect(page.locator(".rs-grid .rs-trash").first()).toBeVisible();
-    if (name === "overview")
-      await expect(page.locator(".trend-chart svg")).toBeVisible();
-    if (name === "suggestions")
-      await expect(page.locator('[role="tab"]')).toHaveCount(4);
-    await review(page, info, name);
-    if (name === "gsc") {
-      await page
-        .getByLabel("截止日", { exact: true })
-        .first()
-        .press("ArrowDown");
-      await expect(page.getByRole("grid").first()).toBeVisible();
-      await review(page, info, "calendar");
-      await page.keyboard.press("Escape");
-      await expect(page.getByRole("grid")).toHaveCount(0);
-    }
-  });
-}
+test("login", async ({ page }, info) => {
+  await page.goto("/");
+  await expect(page.locator("h1").first()).toBeVisible();
+  await review(page, info, "login");
+});
 
 if (process.env.SG_VISUAL_DATABASE_URL) {
   test("workspace", async ({ page }, info) => {

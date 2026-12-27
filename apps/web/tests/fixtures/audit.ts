@@ -1,12 +1,12 @@
-import { heyice } from "../heyice";
-import { graph, type Board, type Page, type Run } from "../audit";
-import { extract } from "./audit-html";
-export function auditDemo(): Board {
-  const { products, domain, ideas } = heyice();
+import { catalogFixture } from "./catalog";
+import { graph, type Board, type Page, type Run } from "../../lib/audit";
+import { extract } from "../../lib/server/audit-html";
+export function auditFixture(): Board {
+  const { products, domain, ideas } = catalogFixture();
   const origin = "https://" + domain;
   const catalog = [
     {
-      title: "HeyIce · Hip Hop Jewelry & Custom Pendants",
+      title: "Catalog QA · Hip Hop Jewelry & Custom Pendants",
       url: origin + "/",
       kind: "首页",
     },
@@ -62,7 +62,7 @@ export function auditDemo(): Board {
           : "") +
         (i === 6 || (old && i === 5)
           ? ""
-          : '<meta name="description" content="HeyIce style notes">') +
+          : '<meta name="description" content="Catalog QA style notes">') +
         '<link rel="canonical" href="' +
         catalog[i === 6 ? 5 : i].url +
         '"><h1>' +

@@ -13,9 +13,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
-.ice-shell > .ops-box {
-  margin-bottom: var(--grid-gap);
-}
 .ops-bar,
 .ops h2,
 .ops .link,

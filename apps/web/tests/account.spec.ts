@@ -2,14 +2,11 @@ import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { config } from "dotenv";
 import { Client } from "pg";
-import { demosEnabled } from "../lib/demos";
 config({ path: ".env.local", quiet: true });
 
-test("demo routes and login links follow the build mode", async ({ page }) => {
+test("production has no demo routes or login links", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator('a[href="/demo"]')).toHaveCount(
-    demosEnabled ? 2 : 0,
-  );
+  await expect(page.locator('a[href="/demo"]')).toHaveCount(0);
   for (const route of [
     "/demo",
     "/heyice",
@@ -24,7 +21,7 @@ test("demo routes and login links follow the build mode", async ({ page }) => {
     "/heyice/value",
   ]) {
     const response = await page.request.get(route, { maxRedirects: 0 });
-    expect(response.status(), route).toBe(demosEnabled ? 200 : 404);
+    expect(response.status(), route).toBe(404);
   }
 });
 
@@ -92,7 +89,7 @@ test("registration, store isolation, session and draft lifecycle", async ({
       expect(badCallback.headers().location).toBe(base + "/?oauth=invalid");
     }
     const preview = page.locator('a[href="/demo"]');
-    await expect(preview).toHaveCount(demosEnabled ? 1 : 0);
+    await expect(preview).toHaveCount(0);
     const rail = page.getByRole("navigation", { name: "工作区" });
     await expect(rail.getByRole("button")).toHaveCount(7);
     await expect(rail.getByText("经营总览")).toBeVisible();
@@ -128,9 +125,7 @@ test("registration, store isolation, session and draft lifecycle", async ({
     await page.getByRole("button", { name: "GSC 深度分析" }).click();
     await expect(page).toHaveURL(/#gsc$/);
     await expect(page.locator(".gsc")).toContainText("尚未绑定");
-    await expect(page.locator('a[href="/heyice/gsc"]')).toHaveCount(
-      demosEnabled ? 1 : 0,
-    );
+    await expect(page.locator('a[href="/heyice/gsc"]')).toHaveCount(0);
     await expect(rail.getByText("搜索研究")).toHaveAttribute(
       "aria-current",
       "page",
@@ -138,8 +133,7 @@ test("registration, store isolation, session and draft lifecycle", async ({
     await rail.getByText("站点诊断").click();
     await page.getByRole("button", { name: "技术审计", exact: true }).click();
     await expect(page).toHaveURL(/#audit$/);
-    if (!demosEnabled)
-      await expect(page.locator('a[href^="/heyice"]')).toHaveCount(0);
+    await expect(page.locator('a[href^="/heyice"]')).toHaveCount(0);
     await expect(rail.getByText("站点诊断")).toHaveAttribute(
       "aria-current",
       "page",
@@ -181,7 +175,7 @@ test("registration, store isolation, session and draft lifecycle", async ({
       await page.setViewportSize({ width, height: 900 });
       for (const name of ["折叠侧栏", "展开侧栏"]) {
         await page.getByRole("button", { name }).click();
-        await expect(preview).toHaveCount(demosEnabled ? 1 : 0);
+        await expect(preview).toHaveCount(0);
         await expect(
           rail.getByRole("button", { name: "店铺管理" }),
         ).toBeVisible();

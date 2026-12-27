@@ -73,7 +73,7 @@ Admin GraphQL 版本为 2026-10。每次预览返回前 50 件[商品](https://s
 | review、approve | 传 storyId 和 revision。通过审核时需 confirmed 为 true。提交审核时记录品牌、店铺、文章和所选商品的快照摘要 |
 | blogs、send | 前者读取最多 100 个目标博客。后者另需 storyId、revision、blogId 和 confirmed 为 true。检查响应中对应文章状态，只有 sent 且有 remoteId 才表示成功 |
 
-参阅[内容中心与 HeyIce](STUDIO.md)。模型调用与草稿写入按店铺独立开启。
+参阅[内容中心](STUDIO.md)。模型调用与草稿写入按店铺独立开启。
 
 ## v0.7 搜索研究
 

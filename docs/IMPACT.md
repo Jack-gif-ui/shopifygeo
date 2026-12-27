@@ -1,10 +1,6 @@
 # v0.8 文章效果复盘
 
-## 从 HeyIce 案例开始
-
-打开 [HeyIce 复盘](https://localhost:3458/heyice/impact)，默认选择古巴链与网球链对比文章，模拟 11 月 18 日新增尺寸对照、叠戴问答及商品链接。每期设为 14 天，可看到改版前后搜索点击、AI 来源会话和购买收入。展开引用问题可核对示例回答片段和来源网址。切换链长指南可观察曝光增加但点击减少的情况。定制吊坠案例展示尚未积累完整周期的状态。这里不读取真实商家数据，模拟网址、收入和引用只用于演示。
-
-## 真实店铺
+## 使用店铺数据
 
 1. 在[页面诊断](https://localhost:3458/#catalog)同步目录。目录读取 [Shopify Article](https://shopify.dev/docs/api/admin-graphql/latest/objects/Article) 的 isPublished、publishedAt、博客和文章路径。只列出本店当前目录中已发布、有当前店面网址的博客文章。旧目录缺少发布日期时请重新同步。目录不会代替你发布内容或验证页面是否收录。
 2. 到[流量归因](https://localhost:3458/#traffic)选择 Google 资源，分别同步两个观察期的报表。也可以在页面诊断按两期分别导入 GSC 网页 CSV。在 [AI 引用监测](https://localhost:3458/#monitor)建立相关问题，保留各期回答。复盘页只读本机记录，不会自动发起采样或外部请求。

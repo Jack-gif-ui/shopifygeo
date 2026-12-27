@@ -1,12 +1,11 @@
 "use client";
-import { demosEnabled } from "@/lib/demos";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useConfirm } from "./Confirmation";
 import { DateField } from "./DateField";
 import { FieldSelect, type Option } from "./FieldSelect";
 import { Fragment, useEffect, useState, useMemo } from "react";
-import { Download, ArrowRight, RefreshCw } from "lucide-react";
+import { Download, RefreshCw } from "lucide-react";
 import {
   analyse,
   initial,
@@ -17,13 +16,12 @@ import {
   type Signal,
   type Dates,
 } from "@/lib/commerce";
-import { demoCommerce, endDemo } from "@/lib/commerce-demo";
-import { recent, shift } from "@/lib/traffic";
+import { recent } from "@/lib/traffic";
 import type { readCommerce } from "@/lib/server/commerce";
 import { download } from "@/lib/csv";
 import { createDraft, type Task } from "./Plan";
 type Result = NonNullable<Awaited<ReturnType<typeof readCommerce>>>;
-type Props = { id?: string; onTask?: (task: Task) => void };
+type Props = { id: string; onTask: (task: Task) => void };
 const n = (v: number | null | undefined) =>
   v == null ? "—" : v.toLocaleString("zh-CN", { maximumFractionDigits: 2 });
 const percent = (v: number | null | undefined) =>
@@ -38,17 +36,12 @@ async function api(id: string, b: object) {
   if (!res.ok) throw new Error(value.error || "请重新登录后再试。");
   return value;
 }
-async function load(
-  id: string | undefined,
-  dates: Dates,
-): Promise<Result | null> {
-  return id
-    ? (await api(id, { action: "commerce", ...dates })).data
-    : demoCommerce(dates);
+async function load(id: string, dates: Dates): Promise<Result | null> {
+  return (await api(id, { action: "commerce", ...dates })).data;
 }
 export default function Commerce({ id, onTask }: Props) {
   const ask = useConfirm();
-  const max = id ? recent().end : endDemo;
+  const max = recent().end;
   const [data, set] = useState<Result | null>(),
     [error, fail] = useState(""),
     [progress, status] = useState(""),
@@ -71,10 +64,7 @@ export default function Commerce({ id, onTask }: Props) {
   }, [id, max]);
   async function update(dates: Dates, sync = false) {
     const d = range(dates);
-    if (!id && d.from < shift(endDemo, -89)) {
-      fail("演示覆盖 90 天。请推迟截止日或缩短周期。");
-      return;
-    }
+
     if (
       sync &&
       !(await ask(
@@ -93,7 +83,7 @@ export default function Commerce({ id, onTask }: Props) {
     status("");
     let completed = 0;
     try {
-      if (sync && id && data) {
+      if (sync && data) {
         for (const [start, end] of [
           [d.start, d.end],
           [d.from, d.until],
@@ -131,15 +121,10 @@ export default function Commerce({ id, onTask }: Props) {
     <div className="rs commerce">
       <div className="rs-hero">
         <div>
-          <span>{id ? "GOOGLE ANALYTICS 4" : "HEYICE · 模拟数据"}</span>
+          <span>{"GOOGLE ANALYTICS 4"}</span>
           <h1>电商转化与内容价值</h1>
           <p>查看访客从哪一页进入店铺，哪些会话带来了购买。</p>
         </div>
-        {demosEnabled && (
-          <a href={id ? "/heyice/commerce" : "/#commerce"}>
-            {id ? "查看 HeyIce 案例" : "进入工作台"} <ArrowRight size={16} />
-          </a>
-        )}
       </div>
       <div role="status" className="rs-msg">
         {progress || (busy ? "正在读取报表…" : "")}
@@ -183,7 +168,7 @@ export default function Commerce({ id, onTask }: Props) {
                     <DateField
                       label="截止日"
                       name="end"
-                      min={id ? "2000-03-01" : shift(endDemo, -76)}
+                      min="2000-03-01"
                       max={max}
                       defaultValue={dates.end}
                     />
@@ -199,21 +184,19 @@ export default function Commerce({ id, onTask }: Props) {
                     />
                   </label>
                   <Button className="primary">查看报表</Button>
-                  {id && (
-                    <button
-                      type="button"
-                      className="rs-btn"
-                      disabled={!data.ready}
-                      onClick={() => update(dates, true)}
-                    >
-                      <RefreshCw size={15} />
-                      同步当前两期
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="rs-btn"
+                    disabled={!data.ready}
+                    onClick={() => update(dates, true)}
+                  >
+                    <RefreshCw size={15} />
+                    同步当前两期
+                  </button>
                 </div>
               </fieldset>
             </form>
-            {id && !data.ready && (
+            {!data.ready && (
               <p>服务器 Google 授权配置不完整，仅可查看本地日报。</p>
             )}
             <p>
@@ -267,7 +250,7 @@ function Report({
   onTask,
 }: {
   data: Result;
-  onTask?: Props["onTask"];
+  onTask: Props["onTask"];
 }) {
   const [filter, set] = useState(initial),
     [sort, order] = useState<Sort>("revenue"),
@@ -315,7 +298,7 @@ function Report({
     filter.group === "AI" ? "所有 AI 来源" : filter.group || "全部来源";
   const amount = now ? ratios(now) : null;
   function create(r: PageRow) {
-    if (!r.now || !onTask) return;
+    if (!r.now) return;
     onTask({
       ...createDraft(),
       url: r.url,
@@ -339,7 +322,7 @@ function Report({
     });
   }
   function exportCsv() {
-    download((onTask ? "ga4-" : "heyice-demo-") + "commerce-" + end, [
+    download("ga4-commerce-" + end, [
       [
         "开始",
         "结束",
@@ -582,7 +565,7 @@ function Report({
                     "收入" + (board.currency ? " · " + board.currency : ""),
                     "收入环比",
                     "每次会话收入",
-                    ...(onTask ? ["操作"] : []),
+                    "操作",
                   ].map((k) => (
                     <th scope="col" key={k}>
                       {k}
@@ -629,18 +612,16 @@ function Report({
                           <td>{n(v.revenue)}</td>
                           <td>{change(v.revenue, r.prior?.revenue)}</td>
                           <td>{n(m.perSession)}</td>
-                          {onTask && (
-                            <td>
-                              {r.url && (
-                                <button
-                                  className="rs-link"
-                                  onClick={() => create(r)}
-                                >
-                                  创建任务
-                                </button>
-                              )}
-                            </td>
-                          )}
+                          <td>
+                            {r.url && (
+                              <button
+                                className="rs-link"
+                                onClick={() => create(r)}
+                              >
+                                创建任务
+                              </button>
+                            )}
+                          </td>
                         </tr>
                         {selected === r.url &&
                           r.sources
@@ -661,7 +642,7 @@ function Report({
                                     {change(x.revenue, s.previous?.revenue)}
                                   </td>
                                   <td>{n(a.perSession)}</td>
-                                  {onTask && <td />}
+                                  {<td />}
                                 </tr>
                               );
                             })}

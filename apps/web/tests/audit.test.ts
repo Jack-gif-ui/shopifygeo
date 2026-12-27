@@ -10,7 +10,7 @@ import {
   crawl,
 } from "../lib/server/audit-crawl";
 import { extract } from "../lib/server/audit-html";
-import { auditDemo } from "../lib/server/audit-demo";
+import { auditFixture } from "./fixtures/audit";
 config({ path: ".env.local", quiet: true });
 const origin = "https://shop.example",
   url = origin + "/products/chain";
@@ -66,12 +66,12 @@ test("audit scopes storefront and catalog URLs, constrains network address and p
   assert.equal(f.invalidJson, 1);
   assert.ok(f.noindex && !f.nofollow);
   assert.ok(extract(url, "", "googlebot: none").noindex);
-  const [a, b] = auditDemo().runs;
+  const [a, b] = auditFixture().runs;
   assert.ok(changeCount(a, b)?.cleared);
   assert.equal(changeCount(a, { ...b, pages: b.pages.slice(1) }), null);
 });
 test("audit suggests only relevant reachable sources for disconnected pages", () => {
-  const { pages } = auditDemo().runs[0];
+  const { pages } = auditFixture().runs[0];
   const pendant = pages[4];
   assert.deepEqual(
     linkSuggestions(pendant, pages).map((s) => s.shared),

@@ -1,4 +1,3 @@
-import { demosEnabled } from "@/lib/demos";
 import { Button } from "./ui/button";
 import { FieldSelect, type Option } from "./FieldSelect";
 import { useMemo, useState } from "react";
@@ -139,27 +138,20 @@ export default function Rivals({
         <p>
           按有效回答统计，每个网站在同一回答只计一次。本店按域名判断，提及名称不算引用。共同引用和仅对方被引用按所选网站计算。未出现概览、失败和不完整回答排除。
         </p>
-        {!a.demo && (
-          <p>
-            沿用
-            <a className="link" href="#research">
-              搜索研究
-            </a>
-            中的竞品名单，也可选择其他引用来源进行单次对比。
-            <a className="link" href="#monitor">
-              管理监测问题
-            </a>
-          </p>
-        )}
+        <p>
+          沿用
+          <a className="link" href="#research">
+            搜索研究
+          </a>
+          中的竞品名单，也可选择其他引用来源进行单次对比。
+          <a className="link" href="#monitor">
+            管理监测问题
+          </a>
+        </p>
       </div>
       {!result.valid && (
         <p className="card ins-box">
           没有可用的回答，请检查筛选条件和采样记录。
-          {demosEnabled && !a.demo && (
-            <a className="link" href="/heyice/competition">
-              查看 HeyIce 模拟案例
-            </a>
-          )}
         </p>
       )}
       <div className="ins-split">
@@ -231,7 +223,7 @@ export default function Rivals({
                   )
                 }
               >
-                {a.demo ? "预览优化任务" : "创建优化任务"}
+                创建优化任务
               </button>
             </div>
           ))}

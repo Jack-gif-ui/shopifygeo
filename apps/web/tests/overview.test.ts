@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { demoInputs } from "../lib/suggestions-demo";
+import { inputFixture } from "./fixtures/suggestions";
 import { summarizeStore } from "../lib/overview";
 import { analyse, type Slice } from "../lib/gsc";
 import { prepare } from "../lib/commerce";
 import { shift } from "../lib/traffic";
 
 test("store totals include prior-only pages and distinguish blanks, missing days and zero clicks", async () => {
-  const input = await demoInputs(7);
+  const input = await inputFixture(7);
   const { dates, origin } = input;
   const rows: Slice[] = Array.from({ length: 14 }, (_, i) => ({
     day: shift(dates.end, -i),
@@ -40,7 +40,7 @@ test("store totals include prior-only pages and distinguish blanks, missing days
   assert.equal(partial.partialSearch, true);
 });
 test("inconsistent money is suppressed without hiding valid session totals or zero rates", async () => {
-  const input = await demoInputs(7);
+  const input = await inputFixture(7);
   const { dates, origin } = input;
   const records = Array.from({ length: 14 }, (_, i) => ({
     day: shift(dates.end, -i),
@@ -78,7 +78,7 @@ test("inconsistent money is suppressed without hiding valid session totals or ze
   assert.equal(run().previous.sessions, null);
 });
 test("sample histories exclude failures and foreign hosts. Demo overview exposes only priority summaries", async () => {
-  const input = await demoInputs(14);
+  const input = await inputFixture(14);
   const [s] = input.samples;
   const d = summarizeStore({
     ...input,

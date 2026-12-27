@@ -13,16 +13,16 @@ import {
   place,
   type Snap,
 } from "../lib/research";
-import { demoResearch } from "../lib/research-demo";
+import { researchFixture } from "./fixtures/research";
 config({ path: ".env.local", quiet: true });
 test("Research tracks comparable observations and never infers rank from missing results", () => {
-  const d = demoResearch();
+  const d = researchFixture();
   assert.match(breakdown(d.terms[0].history[0], d.host).tip, /选购指南/);
   assert.equal(movement(d.terms[0], d.host), "↑ 3");
   assert.equal(movement(d.terms[1], d.host), "跌出前十");
   const s: Snap = {
     ...manual(
-      'rank,title,url\n1,"Guide, 2026",https://vaultlinks.example/guide\n3,Fake,https://heyice.com.evil.example',
+      'rank,title,url\n1,"Guide, 2026",https://vaultlinks.example/guide\n3,Fake,https://shop.example.evil.example',
     ),
     source: "manual",
     at: "2026-12-18",
@@ -32,7 +32,7 @@ test("Research tracks comparable observations and never infers rank from missing
   assert.equal(place(s, d.host), "样本未见");
   assert.equal(compare([t], d.host, d.domains[0]).ahead.length, 0);
   assert.equal(hostOf("https://www.Brand.com/p"), "brand.com");
-  assert.throws(() => domainsAfter(d.host, d.domains, "blog.heyice.com"));
+  assert.throws(() => domainsAfter(d.host, d.domains, "blog.shop.example"));
   assert.throws(() => newTerm("  CHAIN   length ", "us", "desktop", d.terms));
   assert.throws(() => newTerm("a", "constructor", "desktop", []));
   assert.equal(

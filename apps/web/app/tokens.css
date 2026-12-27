@@ -20,7 +20,6 @@
   --row-size: var(--space-8);
   --header-size: var(--space-9);
   --data-width: 100rem;
-  --example-width: 75rem;
   --metric-size: clamp(1.25rem, 2.6cqi, 1.75rem);
   --radius: 0.5rem;
   --background: oklch(1 0 0);

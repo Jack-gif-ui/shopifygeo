@@ -3,7 +3,6 @@ import { Button } from "./ui/button";
 import { DateField } from "./DateField";
 import { useState, useEffect } from "react";
 import { recent, shift } from "@/lib/traffic";
-import { demoValue, demoCompetition, demoEnd } from "@/lib/insights-demo";
 import type { ValueBoard } from "@/lib/value";
 import type { Competition } from "@/lib/competition";
 import type { Task } from "./Plan";
@@ -11,7 +10,6 @@ import Business from "./Business";
 import Rivals from "./Rivals";
 
 export type Actions = {
-  demo: boolean;
   start: string;
   end: string;
   busy: boolean;
@@ -35,18 +33,12 @@ export default function Insights({
   mode,
   onTask,
 }: {
-  id?: string;
+  id: string;
   mode: "competition" | "value";
-  onTask?: (t: Task) => void;
+  onTask: (t: Task) => void;
 }) {
-  const Heading = id ? "h2" : "h1";
-  const demo = !id,
-    value = mode === "value";
-  const max = demo
-    ? demoEnd
-    : value
-      ? recent().end
-      : new Date().toISOString().slice(0, 10);
+  const value = mode === "value";
+  const max = value ? recent().end : new Date().toISOString().slice(0, 10);
   const [days, choose] = useState(28),
     [end, date] = useState(max),
     [data, set] = useState<Board>(),
@@ -61,13 +53,7 @@ export default function Insights({
     fail("");
     set(undefined);
     tell("");
-    const load = async () =>
-      demo
-        ? value
-          ? demoValue(days)
-          : demoCompetition(days)
-        : await request({ id, action: mode, days, end }, c.signal);
-    load()
+    request({ id, action: mode, days, end }, c.signal)
       .then((d) => {
         if (!c.signal.aborted) set(d);
       })
@@ -80,15 +66,10 @@ export default function Insights({
     return () => c.abort();
   }, [mode, id, days, end, refresh]);
   const actions: Actions = {
-    demo,
     start,
     end,
     busy,
     task: (title, url, body) => {
-      if (!onTask) {
-        tell("模拟任务 · " + title + " ｜ " + body);
-        return;
-      }
       onTask({
         id: crypto.randomUUID(),
         title: title.slice(0, 200),
@@ -98,7 +79,7 @@ export default function Insights({
       });
     },
     save: async (fields) => {
-      if (busy || !id || !data) return;
+      if (busy || !data) return;
       wait(true);
       fail("");
       tell("");
@@ -117,9 +98,8 @@ export default function Insights({
     <section className="ins" aria-label={value ? "商业价值" : "引用竞争"}>
       <header className="ins-head">
         <div>
-          <Heading>{value ? "内容商业价值" : "AI 引用竞争"}</Heading>
+          <h2>{value ? "内容商业价值" : "AI 引用竞争"}</h2>
           <p>
-            {demo ? "HeyIce · 模拟数据 · " : ""}
             {start} 至 {end} · {value ? "按报告日" : "按 UTC 采样日"}
           </p>
         </div>
@@ -137,32 +117,30 @@ export default function Insights({
               {n} 天
             </Button>
           ))}
-          {!demo && (
-            <form
-              className="ins-flex"
-              aria-label="设置截止日"
-              onSubmit={(e) => {
-                e.preventDefault();
-                date(String(new FormData(e.currentTarget).get("end")));
-                reload((n) => n + 1);
-              }}
-            >
-              <label>
-                截止日{" "}
-                <DateField
-                  label="截止日"
-                  disabled={busy}
-                  name="end"
-                  defaultValue={end}
-                  max={max}
-                  min="2000-01-01"
-                />
-              </label>
-              <Button variant="outline" className="control" disabled={busy}>
-                查看
-              </Button>
-            </form>
-          )}
+          <form
+            className="ins-flex"
+            aria-label="设置截止日"
+            onSubmit={(e) => {
+              e.preventDefault();
+              date(String(new FormData(e.currentTarget).get("end")));
+              reload((n) => n + 1);
+            }}
+          >
+            <label>
+              截止日{" "}
+              <DateField
+                label="截止日"
+                disabled={busy}
+                name="end"
+                defaultValue={end}
+                max={max}
+                min="2000-01-01"
+              />
+            </label>
+            <Button variant="outline" className="control" disabled={busy}>
+              查看
+            </Button>
+          </form>
         </div>
       </header>
       {busy && <p role="status">正在处理…</p>}

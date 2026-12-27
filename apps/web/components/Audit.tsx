@@ -1,5 +1,4 @@
 "use client";
-import { demosEnabled } from "@/lib/demos";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useConfirm } from "./Confirmation";
@@ -36,8 +35,8 @@ function inboundCount(run: Run, page: Page) {
     ? page.incoming.length
     : null;
 }
-function reportCSV(run: Run, rows: Row[], demo: boolean) {
-  download((demo ? "heyice-demo-" : "seo-audit-") + run.at.slice(0, 10), [
+function reportCSV(run: Run, rows: Row[]) {
+  download("seo-audit-" + run.at.slice(0, 10), [
     [
       "检查时间",
       "标题",
@@ -90,10 +89,10 @@ async function api(
   if (!res.ok) throw Error(data.error || "请重新登录工作台。");
   return data;
 }
-type Props = { id?: string; initial?: Board; onTask?: (task: Task) => void };
-export default function Audit({ id, initial, onTask }: Props) {
+type Props = { id: string; onTask: (task: Task) => void };
+export default function Audit({ id, onTask }: Props) {
   const ask = useConfirm();
-  const [data, set] = useState(initial),
+  const [data, set] = useState<Board>(),
     [note, say] = useState(""),
     [busy, wait] = useState(false);
   const [batch, choose] = useState(1),
@@ -104,7 +103,6 @@ export default function Audit({ id, initial, onTask }: Props) {
     [url, select] = useState("");
   const panel = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (!id) return;
     let live = true;
     api(id, "read")
       .then((d) => {
@@ -159,7 +157,7 @@ export default function Audit({ id, initial, onTask }: Props) {
     requestAnimationFrame(() => panel.current?.focus());
   }
   async function runAction(action: "scan" | "inspect") {
-    if (!id || busy) return;
+    if (busy) return;
     const scan = action === "scan";
     if (
       !(await ask(
@@ -196,33 +194,13 @@ export default function Audit({ id, initial, onTask }: Props) {
   }
   return (
     <div className="rs au" aria-busy={busy}>
-      {!id && (
-        <header className="rs-hero">
-          <div>
-            <span>HEYICE　 /　 TECHNICAL SEO</span>
-            <h1>技术 SEO 审计</h1>
-            <p>嘻哈首饰店铺 · 两次模拟审计。页面、问题与索引记录均为示例。</p>
-          </div>
-          <a href="/#audit">正式工作台 ↗</a>
-        </header>
-      )}
       <div className="rs-flex rs-tools">
         <div>
           <strong>{d.origin || "尚未同步店面"}</strong>
           <small>首页 + {d.count} 个可检查的目录网址</small>
         </div>
-        {id && (
+        {
           <>
-            {demosEnabled && (
-              <a
-                href="/heyice/audit"
-                target="_blank"
-                rel="noreferrer"
-                className="rs-link"
-              >
-                HeyIce 案例 ↗
-              </a>
-            )}
             <a className="rs-link" href="#catalog">
               同步目录
             </a>
@@ -247,14 +225,12 @@ export default function Audit({ id, initial, onTask }: Props) {
               开始审计
             </Button>
           </>
-        )}
+        }
       </div>
-      {id && (
-        <p>
-          每次检查首页与最多 {limit} 个同域目录页，读取原始 HTML。遵守
-          robots.txt，不执行页面脚本。每店 65 秒内可启动一次。
-        </p>
-      )}
+      <p>
+        每次检查首页与最多 {limit} 个同域目录页，读取原始 HTML。遵守
+        robots.txt，不执行页面脚本。每店 65 秒内可启动一次。
+      </p>
       <div className="rs-msg" role="status">
         {note}
       </div>
@@ -265,7 +241,6 @@ export default function Audit({ id, initial, onTask }: Props) {
             {d.connected
               ? "点击「开始审计」读取店面。若仅有首页，请先检查商品、系列和文章的线上网址。"
               : "在「店铺管理」完成授权，再前往「页面诊断」同步。"}
-            {!d.connected && demosEnabled && "可先查看 HeyIce 案例。"}
           </p>
         </section>
       ) : (
@@ -298,7 +273,7 @@ export default function Audit({ id, initial, onTask }: Props) {
             <button
               className="rs-btn"
               disabled={!visible.length || busy}
-              onClick={() => reportCSV(run, visible, !id)}
+              onClick={() => reportCSV(run, visible)}
             >
               <Download size={16} />
               导出 CSV
@@ -452,7 +427,7 @@ export default function Audit({ id, initial, onTask }: Props) {
             <section tabIndex={-1} ref={panel} aria-label="页面证据">
               <div className="rs-flex">
                 <h2>{p.title}</h2>
-                {id && onTask && current.issues.length > 0 && (
+                {current.issues.length > 0 && (
                   <Button
                     className="primary"
                     onClick={() =>
@@ -487,18 +462,14 @@ export default function Audit({ id, initial, onTask }: Props) {
                   </Button>
                 )}
               </div>
-              {id ? (
-                <a
-                  className="rs-link"
-                  target="_blank"
-                  rel="noreferrer"
-                  href={p.url}
-                >
-                  {p.url} ↗
-                </a>
-              ) : (
-                <p>{p.url}</p>
-              )}
+              <a
+                className="rs-link"
+                target="_blank"
+                rel="noreferrer"
+                href={p.url}
+              >
+                {p.url} ↗
+              </a>
               <div className="au-facts">
                 <div>
                   <small>标题标签</small>
@@ -591,7 +562,7 @@ export default function Audit({ id, initial, onTask }: Props) {
                 <h2>
                   Google 索引 <small>{indexLabel(p)}</small>
                 </h2>
-                {id && index === 0 && (
+                {index === 0 && (
                   <button
                     disabled={busy || !d.google}
                     className="rs-btn"
@@ -621,13 +592,11 @@ export default function Audit({ id, initial, onTask }: Props) {
                 </div>
               ) : (
                 <p>
-                  {!id
-                    ? "模拟页面未附查询记录。"
-                    : !d.google
-                      ? "请在流量归因中连接本店 Search Console。"
-                      : index !== 0
-                        ? "请从最新批次发起检查。"
-                        : "按需检查 Google 保存的索引记录，每店每 45 秒一次。"}
+                  {!d.google
+                    ? "请在流量归因中连接本店 Search Console。"
+                    : index !== 0
+                      ? "请从最新批次发起检查。"
+                      : "按需检查 Google 保存的索引记录，每店每 45 秒一次。"}
                 </p>
               )}
             </section>

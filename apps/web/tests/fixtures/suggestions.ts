@@ -1,15 +1,15 @@
-import { demoCommerce, endDemo } from "./commerce-demo";
-import { demoReport } from "./gsc-demo";
-import { buildSuggestions } from "./suggestions";
-import { shift } from "./traffic";
-import type { Run } from "./audit";
+import { commerceFixture, endDate } from "./commerce";
+import { reportFixture } from "./gsc";
+import { buildSuggestions } from "../../lib/suggestions";
+import { shift } from "../../lib/traffic";
+import type { Run } from "../../lib/audit";
 
-export async function demoInputs(days: number, end = endDemo) {
+export async function inputFixture(days: number, end = endDate) {
   const dates = { end, days },
-    today = shift(endDemo, 3);
+    today = shift(endDate, 3);
   const origin = "https://heyice.example";
-  const commerce = demoCommerce(dates).board;
-  const search = await demoReport({
+  const commerce = commerceFixture(dates).board;
+  const search = await reportFixture({
     size: days,
     end,
     country: "",
@@ -17,7 +17,7 @@ export async function demoInputs(days: number, end = endDemo) {
   });
   const get = (path: string) => origin + path;
   const run: Run = {
-    id: "demo",
+    id: "fixture",
     at: "2026-12-16T02:00:00Z",
     batch: 1,
     total: 2,
@@ -80,7 +80,7 @@ export async function demoInputs(days: number, end = endDemo) {
   };
 }
 export async function example(days: number) {
-  const report = buildSuggestions(await demoInputs(days));
+  const report = buildSuggestions(await inputFixture(days));
   return {
     ...report,
     count: 0,

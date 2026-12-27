@@ -1,5 +1,4 @@
 "use client";
-import { demosEnabled } from "@/lib/demos";
 import { Plot } from "./Charts";
 import { useState, useEffect } from "react";
 import {
@@ -12,7 +11,6 @@ import {
 } from "lucide-react";
 import {
   metricNames,
-  summarizeStore,
   type Metric,
   type Overview as Report,
 } from "@/lib/overview";
@@ -159,14 +157,10 @@ function Trend({ data: d, metric: m }: { data: Report; metric: Metric }) {
   );
 }
 async function read(
-  id: string | undefined,
+  id: string,
   days: number,
   signal: AbortSignal,
 ): Promise<Report | null> {
-  if (!id) {
-    const { demoInputs } = await import("@/lib/suggestions-demo");
-    return summarizeStore(await demoInputs(days));
-  }
   const res = await fetch("/api/overview", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -177,7 +171,7 @@ async function read(
   if (!res.ok) throw Error(body.error || "暂时无法读取本店数据。");
   return body.data;
 }
-export default function Overview({ id }: { id?: string }) {
+export default function Overview({ id }: { id: string }) {
   const [days, period] = useState(14),
     [attempt, reload] = useState(0);
   const [data, set] = useState<Report | null>(),
@@ -203,11 +197,9 @@ export default function Overview({ id }: { id?: string }) {
     return () => controller.abort();
   }, [days, id, attempt]);
   const d = data;
-  const dest = (key: string) => (id ? "#" + key : "/heyice/" + key);
+  const dest = (key: string) => "#" + key;
   const suggestions = (url = "") =>
-    (id ? "" : "/heyice/suggestions") +
-    "#suggestions?" +
-    new URLSearchParams({ days: String(days), url });
+    "#suggestions?" + new URLSearchParams({ days: String(days), url });
   const m =
     metric ??
     (d?.current.clicks == null && d?.current.sessions != null
@@ -270,14 +262,11 @@ export default function Overview({ id }: { id?: string }) {
             <a href="#sources">
               管理连接 <ArrowRight size={15} />
             </a>
-            {demosEnabled && (
-              <a href="/heyice/overview">查看 HeyIce 模拟案例 ↗</a>
-            )}
           </div>
         </section>
       ) : (
         <>
-          {id && (!d.searchBound || !d.analyticsBound) && (
+          {(!d.searchBound || !d.analyticsBound) && (
             <div className="ov-row ov-setup">
               <span>
                 {[
@@ -346,11 +335,9 @@ export default function Overview({ id }: { id?: string }) {
               <p>
                 {d.samples.start} 至 {d.today} · 按采样次数统计
               </p>
-              {id && (
-                <a href="#monitor">
-                  查看采样记录 <ArrowUpRight size={15} />
-                </a>
-              )}
+              <a href="#monitor">
+                查看采样记录 <ArrowUpRight size={15} />
+              </a>
             </section>
           </div>
           <section className="ov-panel">
@@ -388,11 +375,9 @@ export default function Overview({ id }: { id?: string }) {
           <section className="ov-panel ov-sources">
             <div className="ov-row">
               <h2>数据覆盖</h2>
-              {id && (
-                <a href="#sources">
-                  管理连接与同步 <ArrowRight size={15} />
-                </a>
-              )}
+              <a href="#sources">
+                管理连接与同步 <ArrowRight size={15} />
+              </a>
             </div>
             <div className="ov-split">
               {[
@@ -432,9 +417,6 @@ export default function Overview({ id }: { id?: string }) {
             {d.notes.map((note) => (
               <p key={note}>{note}</p>
             ))}
-            {demosEnabled && id && (
-              <a href="/heyice/overview">查看 HeyIce 模拟案例 ↗</a>
-            )}
           </section>
         </>
       )}

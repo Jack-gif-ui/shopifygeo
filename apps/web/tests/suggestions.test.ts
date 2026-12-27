@@ -2,10 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { config } from "dotenv";
-import { example } from "../lib/suggestions-demo";
+import { example } from "./fixtures/suggestions";
 import { buildSuggestions, type Inputs, brief } from "../lib/suggestions";
-import { demoReport } from "../lib/gsc-demo";
-import { demoCommerce } from "../lib/commerce-demo";
+import { reportFixture } from "./fixtures/gsc";
+import { commerceFixture } from "./fixtures/commerce";
 import type { Run } from "../lib/audit";
 import { recent, shift } from "../lib/traffic";
 config({ path: ".env.local", quiet: true });
@@ -113,13 +113,13 @@ test("monitor never mixes channels, sources, markets or watch IDs and skips fail
   );
 });
 test("latest per-page audit clears resolved faults, stale snapshots and incomplete inputs are not promoted", async () => {
-  const search = await demoReport({
+  const search = await reportFixture({
     end: dates.end,
     size: 14,
     country: "",
     device: "",
   });
-  const commerce = demoCommerce(dates).board;
+  const commerce = commerceFixture(dates).board;
   search.pages.current = 1;
   search.terms.limited = 1;
   commerce.coverage.limited = 1;

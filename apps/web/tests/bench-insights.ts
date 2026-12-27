@@ -1,9 +1,9 @@
 import { compare } from "../lib/competition";
 import { valueBoard } from "../lib/value";
-import { demoCompetition } from "../lib/insights-demo";
+import { competitionFixture } from "./fixtures/insights";
 import assert from "node:assert/strict";
 
-const data = demoCompetition(28);
+const data = competitionFixture(28);
 data.samples = Array.from({ length: 5000 }, (_, i) => ({
   ...data.samples[i % 28],
   links: [

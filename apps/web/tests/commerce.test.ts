@@ -10,7 +10,7 @@ import {
 } from "../lib/commerce";
 import { type Visit } from "../lib/traffic";
 import { gaDays } from "../lib/server/traffic-google";
-import { demoCommerce, endDemo } from "../lib/commerce-demo";
+import { commerceFixture, endDate } from "./fixtures/commerce";
 
 const origin = "https://shop.example",
   url = origin + "/blogs/tips/guide",
@@ -120,7 +120,7 @@ test("old reports, mixed currency, limited data, unknown URLs and missing days n
   assert.equal(unknown.now?.revenue, -2);
 });
 test("demo surfaces non-converting articles and zero purchase sessions", () => {
-  const board = demoCommerce({ end: endDemo, days: 14 }).board;
+  const board = commerceFixture({ end: endDate, days: 14 }).board;
   const r = analyse(board, {
     ...initial,
     kind: "博客文章",

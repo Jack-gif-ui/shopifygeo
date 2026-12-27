@@ -2,11 +2,11 @@ import { config } from "dotenv";
 import { randomUUID, randomBytes } from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { heyice } from "../lib/heyice";
+import { catalogFixture } from "./fixtures/catalog";
 import { renderBody, inspect, readCopy } from "../lib/studio";
 config({ path: ".env.local", quiet: true });
-test("HeyIce examples are grounded, editable and safe to render", () => {
-  const { ideas, products } = heyice();
+test("Catalog examples are grounded, editable and safe to render", () => {
+  const { ideas, products } = catalogFixture();
   for (const i of ideas) {
     const copy = readCopy(i.example);
     assert.deepEqual(inspect(copy, products, []).errors, []);
@@ -43,7 +43,7 @@ test("shop drafts require current evidence, opt-in, review and a single atomic d
     where = { id, userId },
     shopifyId = "gid://shopify/Shop/42",
     blogId = "gid://shopify/Blog/12";
-  const d = heyice(),
+  const d = catalogFixture(),
     content = readCopy(d.ideas[0].example);
   const profile = d.profile;
   let creates = 0;

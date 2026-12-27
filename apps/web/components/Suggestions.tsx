@@ -1,5 +1,4 @@
 "use client";
-import { demosEnabled } from "@/lib/demos";
 import { useConfirm } from "./Confirmation";
 import { Checkbox } from "./ui/checkbox";
 import { FieldSelect, type Option } from "./FieldSelect";
@@ -16,14 +15,7 @@ import {
   RefreshCw,
   ClipboardList,
 } from "lucide-react";
-import {
-  brief,
-  heading,
-  priorities,
-  sources,
-  type Source,
-} from "@/lib/suggestions";
-import { example } from "@/lib/suggestions-demo";
+import { brief, priorities, sources, type Source } from "@/lib/suggestions";
 import { range } from "@/lib/commerce";
 import { download } from "@/lib/csv";
 import type { suggestions } from "@/lib/server/suggestions";
@@ -37,9 +29,9 @@ import type { Task } from "./Plan";
 type Data = NonNullable<Awaited<ReturnType<typeof suggestions>>>;
 type Item = Data["items"][number];
 type Props = {
-  id?: string;
-  onTasks?: (tasks: Task[]) => void;
-  edit?: (task: Task) => void;
+  id: string;
+  onTasks: (tasks: Task[]) => void;
+  edit: (task: Task) => void;
 };
 const links = {
   audit: "#audit",
@@ -73,11 +65,10 @@ function CoverageStatus({ value }: { value: string }) {
 const keys = Object.keys(sources) as Source[];
 const unique = (r: Item) => Array.from(new Set(r.reasons.map((f) => f.source)));
 async function request(
-  id: string | undefined,
+  id: string,
   days: number,
   selected?: string[],
 ): Promise<Data | null> {
-  if (!id) return example(days);
   const res = await fetch("/api/suggestions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -105,7 +96,7 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
     [text, search] = useState("");
   const [picked, pick] = useState<string[]>([]),
     [limit, show] = useState(15);
-  const [demo, simulate] = useState<Record<string, string>>({});
+
   useEffect(() => {
     let active = true;
     const params = new URLSearchParams(
@@ -131,7 +122,7 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
   }, [id]);
   const days = data?.dates.days ?? 14,
     list = data?.items ?? [];
-  const planned = (r: Item) => !!r.task || !!demo[r.url];
+  const planned = (r: Item) => !!r.task;
   const exactUrl = list.some((r) => r.url === text.trim());
   const filtered = list.filter(
     (r) =>
@@ -159,7 +150,7 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
   }
   function merge(items: Item[]) {
     const tasks = items.flatMap((i) => (i.task ? [i.task] : []));
-    if (tasks.length) onTasks?.(tasks);
+    if (tasks.length) onTasks(tasks);
   }
   async function refresh(n: number) {
     wait(true);
@@ -177,15 +168,7 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
   }
   async function plan(chosen: Item[]) {
     if (!data || !chosen.length || busy) return;
-    if (!id) {
-      simulate({
-        ...demo,
-        ...Object.fromEntries(chosen.map((r) => [r.url, brief(r, data.dates)])),
-      });
-      pick([]);
-      tell("已模拟加入 " + chosen.length + " 条任务，刷新页面即可清除。");
-      return;
-    }
+
     if (
       !(await ask(
         "将 " +
@@ -218,7 +201,7 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
   function exportCsv() {
     if (!data) return;
     const d = range(data.dates);
-    download((id ? "shop" : "heyice-demo") + "-suggestions-" + d.end, [
+    download("shop-suggestions-" + d.end, [
       [
         "本期开始",
         "本期结束",
@@ -236,7 +219,7 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
         "P" + r.priority,
         r.url,
         r.title,
-        r.task?.state || (demo[r.url] ? "模拟已加入" : "未加入"),
+        r.task?.state || "未加入",
         unique(r)
           .map((k) => sources[k])
           .join("、"),
@@ -252,25 +235,11 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          {!id && (
-            <span className="text-xs font-medium text-muted-foreground">
-              HEYICE · 模拟数据
-            </span>
-          )}
           <h1 className="text-xl font-semibold tracking-tight">优化建议</h1>
           <p className="mt-1 text-muted-foreground">
             每页合并为一条建议，按优先级查看依据，再加入内容计划。
           </p>
         </div>
-        {demosEnabled && (
-          <a
-            className="sg-link"
-            href={id ? "/heyice/suggestions" : "/#suggestions"}
-          >
-            {id ? "查看 HeyIce 案例" : "进入工作台"}{" "}
-            <ArrowRight className="size-3" />
-          </a>
-        )}
       </div>
       <div role="status" className="text-xs text-muted-foreground empty:hidden">
         {busy ? "正在核对店铺数据…" : notice}
@@ -329,12 +298,10 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                     <div className="flex min-h-[22px] items-center">
                       <CoverageStatus value={data.coverage[k]} />
                     </div>
-                    {id && (
-                      <a className="sg-link" href={links[k]}>
-                        查看{k === "audit" ? "" : " "}
-                        {sources[k]} <ArrowUpRight className="size-3" />
-                      </a>
-                    )}
+                    <a className="sg-link" href={links[k]}>
+                      查看{k === "audit" ? "" : " "}
+                      {sources[k]} <ArrowUpRight className="size-3" />
+                    </a>
                   </div>
                 ))}
               </div>
@@ -366,7 +333,6 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                   </p>
                   <p>
                     同一网址只关联一个建议任务。再次分析会保留已有任务的状态和内容。
-                    {!id && "演示任务只保存在当前页面。"}
                   </p>
                 </Collapsible.Content>
               </Collapsible.Root>
@@ -386,15 +352,9 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                 {filtered.length} / {list.length} 页
               </span>
             </h2>
-            {id ? (
-              <a className="sg-link" href="#plan">
-                查看内容计划 <ArrowRight className="size-3" />
-              </a>
-            ) : (
-              <small className="text-xs text-muted-foreground">
-                仅模拟，不写入店铺
-              </small>
-            )}
+            <a className="sg-link" href="#plan">
+              查看内容计划 <ArrowRight className="size-3" />
+            </a>
             <Button
               size="sm"
               variant="outline"
@@ -477,7 +437,7 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                   }
                 >
                   <ClipboardList className="size-3.5" />
-                  {id ? "批量加入计划" : "模拟批量加入"}（{picked.length}）
+                  批量加入计划（{picked.length}）
                 </Button>
               </div>
             </div>
@@ -560,18 +520,11 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                   <p className="text-xs leading-5 text-muted-foreground">
                     检查上方的数据覆盖情况。可以先同步日报，或在站点诊断完成一次技术审计。
                   </p>
-                  {id && (
-                    <Button
-                      variant="default"
-                      size="sm"
-                      className="mt-2"
-                      asChild
-                    >
-                      <a href="#audit">
-                        前往技术审计 <ArrowRight className="size-3" />
-                      </a>
-                    </Button>
-                  )}
+                  <Button variant="default" size="sm" className="mt-2" asChild>
+                    <a href="#audit">
+                      前往技术审计 <ArrowRight className="size-3" />
+                    </a>
+                  </Button>
                 </div>
               ) : !filtered.length ? (
                 <p className="flex flex-col items-center gap-2 py-9 text-muted-foreground">
@@ -633,15 +586,10 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => edit?.(r.task!)}
+                        onClick={() => edit(r.task!)}
                       >
                         {r.task.state} · 查看任务
                       </Button>
-                    ) : demo[r.url] ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs">
-                        <span className="size-1.5 rounded-full bg-dot-success" />
-                        模拟已加入
-                      </span>
                     ) : (
                       <Button
                         size="sm"
@@ -649,7 +597,7 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                         disabled={busy}
                         onClick={() => plan([r])}
                       >
-                        {id ? "加入内容计划" : "模拟加入计划"}
+                        加入内容计划
                       </Button>
                     )}
                   </div>
@@ -676,21 +624,14 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
                         </li>
                       ))}
                     </ol>
-                    {id && (
-                      <a
-                        href={r.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="sg-link"
-                      >
-                        查看店铺页面 <ArrowUpRight className="size-3" />
-                      </a>
-                    )}
-                    {demo[r.url] && (
-                      <pre className="overflow-x-auto rounded-md border p-3 font-mono text-xs whitespace-pre-wrap">
-                        {demo[r.url]}
-                      </pre>
-                    )}
+                    <a
+                      href={r.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="sg-link"
+                    >
+                      查看店铺页面 <ArrowUpRight className="size-3" />
+                    </a>
                   </details>
                 </article>
               ))}

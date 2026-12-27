@@ -1,22 +1,13 @@
 "use client";
-import { demosEnabled } from "@/lib/demos";
 import { Wordmark } from "./Wordmark";
 
 import { Fragment, useState, type ReactNode } from "react";
-import {
-  ChevronsUpDown,
-  ExternalLink,
-  LogOut,
-  PanelsTopLeft,
-  Search,
-  Store,
-} from "lucide-react";
+import { ChevronsUpDown, LogOut, Search, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCommandShortcut, type NavItem } from "./navigation";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarHeader,
   SidebarProvider,
   SidebarMenu,
@@ -190,25 +181,6 @@ function Frame<Key extends string>({
             </SidebarMenu>
           </nav>
         </SidebarContent>
-        {demosEnabled && (
-          <SidebarFooter data-ui="" className="border-t p-3">
-            <SidebarMenuButton asChild tooltip="演示工作台">
-              <a
-                href="/demo"
-                aria-label="演示工作台"
-                className="text-[13px] text-muted-foreground"
-              >
-                <PanelsTopLeft className="size-4" />
-                {!compact && (
-                  <>
-                    演示工作台
-                    <ExternalLink className="ml-auto size-4" />
-                  </>
-                )}
-              </a>
-            </SidebarMenuButton>
-          </SidebarFooter>
-        )}
       </Sidebar>
       <div className="min-w-0 flex-1 bg-background">
         <header

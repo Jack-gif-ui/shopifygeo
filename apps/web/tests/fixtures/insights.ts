@@ -1,8 +1,8 @@
-import { valueBoard, type Item, type Journey } from "./value";
-import { shift, type Day } from "./traffic";
-import type { Competition } from "./competition";
+import { valueBoard, type Item, type Journey } from "../../lib/value";
+import { shift, type Day } from "../../lib/traffic";
+import type { Competition } from "../../lib/competition";
 const origin = "https://heyice.example";
-export const demoEnd = "2026-12-17";
+export const fixtureEnd = "2026-12-17";
 const products = [
   "Cuban Chain 12mm",
   "Cuban Chain 8mm",
@@ -31,10 +31,10 @@ const articles: Item[] = [
     origin + "/collections/chains",
   ],
 }));
-export function demoValue(days: number) {
+export function valueFixture(days: number) {
   const records: Day[] = [];
   for (let i = 0; i < days; i++) {
-    const day = shift(demoEnd, -i);
+    const day = shift(fixtureEnd, -i);
     records.push(
       {
         day,
@@ -134,7 +134,7 @@ export function demoValue(days: number) {
     version: "",
   };
 }
-export function demoCompetition(days: number): Competition {
+export function competitionFixture(days: number): Competition {
   const domains = ["icehouse.example", "chainlab.example"];
   return {
     origin,
@@ -149,7 +149,7 @@ export function demoCompetition(days: number): Competition {
       ];
       if (i % 3 === 1) links.push(articles[0].url);
       return {
-        day: shift(demoEnd, -i),
+        day: shift(fixtureEnd, -i),
         question:
           i % 2
             ? "Which Cuban chain width fits a smaller neck?"

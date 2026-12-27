@@ -1,4 +1,3 @@
-import { demosEnabled } from "@/lib/demos";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { useConfirm } from "./Confirmation";
@@ -98,7 +97,7 @@ function Costs({
                 }
               />
             </label>
-            {!actions.demo && <Button className="primary">保存成本</Button>}
+            <Button className="primary">保存成本</Button>
           </div>
         </fieldset>
         <output>
@@ -215,15 +214,6 @@ export default function Business({
         <a className="link" href="#catalog">
           前往页面诊断
         </a>
-        {demosEnabled && (
-          <>
-            {" "}
-            ·{" "}
-            <a className="link" href="/heyice/value">
-              查看 HeyIce 模拟案例
-            </a>
-          </>
-        )}
       </div>
     );
   return (
@@ -331,87 +321,85 @@ export default function Business({
           ))}
         </div>
       </div>
-      {!a.demo && (
-        <details className="card ins-box">
-          <summary>
-            导入商品路径 · {d.imports ? d.imports + " 条记录" : "待接入"}
-          </summary>
-          <p>
-            先用匿名会话和订单代号整理本期数据。每行一个会话的文章与商品组合，cart
-            用 0 或 1，每笔订单仅归给一条路径。direct 代表直接，assist
-            代表辅助。无订单时留空订单、金额和归因。请勿填写个人信息。
-          </p>
-          <div className="ins-flex">
+      <details className="card ins-box">
+        <summary>
+          导入商品路径 · {d.imports ? d.imports + " 条记录" : "待接入"}
+        </summary>
+        <p>
+          先用匿名会话和订单代号整理本期数据。每行一个会话的文章与商品组合，cart
+          用 0 或 1，每笔订单仅归给一条路径。direct 代表直接，assist
+          代表辅助。无订单时留空订单、金额和归因。请勿填写个人信息。
+        </p>
+        <div className="ins-flex">
+          <button
+            className="link"
+            onClick={() =>
+              download("路径模板-" + a.start + "-" + a.end, [header])
+            }
+          >
+            下载 CSV 模板
+          </button>
+          <label>
+            选择 CSV
+            <input
+              type="file"
+              accept=".csv"
+              onChange={(e) => {
+                selectFile(e.target.files?.[0]);
+                fail("");
+              }}
+            />
+          </label>
+          <Button
+            variant="outline"
+            className="control"
+            disabled={a.busy || !file}
+            onClick={async () => {
+              if (!file || file.size > 1500000)
+                return fail("文件不能超过 1.5 MB。");
+              if (
+                !(await ask(
+                  "导入 " +
+                    a.start +
+                    " 至 " +
+                    a.end +
+                    " 的路径记录，替换本店同周期导入结果？",
+                ))
+              )
+                return;
+              try {
+                await a.save({
+                  action: "import",
+                  confirm: true,
+                  version: d.version,
+                  csv: await file.text(),
+                });
+              } catch {
+                fail("无法读取文件。");
+              }
+            }}
+          >
+            导入当前周期
+          </Button>
+          {d.imports > 0 && (
             <button
               className="link"
-              onClick={() =>
-                download("路径模板-" + a.start + "-" + a.end, [header])
-              }
-            >
-              下载 CSV 模板
-            </button>
-            <label>
-              选择 CSV
-              <input
-                type="file"
-                accept=".csv"
-                onChange={(e) => {
-                  selectFile(e.target.files?.[0]);
-                  fail("");
-                }}
-              />
-            </label>
-            <Button
-              variant="outline"
-              className="control"
-              disabled={a.busy || !file}
+              disabled={a.busy}
               onClick={async () => {
-                if (!file || file.size > 1500000)
-                  return fail("文件不能超过 1.5 MB。");
-                if (
-                  !(await ask(
-                    "导入 " +
-                      a.start +
-                      " 至 " +
-                      a.end +
-                      " 的路径记录，替换本店同周期导入结果？",
-                  ))
-                )
-                  return;
-                try {
-                  await a.save({
-                    action: "import",
-                    confirm: true,
+                if (await ask("确认清除本店当前周期的路径汇总？"))
+                  void a.save({
+                    action: "clear",
                     version: d.version,
-                    csv: await file.text(),
+                    confirm: true,
                   });
-                } catch {
-                  fail("无法读取文件。");
-                }
               }}
             >
-              导入当前周期
-            </Button>
-            {d.imports > 0 && (
-              <button
-                className="link"
-                disabled={a.busy}
-                onClick={async () => {
-                  if (await ask("确认清除本店当前周期的路径汇总？"))
-                    void a.save({
-                      action: "clear",
-                      version: d.version,
-                      confirm: true,
-                    });
-                }}
-              >
-                清除本期导入
-              </button>
-            )}
-          </div>
-          {error && <p role="alert">{error}</p>}
-        </details>
-      )}
+              清除本期导入
+            </button>
+          )}
+        </div>
+        {error && <p role="alert">{error}</p>}
+      </details>
       <div className="ins-split">
         <section className="card ins-box">
           <h3>文章列表 · {filtered.length}</h3>
@@ -492,7 +480,7 @@ export default function Business({
                   )
                 }
               >
-                {a.demo ? "预览优化任务" : "创建优化任务"}
+                创建优化任务
               </button>
             </section>
             <section className="card ins-box">

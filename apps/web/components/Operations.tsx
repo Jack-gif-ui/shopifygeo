@@ -181,10 +181,9 @@ function Evidence({
   period,
 }: {
   row: Entry;
-  create?: Create;
+  create: Create;
   period: string;
 }) {
-  const [mock, show] = useState(false);
   const body = [period, row.proof, "建议操作", row.action].join("\n");
   return (
     <div className="ops-evidence">
@@ -195,25 +194,21 @@ function Evidence({
       <button
         className="link"
         onClick={() =>
-          create
-            ? create({
-                id: crypto.randomUUID(),
-                url: row.url.length <= 2048 ? row.url : "",
-                title: row.title.slice(0, 200),
-                body,
-                state: "待处理",
-              })
-            : show(!mock)
+          create({
+            id: crypto.randomUUID(),
+            url: row.url.length <= 2048 ? row.url : "",
+            title: row.title.slice(0, 200),
+            body,
+            state: "待处理",
+          })
         }
       >
-        {create ? "创建优化任务" : mock ? "收起模拟草稿" : "预览模拟任务"}{" "}
-        <ArrowRight size={14} />
+        创建优化任务 <ArrowRight size={14} />
       </button>
-      {mock && <p className="ops-note">{body}</p>}
     </div>
   );
 }
-function Report({ week: w, create }: { week: Week; create?: Create }) {
+function Report({ week: w, create }: { week: Week; create: Create }) {
   const period = w.start + " 至 " + w.end;
   const highlights = w.metrics
     .slice(0, 3)
@@ -283,27 +278,7 @@ function Report({ week: w, create }: { week: Week; create?: Create }) {
   );
 }
 type Result = { digest: Digest | null; rules: Rules; count: number };
-async function demo(): Promise<Result> {
-  const { demoInputs } = await import("@/lib/suggestions-demo");
-  const { weekly, weekEnd, check } = await import("@/lib/operations");
-  const data = await demoInputs(7),
-    end = weekEnd(data.dates.end);
-  const weeks = await Promise.all(
-    [end, shift(end, -7)].map(async (date) =>
-      weekly(await demoInputs(7, date)),
-    ),
-  );
-  return {
-    digest: {
-      at: data.today + "T12:00:00Z",
-      incidents: check(data, defaults, []),
-      weeks,
-    },
-    rules: defaults,
-    count: 0,
-  };
-}
-export function Operations({ id, create }: { id?: string; create?: Create }) {
+export function Operations({ id, create }: { id: string; create: Create }) {
   const [result, set] = useState<Result>(),
     [loading, wait] = useState(true),
     [error, fail] = useState(""),
@@ -313,7 +288,7 @@ export function Operations({ id, create }: { id?: string; create?: Create }) {
     let alive = true;
     wait(true);
     fail("");
-    (id ? send<Result>(id, attempt ? "refresh" : "read") : demo())
+    send<Result>(id, attempt ? "refresh" : "read")
       .then((d) => {
         if (alive) {
           set(d);
@@ -347,11 +322,9 @@ export function Operations({ id, create }: { id?: string; create?: Create }) {
           经营提醒
         </h2>
         {d && <small>检查于 {d.at.slice(0, 16).replace("T", " ")} UTC</small>}
-        {id && (
-          <a className="link" href="#alerts">
-            预警设置
-          </a>
-        )}
+        <a className="link" href="#alerts">
+          预警设置
+        </a>
         <button
           className="link"
           disabled={loading}

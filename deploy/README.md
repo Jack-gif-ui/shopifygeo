@@ -4,9 +4,9 @@
 
 ## 已部署的 ShopifyGEO 日常更新
 
-`main` 用于开发，`production` 只指向通过验收、准备上线的提交。两条分支共用代码。推送 `main` 不会更新线上站点。本机 `npm run dev` 默认保留演示。Lightsail 的 Docker 构建固定设置 `NEXT_PUBLIC_SG_DISABLE_DEMO=1`，同时从构建上下文排除 `/demo` 和 `/heyice` 路由目录。只修改容器运行时的环境变量不会重新生成前端资源。
+开发使用 `main`，生产使用 `production`。生产分支已移除演示页面和模拟操作。测试样本仅在 `apps/web/tests/fixtures` 内使用，Docker 构建排除整个测试目录。
 
-1. 开发机上确认 `main` 的版本已通过验收，再执行 `git push origin main:production`。如果被拒绝，先检查分支差异，不要强推。
+1. 要发布新功能，在开发机上执行 `git fetch origin && git switch production && git merge --ff-only origin/production`，再用 `git cherry-pick <已验收的提交号>` 逐个引入业务改动。核对差异，在独立测试库上运行 `npm run check && npm test && npm run build && npm run test:browser`。通过后执行 `git push origin production`，再用 `git switch main` 回到开发分支。不要用 `main` 覆盖生产分支。
 2. 在 Lightsail 上执行以下单行命令。它只适用于没有数据库迁移和基础设施改动的 Web 更新。已有服务复用 `deploy/.env`、`deploy/app.env` 和原数据卷。首次替换命令不适用于日常更新。
 
 ```sh

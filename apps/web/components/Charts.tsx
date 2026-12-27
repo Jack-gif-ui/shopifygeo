@@ -9,7 +9,7 @@ import {
 import { LineChart } from "echarts/charts";
 import { GridComponent, TooltipComponent } from "echarts/components";
 import { SVGRenderer } from "echarts/renderers";
-import { fmt, type Stats, type Report } from "@/lib/metrics";
+import { fmt } from "@/lib/metrics";
 
 use([LineChart, GridComponent, TooltipComponent, SVGRenderer]);
 
@@ -52,7 +52,7 @@ type PlotProps = {
   label?: string;
   categories: string[];
   lines: Line[];
-  variant: "overview" | "impact" | "demo" | "spark";
+  variant: "overview" | "impact";
   active?: number | null;
 };
 
@@ -79,16 +79,14 @@ export function Plot({
     };
   }, []);
   useEffect(() => {
-    const spark = variant === "spark",
-      overview = variant === "overview";
-    const compact = spark || overview;
+    const overview = variant === "overview";
     const option: EChartsCoreOption = {
       animation: false,
-      grid: compact
+      grid: overview
         ? { left: 0, right: 0, top: 5, bottom: 5 }
         : { top: 12, right: 18, left: 8, bottom: 8, containLabel: true },
       tooltip: {
-        show: !compact,
+        show: !overview,
         trigger: "axis",
         confine: true,
         renderMode: "richText",
@@ -97,7 +95,7 @@ export function Plot({
       xAxis: {
         type: "category",
         data: categories,
-        show: !compact,
+        show: !overview,
         boundaryGap: overview,
         axisLabel: {
           interval: Math.max(0, Math.ceil(categories.length / 7) - 1),
@@ -106,23 +104,19 @@ export function Plot({
       },
       yAxis: {
         type: "value",
-        scale: spark,
-        show: !spark,
         splitNumber: 4,
-        axisLabel: { show: !compact, formatter: (n: number) => fmt(n) },
+        axisLabel: { show: !overview, formatter: (n: number) => fmt(n) },
       },
       series: lines.map(({ name, values, dates, dashed }) => ({
         name,
         type: "line",
         connectNulls: false,
-        silent: compact,
-        smooth: spark || variant === "demo" ? 0.32 : false,
-        showSymbol: overview || variant === "impact",
+        silent: overview,
+        showSymbol: true,
         showAllSymbol: true,
         symbol: "circle",
         symbolSize: 5,
         lineStyle: { type: dashed ? "dashed" : "solid", width: 2 },
-        areaStyle: spark || variant === "demo" ? { opacity: 0.06 } : undefined,
         tooltip: dates
           ? {
               valueFormatter: (v: number | null, index: number) =>
@@ -152,45 +146,6 @@ export function Plot({
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={!label}
-    />
-  );
-}
-
-export type Mode = "clicks" | "impressions";
-export function Trend({
-  days,
-  mode,
-  hidden,
-}: {
-  days: Report["period"];
-  mode: Mode;
-  hidden: number;
-}) {
-  const keys: (keyof Stats)[] =
-    mode === "clicks"
-      ? ["clicks", "aiClicks"]
-      : ["impressions", "aiImpressions"];
-  const name = mode === "clicks" ? "点击" : "曝光";
-  return (
-    <Plot
-      variant="demo"
-      className="chart"
-      label={"Google 搜索与 AI 搜索每日" + name + "趋势"}
-      categories={days.map((d) => d.date.slice(5).replace("-", "/"))}
-      lines={keys.map((key, i) => ({
-        name: (i ? "AI 搜索" : "搜索总") + name,
-        values: hidden === i ? [] : days.map((d) => d[key]),
-      }))}
-    />
-  );
-}
-export function Spark({ values }: { values: number[] }) {
-  return (
-    <Plot
-      variant="spark"
-      className="spark"
-      categories={values.map((_, i) => String(i))}
-      lines={[{ name: "", values }]}
     />
   );
 }

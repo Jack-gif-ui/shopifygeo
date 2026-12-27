@@ -1,5 +1,4 @@
 "use client";
-import { demosEnabled } from "@/lib/demos";
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
 import { Input } from "./ui/input";
@@ -14,7 +13,6 @@ import {
   Plus,
   CheckCircle2,
   Package,
-  ArrowUpRight,
   Download,
   Sparkles,
   ShieldCheck,
@@ -35,11 +33,9 @@ import {
   type Profile,
   type Idea,
 } from "@/lib/studio";
-import { heyice } from "@/lib/heyice";
 import { seedKey } from "@/lib/research";
-import Chain from "./Chain";
 import { Composer } from "./Composer";
-const localKey = "shopifygeo.heyice.v06";
+
 const sections = ["内容机会", "文章管理", "品牌知识库", "模型与用量"];
 type Blog = { id: string; title: string };
 async function api(id: string, action: string, params: object = {}) {
@@ -52,26 +48,6 @@ async function api(id: string, action: string, params: object = {}) {
   if (!res.ok) throw Error(result.error || "工作台连接失败");
   return result;
 }
-function sandbox(data: StudioData) {
-  localStorage.setItem(
-    localKey,
-    JSON.stringify({ stories: data.stories, profile: data.profile }),
-  );
-  return data;
-}
-const sample = () => {
-  const d = heyice(),
-    stored = localStorage.getItem(localKey);
-  if (stored) {
-    const { profile, stories } = JSON.parse(stored);
-    d.profile = readProfile(profile);
-    d.stories = stories.map((s: Story) => ({
-      ...s,
-      content: readCopy(s.content),
-    }));
-  }
-  return d;
-};
 function exportDraft(c: Copy, data: StudioData) {
   const url = URL.createObjectURL(
     new Blob([renderBody(c, data.products)], {
@@ -84,9 +60,9 @@ function exportDraft(c: Copy, data: StudioData) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
-export default function Studio({ id }: { id?: string }) {
+export default function Studio({ id }: { id: string }) {
   const ask = useConfirm();
-  const demo = !id;
+
   const [data, set] = useState<StudioData>(),
     [mode, tab] = useState(0),
     [active, select] = useState(""),
@@ -106,7 +82,7 @@ export default function Studio({ id }: { id?: string }) {
     let live = true;
     async function start() {
       try {
-        const d: StudioData = id ? (await api(id, "read")).data : sample();
+        const d: StudioData = (await api(id, "read")).data;
         if (live) {
           set(d);
           update(d.profile);
@@ -130,12 +106,7 @@ export default function Studio({ id }: { id?: string }) {
         }
       } catch {
         if (live) {
-          if (!id) {
-            const d = heyice();
-            set(d);
-            update(d.profile);
-            say("无法读取此浏览器中的示例草稿。");
-          } else say("内容读取失败，请刷新工作台。");
+          say("内容读取失败，请刷新工作台。");
         }
       }
     }
@@ -195,7 +166,7 @@ export default function Studio({ id }: { id?: string }) {
     top.current?.scrollIntoView({ block: "start" });
   }
   function start(i: Idea) {
-    const seed = i.example ?? brief(i, d.products);
+    const seed = brief(i, d.products);
     const existing = d.stories.find((s) => s.content.title === seed.title);
     go(4, existing?.content ?? seed, existing);
   }
@@ -206,22 +177,20 @@ export default function Studio({ id }: { id?: string }) {
     try {
       if (action === "profile") {
         const profile = readProfile(brand);
-        const next: StudioData = id
-          ? (await api(id, action, { profile })).data
-          : sandbox({ ...d, profile });
+        const next: StudioData = (await api(id, action, { profile })).data;
         set(next);
         update(next.profile);
         say("品牌资料已保存。");
         return;
       }
-      if (action === "blogs" && id) {
+      if (action === "blogs") {
         const result = await api(id, "blogs");
         list(result.blogs);
         target("");
         if (!result.blogs.length) say("这家店还没有博客。");
         return;
       }
-      if (action === "topic" && id) {
+      if (action === "topic") {
         const picked = d.products.find((g) => g.gid === topic) ?? d.products[0];
         if (
           !picked ||
@@ -246,7 +215,7 @@ export default function Studio({ id }: { id?: string }) {
         say("AI 选题已生成，可修改大纲或继续生成正文。");
         return;
       }
-      if (action === "generate" && id) {
+      if (action === "generate") {
         if (
           !(await ask(
             "将品牌资料、当前文章和所选商品发送给 " +
@@ -280,58 +249,35 @@ export default function Studio({ id }: { id?: string }) {
       if (
         action === "send" &&
         !(await ask(
-          demo
-            ? "模拟建立一篇未发布草稿？不会连接 Shopify。"
-            : "在 " +
-                d.domain +
-                " 的「" +
-                blogs?.find((b) => b.id === blog)?.title +
-                "」创建未发布草稿？",
+          "在 " +
+            d.domain +
+            " 的「" +
+            blogs?.find((b) => b.id === blog)?.title +
+            "」创建未发布草稿？",
         ))
       )
         return;
       const content = readCopy(copy);
-      let next: StudioData, record: Story;
-      if (id) {
-        const result = await api(id, action, {
-          content,
-          confirmed: true,
-          storyId: item?.id,
-          revision: item?.revision,
-          blogId: blog,
-        });
-        next = result.data;
-        record = next.stories.find((s) => s.id === result.current)!;
-      } else {
-        const state: Record<string, string> = {
-          save: "draft",
-          review: "review",
-          approve: "approved",
-          send: "simulated",
-        };
-        record = {
-          id: item?.id ?? crypto.randomUUID(),
-          revision: (item?.revision ?? 0) + 1,
-          status: state[action],
-          content,
-          updatedAt: new Date().toISOString(),
-        };
-        next = sandbox({
-          ...d,
-          stories: [record, ...d.stories.filter((s) => s.id !== record.id)],
-        });
-      }
+
+      const result = await api(id, action, {
+        content,
+        confirmed: true,
+        storyId: item?.id,
+        revision: item?.revision,
+        blogId: blog,
+      });
+      const next: StudioData = result.data;
+      const record = next.stories.find((s) => s.id === result.current)!;
+
       set(next);
       select(record.id);
       edit(record.content);
       view(record.status !== "draft");
       propose(undefined);
       say(
-        record.status === "simulated"
-          ? "已完成模拟交付，没有写入 Shopify。"
-          : record.status === "approved" && action === "send"
-            ? "Shopify 拒绝了请求，请核对博客与字段。"
-            : "已保存 · " + stages[record.status],
+        record.status === "approved" && action === "send"
+          ? "Shopify 拒绝了请求，请核对博客与字段。"
+          : "已保存 · " + stages[record.status],
       );
     } catch (e) {
       say(e instanceof Error ? e.message : "操作未完成，请重试。");
@@ -352,7 +298,7 @@ export default function Studio({ id }: { id?: string }) {
         options={
           d.models.length
             ? d.models.map((m) => [m, m])
-            : [["", demo ? "离线样稿" : "手动写作 · 模型未配置"]]
+            : [["", "手动写作 · 模型未配置"]]
         }
       />
     </label>
@@ -369,41 +315,16 @@ export default function Studio({ id }: { id?: string }) {
     <div ref={top} className="ice" aria-busy={busy}>
       {mode !== 4 && (
         <>
-          {demo ? (
-            <section className="ice-banner">
-              <Chain />
-              <div>
-                <span>HEYICE　/　HIP HOP JEWELRY</span>
-                <h1>嘻哈首饰内容工作室</h1>
-                <p>英文市场 · 3 个选题 · {d.products.length} 件商品</p>
-                <button onClick={() => start(d.ideas[0])}>
-                  打开对比指南 <ArrowRight size={16} />
-                </button>
-              </div>
-            </section>
-          ) : (
-            <div className="ice-strip">
-              <BookOpenText size={22} />
-              <div>
-                <b>{d.profile.name} · 内容工作室</b>
-                <p>从店铺数据和商品出发，编写并审核英文文章。</p>
-              </div>
-              {demosEnabled && (
-                <a href="/heyice" target="_blank" rel="noreferrer">
-                  体验 HeyIce 嘻哈首饰案例 <ArrowUpRight size={16} />
-                </a>
-              )}
+          <div className="ice-strip">
+            <BookOpenText size={22} />
+            <div>
+              <b>{d.profile.name} · 内容工作室</b>
+              <p>从店铺数据和商品出发，编写并审核英文文章。</p>
             </div>
-          )}
+          </div>
         </>
       )}
-      {demo && (
-        <p className="ice-disclaimer">
-          HeyIce 独立示例 ·
-          商品链接来自公开站，选题与文案为编辑样稿。仅保存在当前浏览器，不调用模型或写入
-          Shopify。
-        </p>
-      )}
+
       <div className="ice-bar">
         {mode === 4 ? (
           <>
@@ -469,7 +390,7 @@ export default function Studio({ id }: { id?: string }) {
       )}
       {mode === 0 && (
         <>
-          {!demo && d.models.length > 0 && d.products.length > 0 && (
+          {d.models.length > 0 && d.products.length > 0 && (
             <section className="ice-box card">
               <h2>
                 <Sparkles size={16} />
@@ -498,12 +419,10 @@ export default function Studio({ id }: { id?: string }) {
           )}
           <div className="ice-sub">
             <h2>
-              {demo ? "编辑选题" : "本店选题"} <small>{d.ideas.length}</small>
+              本店选题 <small>{d.ideas.length}</small>
             </h2>
             <p>
-              {demo
-                ? "点击选题即可编辑完整英文样稿。"
-                : "搜索与流量参考截至 3 天前的 28 天，商品选题不代表搜索需求。"}
+              {"搜索与流量参考截至 3 天前的 28 天，商品选题不代表搜索需求。"}
             </p>
           </div>
           {d.ideas.map((i, n) => (
@@ -525,7 +444,7 @@ export default function Studio({ id }: { id?: string }) {
                 className="control"
                 onClick={() => start(i)}
               >
-                {i.example ? "打开样稿" : "开始写作"}
+                开始写作
                 <ArrowRight size={15} />
               </Button>
             </article>
@@ -604,9 +523,9 @@ export default function Studio({ id }: { id?: string }) {
           <h2>模型与用量</h2>
           {modelField}
           <p>
-            {demo
-              ? "案例可离线使用，所有范文均为预先编写。"
-              : "服务端可配置 OpenAI 或 Gemini，按店铺启用。仅在点击生成并确认后发起请求。模型选择对本次编辑生效。"}
+            {
+              "服务端可配置 OpenAI 或 Gemini，按店铺启用。仅在点击生成并确认后发起请求。模型选择对本次编辑生效。"
+            }
           </p>
           <h3>本店累计用量</h3>
           {!d.usage.length && <p>暂无已记录的模型用量。</p>}
@@ -744,11 +663,7 @@ export default function Studio({ id }: { id?: string }) {
                     ))}
                   </div>
                 ) : (
-                  <p>
-                    {demo
-                      ? "可直接编辑样稿。"
-                      : "配置模型前可先撰写大纲和正文。"}
-                  </p>
+                  <p>配置模型前可先撰写大纲和正文。</p>
                 )}
                 {!copy.body && (
                   <Button
@@ -869,15 +784,7 @@ export default function Studio({ id }: { id?: string }) {
                 </Button>
               )}
               {status === "approved" &&
-                (demo ? (
-                  <Button
-                    className="primary"
-                    disabled={dirty || busy}
-                    onClick={() => run("send")}
-                  >
-                    模拟创建 Shopify 草稿
-                  </Button>
-                ) : !d.write ? (
+                (!d.write ? (
                   <p>
                     草稿写入未开启，请在<a href="#services">服务配置</a>
                     核对写入权限。

@@ -25,7 +25,6 @@ export type Idea = {
   reason: string;
   intent: string;
   target?: string;
-  example?: Copy;
 };
 export type Story = {
   id: string;
@@ -60,7 +59,6 @@ export const stages: Record<string, string> = {
   sending: "发送中",
   uncertain: "需核对 Shopify",
   sent: "已建 Shopify 草稿",
-  simulated: "已模拟交付",
 };
 export const emptyCopy = (): Copy => ({
   title: "",

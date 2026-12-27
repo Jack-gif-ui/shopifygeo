@@ -1,5 +1,5 @@
-import { analyse, type Filter, type Slice, type Point } from "./gsc";
-import { shift } from "./traffic";
+import { analyse, type Filter, type Slice, type Point } from "../../lib/gsc";
+import { shift } from "../../lib/traffic";
 const products = [
   [
     "Cuban Link Chains",
@@ -56,12 +56,12 @@ const products = [
     22,
   ],
 ] as const;
-export const demoEnd = "2026-12-15";
-export async function demoReport(filter: Filter) {
+export const fixtureEnd = "2026-12-15";
+export async function reportFixture(filter: Filter) {
   const slices: Slice[] = [],
     titles = new Map<string, string>();
   for (let i = 0; i < 90; i++) {
-    const day = shift(demoEnd, -i),
+    const day = shift(fixtureEnd, -i),
       pages: Point[] = [],
       terms: Point[] = [],
       ai: Point[] = [];

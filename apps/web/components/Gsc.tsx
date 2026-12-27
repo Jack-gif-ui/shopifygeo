@@ -1,14 +1,12 @@
 "use client";
-import { demosEnabled } from "@/lib/demos";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useConfirm } from "./Confirmation";
 import { DateField } from "./DateField";
 import { Checkbox } from "./ui/checkbox";
 import { useEffect, useRef, useState } from "react";
-import { Download, ArrowRight } from "lucide-react";
+import { Download } from "lucide-react";
 import { FieldSelect } from "./FieldSelect";
-import { demoEnd, demoReport } from "@/lib/gsc-demo";
 import {
   groupNames,
   groups,
@@ -23,7 +21,7 @@ import {
 import { shift } from "@/lib/traffic";
 import { download } from "@/lib/csv";
 import { createDraft, type Task } from "./Plan";
-type Props = { id?: string; onTask?: (t: Task) => void };
+type Props = { id: string; onTask: (t: Task) => void };
 type Result = {
   site: string;
   max: string;
@@ -69,17 +67,8 @@ async function request(id: string, params: object) {
   if (!res.ok) throw new Error(value.error || "请求失败，请重新登录。");
   return value;
 }
-async function read(id?: string, filter?: Filter): Promise<Result> {
-  if (id) return request(id, { action: "read", ...filter });
-  const f = filter ?? { end: demoEnd, size: 14, device: "", country: "" };
-  return {
-    site: "heyice.example",
-    min: shift(demoEnd, -89),
-    max: demoEnd,
-    filter: f,
-    board: await demoReport(f),
-    ready: false,
-  };
+async function read(id: string, filter?: Filter): Promise<Result> {
+  return request(id, { action: "read", ...filter });
 }
 export default function Gsc({ id, onTask }: Props) {
   const ask = useConfirm();
@@ -127,7 +116,7 @@ export default function Gsc({ id, onTask }: Props) {
     }
   }
   async function fill(form: FormData) {
-    if (!data || !id) return;
+    if (!data) return;
     const days = Number(form.get("days")),
       force = form.has("force"),
       skipAi = form.has("skipAi");
@@ -193,15 +182,10 @@ export default function Gsc({ id, onTask }: Props) {
     <div className="rs gsc">
       <div className="rs-hero">
         <div>
-          <span>{id ? "GOOGLE SEARCH CONSOLE" : "HEYICE · 模拟数据"}</span>
+          <span>{"GOOGLE SEARCH CONSOLE"}</span>
           <h1>GSC 深度分析</h1>
           <p>查看关键词带来的落地页，找出值得优先优化的内容。</p>
         </div>
-        {demosEnabled && (
-          <a href={id ? "/heyice/gsc" : "/#gsc"}>
-            {id ? "查看 HeyIce 案例" : "进入工作台"} <ArrowRight size={15} />
-          </a>
-        )}
       </div>
       {error && (
         <div role="alert" className="rs-msg">
@@ -307,59 +291,57 @@ export default function Gsc({ id, onTask }: Props) {
               {windows(f).until}　·　{f.country || "全部国家"} /{" "}
               {devices[f.device] || f.device || "全部设备"}
             </p>
-            {id && (
-              <details open={!board.pages.current || undefined}>
-                <summary>回填历史明细</summary>
-                {data.ready ? (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      fill(new FormData(e.currentTarget));
-                    }}
-                  >
-                    <fieldset disabled={busy}>
-                      <legend>截至 {f.end}，包含所有国家和设备</legend>
-                      <div className="rs-flex rs-tools">
-                        <label>
-                          回填范围
-                          <FieldSelect
-                            className="data-[size=default]:h-10"
-                            key={f.size}
-                            label="回填范围"
-                            name="days"
-                            defaultValue={String(f.size * 2)}
-                            disabled={busy}
-                            options={[1, 14, 28, 56, 90].map((n) => [
-                              String(n),
-                              n +
-                                " 天" +
-                                (n === f.size * 2 ? "（本期和上期）" : ""),
-                              shift(f.end, 1 - n) < data.min,
-                            ])}
-                          />
-                        </label>
-                        <label>
-                          <Checkbox name="skipAi" />
-                          暂不查询 AI 搜索
-                        </label>
-                        <label>
-                          <Checkbox name="force" />
-                          重新获取已有日期
-                        </label>
-                        <Button className="primary">开始回填</Button>
-                      </div>
-                    </fieldset>
-                    <p>
-                      按天从近到远读取，默认只补缺失明细。离开页面后不再发起下一天的请求，重新选择相同范围可继续。此处单独回填，与流量归因的每日同步分开。
-                    </p>
-                  </form>
-                ) : (
+            <details open={!board.pages.current || undefined}>
+              <summary>回填历史明细</summary>
+              {data.ready ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    fill(new FormData(e.currentTarget));
+                  }}
+                >
+                  <fieldset disabled={busy}>
+                    <legend>截至 {f.end}，包含所有国家和设备</legend>
+                    <div className="rs-flex rs-tools">
+                      <label>
+                        回填范围
+                        <FieldSelect
+                          className="data-[size=default]:h-10"
+                          key={f.size}
+                          label="回填范围"
+                          name="days"
+                          defaultValue={String(f.size * 2)}
+                          disabled={busy}
+                          options={[1, 14, 28, 56, 90].map((n) => [
+                            String(n),
+                            n +
+                              " 天" +
+                              (n === f.size * 2 ? "（本期和上期）" : ""),
+                            shift(f.end, 1 - n) < data.min,
+                          ])}
+                        />
+                      </label>
+                      <label>
+                        <Checkbox name="skipAi" />
+                        暂不查询 AI 搜索
+                      </label>
+                      <label>
+                        <Checkbox name="force" />
+                        重新获取已有日期
+                      </label>
+                      <Button className="primary">开始回填</Button>
+                    </div>
+                  </fieldset>
                   <p>
-                    服务端 Google OAuth 配置不完整，请在店铺管理检查应用设置。
+                    按天从近到远读取，默认只补缺失明细。离开页面后不再发起下一天的请求，重新选择相同范围可继续。此处单独回填，与流量归因的每日同步分开。
                   </p>
-                )}
-              </details>
-            )}
+                </form>
+              ) : (
+                <p>
+                  服务端 Google OAuth 配置不完整，请在店铺管理检查应用设置。
+                </p>
+              )}
+            </details>
             {running && (
               <button
                 className="rs-btn"
@@ -379,7 +361,7 @@ export default function Gsc({ id, onTask }: Props) {
   );
 }
 
-function Report({ data, onTask }: { data: Result; onTask?: Props["onTask"] }) {
+function Report({ data, onTask }: { data: Result; onTask: Props["onTask"] }) {
   const { board, filter: f } = data;
   const [kind, view] = useState<Group>("pages"),
     [flag, choose] = useState<Signal | "">(""),
@@ -424,7 +406,7 @@ function Report({ data, onTask }: { data: Result; onTask?: Props["onTask"] }) {
     f.device || "全部设备",
   ].join(" · ");
   function exportRows() {
-    download((onTask ? "gsc-" : "heyice-demo-") + kind + "-" + f.end, [
+    download("gsc-" + kind + "-" + f.end, [
       [
         "站点",
         "口径",
@@ -480,7 +462,7 @@ function Report({ data, onTask }: { data: Result; onTask?: Props["onTask"] }) {
     ]);
   }
   function task(row: Row) {
-    onTask?.({
+    onTask({
       ...createDraft(),
       title: ("搜索优化 · " + (row.query || row.title || row.url)).slice(
         0,
@@ -654,7 +636,7 @@ function Report({ data, onTask }: { data: Result; onTask?: Props["onTask"] }) {
                     "点击变化",
                     "CTR",
                     ...(ai ? [] : ["平均排名", "排名变化", "优化信号"]),
-                    ...(onTask ? ["操作"] : []),
+                    "操作",
                   ].map((h) => (
                     <th scope="col" key={h}>
                       {h}
@@ -719,13 +701,11 @@ function Report({ data, onTask }: { data: Result; onTask?: Props["onTask"] }) {
                         </td>
                       </>
                     )}
-                    {onTask && (
-                      <td>
-                        <button className="rs-link" onClick={() => task(r)}>
-                          创建任务
-                        </button>
-                      </td>
-                    )}
+                    <td>
+                      <button className="rs-link" onClick={() => task(r)}>
+                        创建任务
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -1,7 +1,7 @@
-import { prepare, type Dates, type Entry } from "./commerce";
-import { shift, type Visit } from "./traffic";
+import { prepare, type Dates, type Entry } from "../../lib/commerce";
+import { shift, type Visit } from "../../lib/traffic";
 
-export const endDemo = "2026-12-15";
+export const endDate = "2026-12-15";
 const origin = "https://heyice.example";
 const items = [
   [
@@ -38,7 +38,7 @@ const items = [
     95,
   ],
 ] as const;
-export function demoCommerce(dates: Dates) {
+export function commerceFixture(dates: Dates) {
   const days: Entry[] = [];
   for (let i = 0; i < 90; i++) {
     const visits: Visit[] = [];
@@ -72,14 +72,14 @@ export function demoCommerce(dates: Dates) {
       }
     });
     days.push({
-      day: shift(endDemo, -i),
+      day: shift(endDate, -i),
       payload: { visits, currency: "USD", zone: "America/Los_Angeles" },
     });
   }
   return {
     origin,
-    property: "HeyIce",
-    label: "HeyIce 演示",
+    property: "Catalog QA",
+    label: "QA",
     ready: false,
     board: prepare(
       origin,
