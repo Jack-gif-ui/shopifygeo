@@ -1,3 +1,4 @@
+import { googleSession } from "./google-session";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -16,15 +17,7 @@ test("Google daily coverage, scoped URL comparison, keyboard, CSV and mobile", a
   const post = (path: string, data: object) =>
     page.request.post(path, { headers: { Origin: baseURL! }, data });
   try {
-    expect(
-      (
-        await post("/api/auth/sign-up/email", {
-          email,
-          password: randomUUID(),
-          name: "QA Google",
-        })
-      ).ok(),
-    ).toBeTruthy();
+    await googleSession(page.context(),email,baseURL!);
     const domain = randomUUID() + ".myshopify.com",
       origin = "https://" + domain,
       site = origin + "/",

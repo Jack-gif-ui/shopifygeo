@@ -22,7 +22,7 @@
 | 本机 HTTPS 授权 | 按 [Shopify 接入指南](docs/SHOPIFY.md) 设置凭证与本机证书，启动数据库并构建后运行 `npm run shopify:check:https` 和 `npm run start:https`，访问 `https://localhost:3458` |
 | 停止服务 | 用 Ctrl+C 停止前端，运行 `npm run db:stop` 关闭数据库，已有数据保留 |
 
-本地 PostgreSQL 监听 `127.0.0.1:55432`，数据目录为 `.local/postgres`。请分别备份数据库和密钥。项目目前用于本机开发，注册开放，尚未配置邮件验证、密码找回和生产备份。
+本地 PostgreSQL 监听 `127.0.0.1:55432`，数据目录为 `.local/postgres`。请分别备份数据库和密钥。使用[Google 登录配置](deploy/README.md#google-登录与旧账号)进行真实登录。浏览器测试在独立进程中模拟 Google 返回的签名身份，不使用真实 Google 账号。
 
 使用外部 PostgreSQL 时，按[环境变量模板](apps/web/.env.example) 准备独立的 `apps/web/.env.local`。确认连接到开发数据库，再运行 `npm run db:generate` 与 `npm run db:migrate`，跳过本地数据库脚本和 `npm run setup`。
 

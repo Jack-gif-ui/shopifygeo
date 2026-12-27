@@ -14,20 +14,22 @@ dc() { docker compose --env-file .env -p shopifygeo -f compose.yaml "$@"; }
 old=/opt/geoflow26
 old_project=geoflow-laravel-prod
 check_old() { python3 check_old.py "$site"; }
-account() {
-  local email first again
-  read -r -p '新工作台登录邮箱（与原站账号无关）: ' email </dev/tty
-  read -rs -p '新密码（12 至 128 个字符）: ' first </dev/tty
-  printf '\n'
-  read -rs -p '再次输入新密码: ' again </dev/tty
-  printf '\n'
-  [[ -n $email && $first == "$again" && ${#first} -ge 12 && ${#first} -le 128 ]] ||
-    fail '邮箱或密码输入有误，请重新运行 account'
-  printf '%s\n%s\n' "$email" "$first" | dc run --rm -T --no-deps -e SG_DISABLE_SIGNUP=0 web ../../node_modules/.bin/tsx scripts/create-workspace-user.ts
+check_login() {
+  dc config --format json | python3 -c '
+import json, sys
+env = json.load(sys.stdin)["services"]["web"]["environment"]
+def credentials(prefix):
+    return [(env.get(prefix + suffix) or "").strip() for suffix in ("ID", "SECRET")]
+login = credentials("GOOGLE_LOGIN_CLIENT_")
+if not all(login if any(login) else credentials("GOOGLE_CLIENT_")):
+    sys.exit("请先在 deploy/app.env 配置 Google 登录客户端并在 Google Cloud 登记登录回调，再重试。")
+print("Google 登录客户端配置完整，回调地址仍需在 Google Cloud 核对。")
+'
 }
 start_site() {
   [[ ! -e "$old" && ! -L "$old" ]] || fail '旧目录仍存在，请先核实替换状态'
   [[ -f .env && -s app.env ]] || fail '新站配置未就绪'
+  check_login
   local site
   site=$(sed -n 's/^SITE_HOST=//p' .env)
   dc up -d --wait --wait-timeout 100 db
@@ -60,7 +62,7 @@ replace() {
   fi
   grep -Fxq "SITE_HOST=$site" .env && grep -Eq '^BETTER_AUTH_SECRET=[a-f0-9]{64}$' app.env &&
     grep -Eq '^SHOPIFY_TOKEN_KEY=[a-f0-9]{64}$' app.env || fail '预生成配置缺失或域名不匹配'
-  dc config --quiet
+  check_login
   dc pull db proxy
   dc build web
   docker run --rm --network none -e SITE_HOST="$site" -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
@@ -81,14 +83,14 @@ replace() {
   done
   [[ $(realpath "$old") == /opt/geoflow26 && -f "$old/.env.build-finished" ]] || fail '旧目录检查失败'
   rm -rf --one-file-system -- /opt/geoflow26
-  echo '旧站已清理。若后续中断，仅执行 start 和 account。'
+  echo '旧站已清理。若后续中断，仅执行 start。'
   start_site
-  account
 }
 case "${1:-}" in
   replace) replace "${2:-}" ;;
   start) start_site ;;
-  account) account ;;
+  check-login) check_login ;;
+  confirm-google) dc run --rm --no-deps web ../../node_modules/.bin/tsx scripts/confirm-google-owner.ts ;;
   status) dc ps -a ;;
-  *) fail '用法 lightsail.sh replace 原域名 | start | account | status' ;;
+  *) fail '用法 lightsail.sh replace 原域名 | start | check-login | confirm-google | status' ;;
 esac

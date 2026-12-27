@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import Login from "@/components/Login";
 import Workspace from "@/components/Workspace";
-import { sessionFor } from "@/lib/server/auth";
+import { googleLoginReady, sessionFor } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { shopList } from "@/lib/server/directory";
 import { callback, configured } from "@/lib/server/oauth";
@@ -17,7 +17,8 @@ export default async function Home({
     return (
       <Login
         expired={Boolean(params.oauth)}
-        registrationOpen={process.env.SG_DISABLE_SIGNUP !== "1"}
+        configured={googleLoginReady}
+        error={params.login === "failed" ? params.error || "failed" : undefined}
       />
     );
   const shops = await shopList(user.id);

@@ -17,5 +17,9 @@ export default defineConfig({
         command: "npm start",
         url: "http://127.0.0.1:3210",
         reuseExistingServer: true,
+        env: {
+          GOOGLE_LOGIN_CLIENT_ID: "qa.apps.googleusercontent.com",
+          GOOGLE_LOGIN_CLIENT_SECRET: "local-fake-google",
+        },
       },
 });

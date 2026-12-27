@@ -1,3 +1,4 @@
+import { googleSession } from "./google-session";
 import { expect, test } from "@playwright/test";
 import { checkInsights } from "./insights-flow";
 import { randomUUID } from "node:crypto";
@@ -14,15 +15,7 @@ test("watch a catalog URL, enter citations, inspect evidence and create a task",
   const post = (path: string, data: object) =>
     page.request.post(path, { headers: { Origin: baseURL! }, data });
   try {
-    expect(
-      (
-        await post("/api/auth/sign-up/email", {
-          email,
-          password: randomUUID(),
-          name: "Monitor QA",
-        })
-      ).ok(),
-    ).toBeTruthy();
+    await googleSession(page.context(),email,baseURL!);
     const domain = randomUUID() + ".myshopify.com";
     const {
       shop: { id },

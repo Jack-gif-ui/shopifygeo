@@ -1,87 +1,59 @@
 "use client";
 import { demosEnabled } from "@/lib/demos";
-import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Wordmark } from "./Wordmark";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import {
-  Eye,
-  EyeOff,
-  ArrowRight,
   LockKeyhole,
   Store,
   ChartNoAxesCombined,
+  LoaderCircle,
   ChevronRight,
 } from "lucide-react";
+
+function message(error?: string) {
+  if (!error) return "";
+  if (error === "access_denied")
+    return "已取消 Google 登录，可以重新选择账号。";
+  if (error === "account_not_linked")
+    return "该邮箱已有工作台账号，请先联系服务方核对原账号归属。";
+  if (error === "email_not_verified") return "请选择已验证邮箱的 Google 账号。";
+  return "Google 登录未完成，请重新选择账号。";
+}
+
 export default function Login({
   expired,
-  registrationOpen,
+  configured,
+  error,
 }: {
   expired: boolean;
-  registrationOpen: boolean;
+  configured: boolean;
+  error?: string;
 }) {
-  const [signup, mode] = useState(false),
-    [error, fail] = useState(
-      expired ? "授权期间会话失效，请登录后重新发起授权。" : "",
-    ),
-    [busy, wait] = useState(false),
-    [shown, reveal] = useState(false);
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    fail("");
-    const body = Object.fromEntries(new FormData(e.currentTarget));
-    if (signup && !String(body.name).trim()) return fail("请输入显示名称。");
+  const [busy, wait] = useState(false);
+  const [notice, fail] = useState(
+    expired ? "授权期间会话失效，请登录后重新发起授权。" : message(error),
+  );
+  async function login() {
     wait(true);
+    fail("");
     try {
-      const res = await fetch(
-        "/api/auth/" + (signup ? "sign-up" : "sign-in") + "/email",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        },
-      );
-      if (!res.ok) {
-        fail(
-          res.status === 429
-            ? "请求过于频繁，请稍后再试。"
-            : signup
-              ? "无法注册，请检查输入。如果已有账号，请登录。"
-              : "邮箱或密码不正确，请重新输入。",
-        );
+      const res = await fetch("/api/auth/sign-in/social", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ provider: "google", hash: location.hash }),
+      });
+      if (res.status === 429) {
+        fail("尝试次数过多，请稍后再试。");
+        wait(false);
         return;
       }
-      location.replace(
-        "/" +
-          ([
-            "#overview",
-            "#stores",
-            "#gsc",
-            "#research",
-            "#audit",
-            "#impact",
-            "#value",
-            "#competition",
-            "#reviews",
-            "#studio",
-            "#commerce",
-            "#traffic",
-            "#monitor",
-            "#catalog",
-            "#sources",
-            "#data-check",
-            "#alerts",
-            "#services",
-            "#preview",
-            "#suggestions",
-            "#plan",
-          ].includes(location.hash)
-            ? location.hash
-            : ""),
-      );
+      if (!res.ok) throw Error();
+      const target = new URL((await res.json()).url);
+      if (target.origin !== "https://accounts.google.com") throw Error();
+      location.assign(target.href);
     } catch {
-      fail("服务暂时不可用，请稍后重试。");
-    } finally {
+      fail("暂时无法连接 Google，请稍后重试。");
       wait(false);
     }
   }
@@ -119,7 +91,7 @@ export default function Login({
               />
               <path
                 d="M0 105 Q22 100 45 92 T94 87 T143 80 T207 65 T273 56 T337 45"
-                stroke="#6be7c9"
+                stroke="var(--color-neutral-400)"
                 strokeWidth="3"
               />
             </svg>
@@ -134,93 +106,38 @@ export default function Login({
           <div className="bag">
             <Store size={21} />
           </div>
-          <h1 id="auth-title">{signup ? "创建账号" : "登录工作台"}</h1>
-          <p>
-            {signup
-              ? "注册后即可添加你的第一家店铺。"
-              : "使用 ShopifyGEO 账号管理你的店铺。"}
-          </p>
-          <form
-            key={String(signup)}
-            onSubmit={submit}
-            aria-labelledby="auth-title"
+          <h1 id="auth-title">登录工作台</h1>
+          <p>一个 Google 账号，管理多家 Shopify 店铺。</p>
+          <Button
+            className="mt-[18px] mb-1.5 min-h-11 w-full cursor-pointer gap-2.5 rounded-md text-sm"
+            variant="outline"
+            type="button"
+            disabled={!configured || busy}
+            aria-busy={busy}
+            onClick={login}
           >
-            {signup && (
-              <>
-                <label htmlFor="name">显示名称</label>
-                <Input
-                  className="field"
-                  id="name"
-                  name="name"
-                  required
-                  maxLength={60}
-                  autoComplete="name"
-                  placeholder="你希望使用的名称"
-                />
-              </>
-            )}
-            <label htmlFor="email">邮箱地址</label>
-            <Input
-              className="field"
-              type="email"
-              id="email"
-              name="email"
-              required
-              autoComplete="username"
-              placeholder="you@example.com"
-              maxLength={254}
-            />
-            <label htmlFor="password">密码</label>
-            <div className="pass">
-              <Input
-                className="field"
-                id="password"
-                type={shown ? "text" : "password"}
-                name="password"
-                required
-                minLength={signup ? 10 : 1}
-                maxLength={128}
-                autoComplete={signup ? "new-password" : "current-password"}
-                placeholder={signup ? "至少 10 个字符" : "输入密码"}
+            {busy ? (
+              <LoaderCircle
+                className="size-4 animate-spin"
+                aria-hidden="true"
               />
-              <button
-                type="button"
-                className="icon"
-                aria-label={shown ? "隐藏密码" : "显示密码"}
-                onClick={() => reveal(!shown)}
-              >
-                {shown ? <EyeOff size={17} /> : <Eye size={17} />}
-              </button>
-            </div>
-            {error && (
-              <p className="error" role="alert">
-                {error}
-              </p>
+            ) : (
+              <img src="/google-color.svg" alt="" width="18" height="18" />
             )}
-            <Button className="primary full" disabled={busy}>
-              {busy ? "请稍候…" : signup ? "注册并登录" : "登录"}
-              <ArrowRight size={17} />
-            </Button>
-          </form>
-          {registrationOpen && (
-            <div className="switch">
-              {signup ? "已有账号？" : "第一次使用？"}
-              <button
-                className="link"
-                disabled={busy}
-                onClick={() => {
-                  mode(!signup);
-                  fail("");
-                  reveal(false);
-                }}
-              >
-                {signup ? "返回登录" : "创建账号"}
-              </button>
-            </div>
+            {busy ? "正在前往 Google…" : "使用 Google 账号继续"}
+          </Button>
+          {!configured ? (
+            <p role="status">本站暂未配置 Google 登录，请联系服务方。</p>
+          ) : notice ? (
+            <p role="alert" className="error">
+              {notice}
+            </p>
+          ) : (
+            <p className="login-caption">首次登录将自动创建工作台账号</p>
           )}
           <p className="muted">
-            <LockKeyhole size={13} />
-            Shopify 授权在登录后单独完成
+            <LockKeyhole size={14} aria-hidden="true" />
+            登录后连接 Shopify，再按需授权 GSC 和 GA4
           </p>
           {demosEnabled && (
             <a className="mobile-demo" href="/demo">
