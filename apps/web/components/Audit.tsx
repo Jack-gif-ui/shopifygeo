@@ -1,4 +1,5 @@
 "use client";
+import { demosEnabled } from "@/lib/demos";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useConfirm } from "./Confirmation";
@@ -212,14 +213,16 @@ export default function Audit({ id, initial, onTask }: Props) {
         </div>
         {id && (
           <>
-            <a
-              href="/heyice/audit"
-              target="_blank"
-              rel="noreferrer"
-              className="rs-link"
-            >
-              HeyIce 案例 ↗
-            </a>
+            {demosEnabled && (
+              <a
+                href="/heyice/audit"
+                target="_blank"
+                rel="noreferrer"
+                className="rs-link"
+              >
+                HeyIce 案例 ↗
+              </a>
+            )}
             <a className="rs-link" href="#catalog">
               同步目录
             </a>
@@ -261,7 +264,8 @@ export default function Audit({ id, initial, onTask }: Props) {
           <p>
             {d.connected
               ? "点击「开始审计」读取店面。若仅有首页，请先检查商品、系列和文章的线上网址。"
-              : "在「店铺管理」完成授权，再前往「页面诊断」同步。可先查看 HeyIce 案例。"}
+              : "在「店铺管理」完成授权，再前往「页面诊断」同步。"}
+            {!d.connected && demosEnabled && "可先查看 HeyIce 案例。"}
           </p>
         </section>
       ) : (

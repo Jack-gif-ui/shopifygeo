@@ -2,6 +2,19 @@
 
 适用于 Ubuntu 上原先使用单站安装脚本安装的 GEOFlow26。需要 Docker Engine、支持 `up --wait-timeout` 的 Docker Compose、Git、Python 3.10+、curl、openssl 与 sudo 权限。原域名应指向本机，公网允许访问 80、443。数据库和应用端口仅在 Compose 网络中可用。
 
+## 已部署的 ShopifyGEO 日常更新
+
+`main` 用于开发，`production` 只指向通过验收、准备上线的提交。两条分支共用代码。推送 `main` 不会更新线上站点。本机 `npm run dev` 默认保留演示。Lightsail 的 Docker 构建固定设置 `NEXT_PUBLIC_SG_DISABLE_DEMO=1`，同时从构建上下文排除 `/demo` 和 `/heyice` 路由目录。只修改容器运行时的环境变量不会重新生成前端资源。
+
+1. 开发机上确认 `main` 的版本已通过验收，再执行 `git push origin main:production`。如果被拒绝，先检查分支差异，不要强推。
+2. 在 Lightsail 上执行以下单行命令。它只适用于没有数据库迁移和基础设施改动的 Web 更新。已有服务复用 `deploy/.env`、`deploy/app.env` 和原数据卷。首次替换命令不适用于日常更新。
+
+```sh
+sudo bash -ec 'cd /opt/shopifygeo && git fetch origin production && git switch --detach FETCH_HEAD && git log -1 --oneline && cd deploy && docker compose --env-file .env -p shopifygeo -f compose.yaml up -d --build --no-deps --wait --wait-timeout 150 web'
+```
+
+3. 确认 Web 容器为 `Healthy`。用正式域名检查首页返回 200，登录页和登录后的侧栏无演示入口，`/demo`、`/heyice` 与 `/heyice/research` 返回 404。
+
 ## 首次替换
 
 **不可逆操作。** `replace` 在终端确认后删除该实例上的旧项目目录 `/opt/geoflow26`，包括 PostgreSQL、Redis、上传文件、配置、旧 Compose 服务和卷以及专用 app、web 镜像。不生成备份，不迁移账号或授权。不会主动删除云快照、其他项目、共享基础镜像或全局构建缓存。若需要恢复旧站，请在确认前自行创建快照并确认可恢复。操作期间请保持终端在线。

@@ -1,4 +1,5 @@
 "use client";
+import { demosEnabled } from "@/lib/demos";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
@@ -358,7 +359,7 @@ export default function Research({ id }: { id?: string }) {
             }}
           />
         </label>
-        {id && (
+        {demosEnabled && id && (
           <a
             className="rs-link"
             href="/heyice/research"

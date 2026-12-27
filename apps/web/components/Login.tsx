@@ -1,4 +1,5 @@
 "use client";
+import { demosEnabled } from "@/lib/demos";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Wordmark } from "./Wordmark";
@@ -123,9 +124,11 @@ export default function Login({
               />
             </svg>
           </div>
-          <a href="/demo" className="try">
-            浏览演示店铺 <ChevronRight size={16} />
-          </a>
+          {demosEnabled && (
+            <a href="/demo" className="try">
+              浏览演示店铺 <ChevronRight size={16} />
+            </a>
+          )}
         </section>
         <section className="login">
           <div className="bag">
@@ -219,9 +222,11 @@ export default function Login({
             <LockKeyhole size={13} />
             Shopify 授权在登录后单独完成
           </p>
-          <a className="mobile-demo" href="/demo">
-            浏览演示店铺
-          </a>
+          {demosEnabled && (
+            <a className="mobile-demo" href="/demo">
+              浏览演示店铺
+            </a>
+          )}
         </section>
       </div>
     </main>

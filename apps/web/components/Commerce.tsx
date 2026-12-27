@@ -1,4 +1,5 @@
 "use client";
+import { demosEnabled } from "@/lib/demos";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useConfirm } from "./Confirmation";
@@ -134,9 +135,11 @@ export default function Commerce({ id, onTask }: Props) {
           <h1>电商转化与内容价值</h1>
           <p>查看访客从哪一页进入店铺，哪些会话带来了购买。</p>
         </div>
-        <a href={id ? "/heyice/commerce" : "/#commerce"}>
-          {id ? "查看 HeyIce 案例" : "进入工作台"} <ArrowRight size={16} />
-        </a>
+        {demosEnabled && (
+          <a href={id ? "/heyice/commerce" : "/#commerce"}>
+            {id ? "查看 HeyIce 案例" : "进入工作台"} <ArrowRight size={16} />
+          </a>
+        )}
       </div>
       <div role="status" className="rs-msg">
         {progress || (busy ? "正在读取报表…" : "")}

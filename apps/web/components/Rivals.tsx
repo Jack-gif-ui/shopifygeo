@@ -1,3 +1,4 @@
+import { demosEnabled } from "@/lib/demos";
 import { Button } from "./ui/button";
 import { FieldSelect, type Option } from "./FieldSelect";
 import { useMemo, useState } from "react";
@@ -154,7 +155,7 @@ export default function Rivals({
       {!result.valid && (
         <p className="card ins-box">
           没有可用的回答，请检查筛选条件和采样记录。
-          {!a.demo && (
+          {demosEnabled && !a.demo && (
             <a className="link" href="/heyice/competition">
               查看 HeyIce 模拟案例
             </a>

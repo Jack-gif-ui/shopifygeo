@@ -43,6 +43,8 @@ npm run dev
 
 ## 服务器部署
 
+日常开发使用 `main`，AWS 从 `production` 构建。线上镜像关闭演示工作台及 HeyIce 案例。
+
 [Lightsail 部署说明](deploy/README.md)介绍独立运行、账号管理和旧站替换。仅替换原 GEOFlow26 单站时才使用 `replace`，确认后会永久删除旧站数据。
 
 ## 接入店铺

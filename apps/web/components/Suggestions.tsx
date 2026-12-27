@@ -1,4 +1,5 @@
 "use client";
+import { demosEnabled } from "@/lib/demos";
 import { useConfirm } from "./Confirmation";
 import { Checkbox } from "./ui/checkbox";
 import { FieldSelect, type Option } from "./FieldSelect";
@@ -261,13 +262,15 @@ export default function Suggestions({ id, onTasks, edit }: Props) {
             每页合并为一条建议，按优先级查看依据，再加入内容计划。
           </p>
         </div>
-        <a
-          className="sg-link"
-          href={id ? "/heyice/suggestions" : "/#suggestions"}
-        >
-          {id ? "查看 HeyIce 案例" : "进入工作台"}{" "}
-          <ArrowRight className="size-3" />
-        </a>
+        {demosEnabled && (
+          <a
+            className="sg-link"
+            href={id ? "/heyice/suggestions" : "/#suggestions"}
+          >
+            {id ? "查看 HeyIce 案例" : "进入工作台"}{" "}
+            <ArrowRight className="size-3" />
+          </a>
+        )}
       </div>
       <div role="status" className="text-xs text-muted-foreground empty:hidden">
         {busy ? "正在核对店铺数据…" : notice}

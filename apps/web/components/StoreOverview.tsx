@@ -1,4 +1,5 @@
 "use client";
+import { demosEnabled } from "@/lib/demos";
 import { Plot } from "./Charts";
 import { useState, useEffect } from "react";
 import {
@@ -269,7 +270,9 @@ export default function Overview({ id }: { id?: string }) {
             <a href="#sources">
               管理连接 <ArrowRight size={15} />
             </a>
-            <a href="/heyice/overview">查看 HeyIce 模拟案例 ↗</a>
+            {demosEnabled && (
+              <a href="/heyice/overview">查看 HeyIce 模拟案例 ↗</a>
+            )}
           </div>
         </section>
       ) : (
@@ -429,7 +432,9 @@ export default function Overview({ id }: { id?: string }) {
             {d.notes.map((note) => (
               <p key={note}>{note}</p>
             ))}
-            {id && <a href="/heyice/overview">查看 HeyIce 模拟案例 ↗</a>}
+            {demosEnabled && id && (
+              <a href="/heyice/overview">查看 HeyIce 模拟案例 ↗</a>
+            )}
           </section>
         </>
       )}

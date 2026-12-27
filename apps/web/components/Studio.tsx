@@ -1,4 +1,5 @@
 "use client";
+import { demosEnabled } from "@/lib/demos";
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
 import { Input } from "./ui/input";
@@ -387,9 +388,11 @@ export default function Studio({ id }: { id?: string }) {
                 <b>{d.profile.name} · 内容工作室</b>
                 <p>从店铺数据和商品出发，编写并审核英文文章。</p>
               </div>
-              <a href="/heyice" target="_blank" rel="noreferrer">
-                体验 HeyIce 嘻哈首饰案例 <ArrowUpRight size={16} />
-              </a>
+              {demosEnabled && (
+                <a href="/heyice" target="_blank" rel="noreferrer">
+                  体验 HeyIce 嘻哈首饰案例 <ArrowUpRight size={16} />
+                </a>
+              )}
             </div>
           )}
         </>

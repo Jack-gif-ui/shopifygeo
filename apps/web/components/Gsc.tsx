@@ -1,4 +1,5 @@
 "use client";
+import { demosEnabled } from "@/lib/demos";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useConfirm } from "./Confirmation";
@@ -196,9 +197,11 @@ export default function Gsc({ id, onTask }: Props) {
           <h1>GSC 深度分析</h1>
           <p>查看关键词带来的落地页，找出值得优先优化的内容。</p>
         </div>
-        <a href={id ? "/heyice/gsc" : "/#gsc"}>
-          {id ? "查看 HeyIce 案例" : "进入工作台"} <ArrowRight size={15} />
-        </a>
+        {demosEnabled && (
+          <a href={id ? "/heyice/gsc" : "/#gsc"}>
+            {id ? "查看 HeyIce 案例" : "进入工作台"} <ArrowRight size={15} />
+          </a>
+        )}
       </div>
       {error && (
         <div role="alert" className="rs-msg">

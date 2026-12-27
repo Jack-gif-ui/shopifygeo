@@ -1,3 +1,4 @@
+import { demosEnabled } from "@/lib/demos";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { useConfirm } from "./Confirmation";
@@ -213,11 +214,16 @@ export default function Business({
         </p>
         <a className="link" href="#catalog">
           前往页面诊断
-        </a>{" "}
-        ·{" "}
-        <a className="link" href="/heyice/value">
-          查看 HeyIce 模拟案例
         </a>
+        {demosEnabled && (
+          <>
+            {" "}
+            ·{" "}
+            <a className="link" href="/heyice/value">
+              查看 HeyIce 模拟案例
+            </a>
+          </>
+        )}
       </div>
     );
   return (

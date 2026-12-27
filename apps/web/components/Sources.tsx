@@ -212,9 +212,7 @@ export function Sources({
         </header>
         {list.length ? (
           <>
-            <p>
-              当前数据仅在此页预览，与演示指标分开。未匹配或没有公开链接的项目显示为「—」。
-            </p>
+            <p>当前数据仅在此页预览。未匹配或没有公开链接的项目显示为「—」。</p>
             <Input
               className="field"
               type="search"

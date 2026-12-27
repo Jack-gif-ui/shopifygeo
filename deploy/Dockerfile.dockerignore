@@ -15,3 +15,5 @@
 **/*.key
 **/*.log
 **/.DS_Store
+apps/web/app/demo
+apps/web/app/heyice

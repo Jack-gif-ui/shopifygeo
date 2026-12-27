@@ -1,4 +1,5 @@
 "use client";
+import { demosEnabled } from "@/lib/demos";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useConfirm } from "./Confirmation";
@@ -459,14 +460,16 @@ export default function Impact({ id, onTask }: Props) {
           <a className="rs-link" href="#traffic">
             流量归因
           </a>
-          <a
-            className="rs-link"
-            href="/heyice/impact"
-            target="_blank"
-            rel="noreferrer"
-          >
-            HeyIce 示例 ↗
-          </a>
+          {demosEnabled && (
+            <a
+              className="rs-link"
+              href="/heyice/impact"
+              target="_blank"
+              rel="noreferrer"
+            >
+              HeyIce 示例 ↗
+            </a>
+          )}
         </div>
       )}
       {d.errors.length > 0 && (
